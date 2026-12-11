@@ -1,3 +1,159 @@
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.38 (SELESAI — Mode Suara penyambutan)
+
+## v4.38 — Mode Suara penyambutan (permintaan Fun 2026-12-12 00:39 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.38.apk` (v4.37 TIDAK ditimpa, MD5 `54d61cc916ca6c01ab4f57972b3debfd` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 69, versionName 4.38, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.766.375 byte
+- MD5: `62545b6b592c9cfe5bc74a60af8e8d11`
+- SHA-256: `468780cc5853e2dfbd5e7cc80436d66ef6ba72c2a1ea5fb8dc95acb187a420bc`
+- Keystore sama — bisa menimpa v4.37.
+- Splash Setting kini punya pemilih Mode Suara (Spinner bertema, 12 mode, tersimpan di app_prefs/splash_voice_mode, bawaan Versi AI). Tes Suara Sambutan memakai mode terpilih seketika; sambutan sehabis Splash/Login memakainya juga.
+- Implementasi SENDIRI berupa preset nada (pitch) + kecepatan (speech rate) TTS — BUKAN rekaman suara asli karakter/game:
+
+  | Mode | Pitch | Rate |
+  |---|---|---|
+  | Versi AI | 1.00 | 0.95 |
+  | Versi Google | 1.00 | 1.00 |
+  | Versi Anime | 1.60 | 1.05 |
+  | Versi Mobile Legend | 0.85 | 1.00 |
+  | Versi PUBG | 0.75 | 0.92 |
+  | Versi Free Fire | 0.90 | 1.12 |
+  | Versi Lost Saga | 1.15 | 1.00 |
+  | Versi Point Blank | 0.80 | 1.08 |
+  | Versi Black Desert Mobile | 0.70 | 0.88 |
+  | Versi Chipmunk | 2.00 | 1.35 |
+  | Versi DedeInoen | 1.45 | 0.85 |
+  | Versi Doraemon | 1.75 | 1.12 |
+
+- Versi Google memakai mesin Google TTS (com.google.android.tts) bila terpasang; bila tidak terpasang atau init gagal, jatuh ke mesin bawaan perangkat + toast catatan sekali per sesi, lalu bunyi cadangan bila TTS gagal total. Ganti mesin mematikan TTS lama dan menerapkan ulang bahasa aktif + preset. Bahasa suara v4.33/v4.35 dipertahankan (kandidat locale bahasa aktif tiap bicara, frasa bawaan/kustom sama).
+- 15 string baru x 14 bahasa (label + bantuan + 12 nama mode + catatan fallback Google), total 1068. Nama game/karakter tidak diterjemahkan; kata "Versi" diterjemahkan per bahasa. Baseline identik TranslationAuditTest disesuaikan (jv allowlist 12 nama mode; bbc/min/ms +12).
+- Logika murni di SplashWelcome (normalizeVoiceMode/voicePitch/voiceRate/usesGoogleEngine/desiredEnginePackage).
+
+## Verifikasi v4.38
+
+- Tes baru `VoiceModeTest` 50 cek ALL OK: 12 preset pasangan pitch/rate semua berbeda + urutan persis permintaan, normalisasi/prefs, keputusan mesin Google + fallback, bahasa diterapkan sebelum preset, wiring Spinner/tema/bahasa, paritas 15 string x 14 bahasa, versi 69/4.38.
+- Regresi 53/53 ALL OK (`build/run-regressions-v438.sh`, 4 chunk paralel 14+13+13+13; putaran pertama 51 PASS + 2 FAIL ekspektasi lama — ButtonAnimTest hitungan Spinner 8->9, WelcomeVoiceLanguageTest urutan apply bahasa/preset — diperbaiki, keduanya diulang serial PASS; TranslationAudit/HardcodedTextAudit/ThemeAudit/StartupInflate lolos).
+- Statis: badging 69/4.38, apksigner v2/v3 true (v1 false = quirk apksigner 0.9), `unzip -t` OK, `zipalign -c 4` OK.
+- Batas jujur: belum diuji HP. Preset nada/kecepatan bukan suara asli karakter/game; hasil akhir ditentukan mesin TTS HP (Versi Google butuh Google TTS terpasang + data suara bahasa aktif). Uji HP: Splash Setting -> ganti Mode Suara -> Tes Suara Sambutan tiap mode; buka ulang aplikasi dengarkan sambutan sehabis Splash.
+
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.36.apk` (v4.35 TIDAK ditimpa, MD5 `4cc574fb50150d832b5224729381cbac` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 67, versionName 4.36, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.749.991 byte
+- MD5: `53b0b5a1014650ee657e7d46fee7abb0`
+- SHA-256: `6ad80cdd6f790b187b39cc91ef32128a88f633cd4204b5af69c09f7c1ab23dbd`
+- Keystore sama — bisa menimpa v4.35.
+
+## v4.37 — Toast peringatan Pairip mengikuti bahasa (permintaan Fun 2026-12-12 01:33 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.37.apk` (v4.36 TIDAK ditimpa, MD5 `53b0b5a1014650ee657e7d46fee7abb0` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 68, versionName 4.37, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.754.087 byte
+- MD5: `54d61cc916ca6c01ab4f57972b3debfd`
+- SHA-256: `f27312becd8cc2b5c775e6d2304d3443386766e7d567f262ca3a73f763a0dd5b`
+- Keystore sama — bisa menimpa v4.36.
+- Sebelumnya: toast penolakan PairipCheck (stub Protector mode Pairip, tampil di aplikasi target saat signature tidak cocok) dan SignatureCheck (cek signature aplikasi sendiri di fake dex) sama-sama hardcoded Indonesia.
+- Sekarang teks peringatan diterjemahkan 14 bahasa (id/en/ja/fr/jv/ko/su/bbc/es/pt-BR/ar/min/ms/zh-CN), tertanam di kedua stub (stub tidak bisa mengandalkan resources aplikasi target; tanpa dependensi resources) dan sama persis dengan kunci baru `pairip_signature_warning` di strings.xml 14 bahasa (total 1053; kesamaan diuji programatis supaya tidak drift).
+- Pemilihan bahasa: PairipCheck mengikuti locale aplikasi target/perangkat saat runtime (Configuration locales, fallback Locale.getDefault; "in"->id, pt->pt-BR, zh->zh-CN, tak didukung -> Inggris). SignatureCheck mengikuti bahasa AKTIF patcher (app_prefs/app_language; "auto"/kosong -> deteksi bahasa sistem, tak didukung -> Inggris; kode tersimpan tak dikenal -> Indonesia, pola LanguageHelper.effectiveLanguage).
+- PairipInjector (penggantian sidik jari EXPECTED_SHA256), rantai Semuanya, dan perilaku fail-open/fail-closed tidak berubah. Ini peringatan perlindungan buatan sendiri — bukan bypass lisensi/PairIP.
+- HardcodedTextAuditTest hanya memindai src/; teks stub memang tertanam by design dan kini terverifikasi 14 bahasa lewat tes baru, jadi tidak perlu allowlist baru.
+
+## Verifikasi v4.37
+
+- Tes baru `PairipToastLanguageTest` 103 cek ALL OK: pemetaan tag locale 14 bahasa + fallback (in-ID, pt-PT, zh-TW, de/null/kosong -> en), bahasa aktif patcher (tersimpan/auto/sistem/tak dikenal), strings.xml 1053 x 14 paritas + nilai pairip_signature_warning sama persis teks tertanam, APK final pairip-stub.dex + classes.dex memuat teks id/en/ko/ar/zh-CN/ja, versi 68/4.37.
+- Regresi 52/52 ALL OK (`build/run-regressions-v437.sh`, 4 chunk paralel 13x4; TranslationAudit/HardcodedTextAudit/ThemeAudit/StartupInflate/PairipTest lolos; ekspektasi versi/total string tes lama dinaikkan 67/4.36/1052 -> 68/4.37/1053).
+- Statis: badging 68/4.37, apksigner v2/v3 true (v1 false = quirk apksigner 0.9), `unzip -t` OK, `zipalign -c 4` OK.
+- Batas jujur: belum diuji HP. Di aplikasi target, bahasa toast mengikuti locale aplikasi/perangkat target (bukan pilihan bahasa di patcher, karena stub berjalan di aplikasi lain); terjemahan bahasa daerah (Sunda/Batak/Padang) bukan penutur asli. Uji HP: Protector mode Pairip pada APK uji, tanda tangan ulang dengan kunci lain, buka — toast tampil bahasa perangkat; ganti bahasa patcher lalu bungkus-ulang patcher sendiri untuk toast SignatureCheck.
+
+## v4.36 — Tool Lain: Build & Sign TERPISAH + crash saat proses (laporan Fun 2026-12-12 01:29 WIB)
+
+- Laporan: Tool Lain (termasuk Hapus Iklan/Lainnya) crash saat proses berlangsung; permintaan: Build & Tanda Tangan dibuat TERPISAH seperti Libil2cpp/lainnya.
+- Diagnosis dari kode (penyebab crash, pola sama Anti-Split v4.34): (1) tool menghasilkan APK lalu langsung sign + simpan dalam satu proses background yang sama; (2) `ToolLain.rebuildWithReplacements(/AndRemovals)`, optimize, strip tanda tangan, multiplex/dedupe, dekompilasi, round-trip dex, dan pindai petunjuk Hapus Iklan memakai `readAllEntries` — seluruh APK terdekompresi ditahan di heap sekaligus, ditambah dex/smali/replacement untuk tool dex; (3) handler hanya menangkap `Exception` — `OutOfMemoryError` adalah `Error`, lolos dan membunuh proses di tengah proses tanpa pesan. Disimpulkan dari kode, bukan logcat HP Fun.
+- Perbaikan memori (streaming, format/semantik sama): `rebuildWithReplacementsAndRemovals` streaming entry satu per satu via `ApkRebuilder.StreamingApkWriter` (META-INF dibuang, removal + replacement diterapkan, replacement entry baru ditambahkan DEFLATED; ikut menguntungkan Editor APK tanpa mengubah alurnya); `optimizeApk` streaming; `stripSignatureToFile` + `dedupeEntriesToFile` baru streaming; `decompileApk` satu entry/dex per waktu; round-trip dex membaca satu dex per waktu (daftar nama dulu, byte dex dilepas sebelum rakit smali); pindai petunjuk Hapus Iklan streaming `ZipFile` satu dex per waktu. Tidak ada lagi `readAllEntries` di jalur Tool Lain.
+- Alur Tool Lain baru bertahap seperti Libil2cpp/Dex/Anti-Split: pilih APK -> inspeksi -> sheet Lainnya -> tool Build menghasilkan APK UNSIGNED di work dir (info "Build selesai (belum ditandatangani)") -> kartu tahap Tanda Tangan tersendiri (spinner 8 skema V1-V4, default V1+V2, V4 saja otomatis V2 + .idsig, tombol Sign + status, verifikasi skema terpilih, Sign bisa diulang skema lain tanpa Build ulang) -> tombol Simpan di kartu Hasil (folder Modding Tools, alur pending-save lama; .idsig ikut disimpan bila V4). Berlaku semua tool penghasil APK: Tandatangani (Build = strip tanda tangan lama streaming -> unsigned, lalu Sign), Optimalkan, Refactor, Hapus semua toast, Hapus Iklan, Multiplex, Tambah Toast/Dialog, Klon, Sakelar Manifest, Izin, Tambal pustaka native, Frida Gadget. Nama hasil tetap (`<target>-no-ads.apk`, `-signed.apk`, dst.) sesudah Sign/Simpan. Pengecualian tetap simpan langsung/info: Dekompilasi (ZIP), Hapus tanda tangan (unsigned memang tujuannya), Kesehatan tanda tangan + Alat Flutter + Pembuka Jiagu (info/ZIP payload), Lindungi/Dump IL2CPP (buka layar lain), Patcher Xposed (penjelasan). Hapus Iklan tanpa penanda/perubahan: pesan, tidak ada APK. Pensil sembunyi/tampil, logika abu-abu inspeksi, log per-layar tidak berubah. Posisi spinner Sign dibaca di UI thread.
+- `Throwable`/`OutOfMemoryError` ditangkap di Build/Sign/Simpan Tool Lain -> log+toast (memori tidak cukup: tutup aplikasi lain / APK lebih kecil), aplikasi tidak lagi keluar sendiri; unsigned utuh bila Sign gagal.
+- 8 string baru x 14 bahasa, total 1052; instruksi Tool Lain diperbarui 14 bahasa. Warna ThemeManager (kartu/wrapper tahap Sign terdaftar), PressAnim, refreshLanguage/refreshTheme tercakup. Tanpa custom view baru (StartupInflateTest lolos).
+
+## Verifikasi v4.36
+
+- Tes baru `ToolSignStageTest` 28 cek ALL OK (heap host dibatasi 512MB): fixture Hapus Iklan (manifest + dex smali) + tool manifest sakelar di MBS asli + tool dex hapus Toast di MBS asli melalui Build streaming -> unsigned tanpa tanda tangan -> Sign V1 saja, V1+V2 (default), V4 saja (V2 otomatis + .idsig), V1+V2+V3+V4 semua terverifikasi; strip/dedupe/optimize streaming; unsigned utuh untuk Sign ulang; wiring kartu/spinner/tombol/status/Simpan + Build tidak lagi langsung sign/save + catch OOM/Throwable + streaming + string 1052 x 14 + versi 67/4.36.
+- Regresi 51/51 ALL OK — runner `build/run-regressions-v436.sh` (50 suite v4.35 + ToolSignStageTest) 4 chunk paralel 13+13+13+12 semua PASS FAIL=0. Ekspektasi diperbarui: versi 66/4.35 -> 67/4.36, string 1044 -> 1052, ButtonAnimTest 78 Button/7 Spinner -> 80/8. TranslationAuditTest + HardcodedTextAuditTest + ThemeAuditTest + StartupInflateTest lolos.
+- Statis: `aapt2 dump badging` com.moddingtools.patcher 67/4.36; apksigner v2/v3 true (v1 false = quirk apksigner 0.9); `unzip -t` OK; `zipalign -c 4` OK; v4.35 TIDAK ditimpa (MD5 tetap).
+- Batas jujur: belum diuji di HP sungguhan — penyebab crash disimpulkan dari kode (OOM + Error tak tertangkap), bukan logcat HP Fun. Tool dex tetap menahan byte dex hasil + smali di memori (baksmali/smali), jadi dex sangat besar masih bisa kehabisan memori — sekarang ditangkap jadi pesan, bukan crash. `.so` hasil tambal/gadget tetap byte[] replacement. APK besar butuh ruang temp (unsigned + signed + spool). Uji HP: Tool Lain -> pilih APK -> Lainnya -> Hapus Iklan (Build selesai unsigned, Simpan belum aktif) -> pilih skema di kartu Tanda Tangan -> Sign -> status selesai -> Simpan; coba juga Tandatangani + satu tool manifest; untuk MBS cukup Build+Sign+Simpan, JANGAN Install/uninstall MBS dulu (koreksi uji v7.5).
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.35 (SELESAI — 14 bahasa: +Korea, Sunda, Batak, Spanyol, Brazil, Arab, Padang, Malaysia, Cina)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.35.apk` (v4.34 TIDAK ditimpa, MD5 `c310eec3fae052dc88ca10dd87716e65` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 66, versionName 4.35, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.733.607 byte
+- MD5: `4cc574fb50150d832b5224729381cbac`
+- SHA-256: `02f1c4127bc5eeba17f81537377632ffb8c38ae7c0d97dba322080d652cddccc`
+- Keystore sama — bisa menimpa v4.34.
+
+## v4.35 — Tambah 9 bahasa, semua teks (permintaan Fun 2026-12-12 00:36 WIB)
+
+- Bahasa baru: Korea (`values-ko`), Sunda (`values-su`), Batak Toba (`values-b+bbc`), Spanyol (`values-es`), Brazil/Portugis Brasil (`values-pt-rBR`), Arab (`values-ar`), Padang/Minangkabau (`values-b+min`), Malaysia/Melayu (`values-ms`), Cina/Mandarin sederhana (`values-zh-rCN`). Total 14 bahasa (id/en/ja/fr/jv + 9 baru). `aapt2 dump badging` locales APK: ar, bbc, en, es, fr, ja, jv, ko, min, ms, pt-BR, su, zh-CN (+ default id) — qualifier b+bbc/b+min diterima aapt2 dan terdaftar di APK.
+- Semua string diterjemahkan: 9 kunci nama bahasa baru x 14 bahasa, total 1044 string x 14 bahasa (paritas kunci + placeholder sama persis, terverifikasi programatis). Aturan tetap diperluas: teks baru WAJIB diterjemahkan ke 14 bahasa saat build.
+- Menu Bahasa: 15 pilihan (Otomatis + 14), nama bahasa mengikuti bahasa aktif, dialog bisa di-scroll, pilihan tersimpan `app_language`, ganti bahasa tanpa recreate(). `applyLocale` memakai `Locale.forLanguageTag` supaya kode pt-BR/zh-CN/bbc/min benar. Auto-detect diperluas: sistem ko/su/bbc/es/pt/ar/min/ms/zh -> bahasa aplikasi yang sama (pt -> pt-BR, zh -> zh-CN).
+- Suara penyambutan: kandidat TTS ko-KR, es-ES, pt-BR, ar-SA/ar, ms-MY (fallback Indonesia), zh-CN; Sunda/Batak/Padang fallback suara Indonesia (teks frasa tetap bahasa pilihan). Frasa bawaan diterjemahkan 14 bahasa dan terdaftar di SplashWelcome.DEFAULT_PHRASES (frasa bawaan bahasa lama ikut bahasa aktif, kustom tetap).
+- Arab RTL: `android:supportsRtl="true"` + atribut Start/End sejajar Left/Right di activity_main.xml supaya margin/padding ikut mirror; teks Arab kanan-ke-kiri oleh sistem.
+- Audit: TranslationAuditTest diperluas (paritas 14 x 1044, placeholder, baseline identik per bahasa baru — bahasa daerah/Melayu berbagi kosakata dengan Indonesia, jumlah identik tidak boleh bertambah dari baseline v4.35, supportsRtl, dialog 15 pilihan). Tes baru LanguagesV435Test (SUPPORTED 14, paritas, frasa, auto-detect, TTS, wiring).
+
+## Verifikasi v4.35
+
+- Regresi 50/50 ALL OK — runner `build/run-regressions-v435.sh` (49 suite v4.34 + LanguagesV435Test) 4 chunk paralel 13+13+12+12: putaran pertama 47 PASS + 3 FAIL (ParserTest balapan file bersama /tmp antar-chunk, TranslationAuditTest allowlist fr lang_minangkabau kurang, WelcomeVoiceLanguageTest ekspektasi 5 frasa bawaan) — diperbaiki dan ketiga suite diulang serial PASS (TranslationAuditTest 230 cek, WelcomeVoiceLanguageTest 53 cek). TranslationAuditTest + HardcodedTextAuditTest + ThemeAuditTest + StartupInflateTest lolos.
+- Statis: `aapt2 dump badging` com.moddingtools.patcher 66/4.35 + daftar locales 14 bahasa; apksigner v2/v3 true (v1 false = quirk apksigner 0.9); `unzip -t` OK; `zipalign -c 4` OK; v4.34 TIDAK ditimpa.
+- Batas jujur: belum diuji di HP sungguhan. Kualitas terjemahan bukan penutur asli — terutama Batak Toba, Minangkabau, Sunda (istilah teknis tetap Inggris/Indonesia, sebagian kosakata serumpun dengan Indonesia). RTL Arab: supportsRtl + Start/End, tapi sebagian view programatis (drawer/dialog custom) mungkin belum mirror sempurna. Suara TTS ditentukan mesin HP; Sunda/Batak/Padang hampir pasti fallback suara Indonesia. Uji HP: Bahasa -> coba tiap bahasa baru (termasuk Arab RTL + Korea/Cina), Splash Setting Tes Suara Sambutan, buka ulang aplikasi.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.34 (SELESAI — Anti-Split tahap Sign terpisah + perbaikan crash sehabis tanda tangan)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.34.apk` (v4.33 TIDAK ditimpa, MD5 `1b858f70895d68d829575b2366669497` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 65, versionName 4.34, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.127.399 byte
+- MD5: `c310eec3fae052dc88ca10dd87716e65`
+- SHA-256: `c0d5af044f07c7b31d0e1ee1b939348da5e3b85123a5dc3f200f4ce19d1482ce`
+- Keystore sama — bisa menimpa v4.33.
+
+## v4.34 — Anti-Split: Sign terpisah V1-V4 + crash sehabis tanda tangan (laporan Fun 2026-12-12 00:47 WIB)
+
+- Laporan: Anti-Split crash/keluar sendiri sehabis proses tanda tangan; permintaan: proses tanda tangan dibuat TERPISAH seperti Libil2cpp/Dex/lainnya, tahap Sign tersendiri pilihan V1-V4.
+- Diagnosis dari kode (penyebab crash): (1) `AntiSplit.merge` membaca SEMUA entry terdekompresi SEMUA split ke heap sekaligus (`readAllEntries` per split, ditahan di map sampai `writeApk` selesai, deflate menyalin lagi); (2) merge langsung dilanjut sign dalam proses yang sama — signer membaca APK utuh berkali-kali (V1 `readAllEntries`, V2/V3 `readFile` + salinan before/CD/EOCD + output di ByteArrayOutputStream, verify membaca ulang; skema bawaan lama V1+V2+V3 = tiga lintasan penuh); (3) `doAntiMerge` hanya menangkap `Exception` — `OutOfMemoryError` adalah `Error`, lolos dan membunuh proses persis sehabis tanda tangan pada game besar. Koreksi uji MBS tetap berlaku (jangan uninstall MBS / Install hasil gabungan MBS sebelum uji v7.5; cukup gabung + Simpan).
+- Perbaikan memori (streaming, format byte sama): `ApkRebuilder.StreamingApkWriter` baru (entry satu per satu, data terkompresi satu entry di-spool ke file temp, memori O(buffer 64KB), alignment STORED sama); `AntiSplit.merge` streaming (pre-scan nama entry untuk hitung .so/extractNativeLibs + progres, manifest tetap dibersihkan info split-nya, dex bentrok diganti nomor, duplikat pertama menang — semantik gabung TIDAK berubah); `ApkSigner` streaming (V1 digest+salin per entry; V2/V3 digest chunked + salin per range file, hanya CD/EOCD/blok kecil di memori; verifikasi blok + extractDigest streaming; Merkle tree V4 level pertama dari stream file; salinan antar-tahap streaming). Berlaku juga untuk Sign layar lain (memori jauh lebih ringan).
+- Alur Anti-Split baru bertahap seperti Libil2cpp/Dex: pilih sumber -> dialog pilih split -> Gabungkan (hasil UNSIGNED, info tampil "belum ditandatangani") -> kartu tahap Tanda Tangan tersendiri (spinner 8 skema V1..V4, default V1+V2 seperti layar lain, V4 saja otomatis V2 + .idsig, tombol Sign, status hasil di bawah tombol) -> Install/Simpan aktif sesudah sign terverifikasi. Pilihan skema di tahap Sign tersinkron dua arah dengan Pengaturan gir (prefs `antisplit_sign_scheme` sama; gir tetap mengatur folder output + simpan di folder sumber). Sign bisa diulang dengan skema lain tanpa merge ulang (unsigned utuh). Sumber baru dipilih -> tahap gabung/sign direset. Nama hasil tetap `<nama>-merged.apk`.
+- `Throwable`/`OutOfMemoryError` ditangkap di merge/sign/simpan/baca bundle -> pesan log+toast (memori tidak cukup: tutup aplikasi lain / pilih split lebih sedikit), aplikasi tidak lagi keluar sendiri.
+- 8 string baru x 5 bahasa, total 1035; instruksi Anti-Split diperbarui 5 bahasa. Warna ThemeManager (kartu/spinner/status tahap Sign terdaftar), PressAnim, refreshLanguage/refreshTheme tercakup. Tanpa custom view baru (StartupInflateTest lolos).
+
+## Verifikasi v4.34
+
+- Tes baru `AntiSplitSignStageTest` 21 cek ALL OK (heap host dibatasi 512MB): merge APKS MBS asli -> unsigned tanpa tanda tangan -> sign V1 saja, V2 saja, V1+V2, V4 saja (V2 otomatis + .idsig), V1+V2+V3+V4 semua terverifikasi; unsigned utuh untuk Sign ulang; wiring kartu/spinner/tombol/status + merge tidak lagi langsung sign + catch OOM/Throwable + streaming + string 1035 + versi 65/4.34.
+- Regresi 49/49 ALL OK — runner `build/run-regressions-v434.sh` (48 suite v4.33 + AntiSplitSignStageTest) 4 chunk paralel 13+12+12+12; putaran pertama 48 PASS + ButtonAnimTest FAIL ekspektasi lama (77 Button/6 Spinner -> 78/7 karena tombol+spinner Sign baru) diperbaiki dan diulang PASS. Ekspektasi versi/string diperbarui 64/4.33 -> 65/4.34, 1027 -> 1035. TranslationAuditTest + HardcodedTextAuditTest + ThemeAuditTest + StartupInflateTest lolos.
+- Statis: `aapt2 dump badging` com.moddingtools.patcher 65/4.34; apksigner v2/v3 true (v1 false = quirk apksigner 0.9); `unzip -t` OK; `zipalign -c 4` OK; v4.33 TIDAK ditimpa.
+- Batas jujur: belum diuji di HP sungguhan — penyebab crash disimpulkan dari kode (OOM + Error tak tertangkap), bukan logcat HP Fun; streaming + tahap terpisah + tangkapan Throwable menghilangkan jalur crash itu, tapi APK sangat besar tetap butuh ruang penyimpanan temp (spool satu entry + unsigned + signed + temp signer) dan waktu. Batas gabung lama tetap: manifest+resources dari base, resource split config tidak digabung, hasil ditandatangani ulang kunci Modding Tools. Uji HP: Anti-Split -> pilih APKS -> Gabungkan (hasil unsigned tampil, Install/Simpan belum aktif) -> pilih skema di kartu Tanda Tangan -> Sign -> status selesai -> Simpan; untuk MBS cukup gabung+sign+Simpan, JANGAN Install/uninstall MBS dulu (koreksi uji v7.5).
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.33 (SELESAI — suara penyambutan mengikuti bahasa aktif)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.33.apk` (v4.32 TIDAK ditimpa, MD5 `10a0e90d4226f95a0a72f1f470877883` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 64, versionName 4.33, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.119.207 byte
+- MD5: `1b858f70895d68d829575b2366669497`
+- SHA-256: `f4540b4952e877cb6d769924172dd9955909896b00e934f4fd27c2a291f4f5ab`
+- Keystore sama — bisa menimpa v4.32.
+
+## v4.33 — Suara penyambutan mengikuti bahasa yang sedang dipakai (permintaan Fun 2026-12-12 00:29 WIB)
+
+- Diagnosis dari kode v4.28: (1) bahasa TTS hanya disetel SEKALI di onInit saat mesin TTS dibuat — ganti bahasa aplikasi sesudahnya (tanpa restart, aturan no-recreate) tidak diikuti suara, termasuk Tes Suara Sambutan; (2) hasil `setLanguage` diabaikan — locale yang ditolak mesin membuat suara diam-diam tetap bahasa bawaan sistem; (3) locale Indonesia dibangun `new Locale("id")` yang dinormalkan Java menjadi kode lama "in", tidak semua mesin TTS menerimanya; (4) frasa bawaan tersimpan permanen ke prefs dalam bahasa saat pertama disimpan (Login/Splash Setting), jadi teks sambutan tidak ikut ganti bahasa.
+- Perbaikan: `applyWelcomeTtsLanguage()` dipanggil TIAP bicara (sehabis Splash + Tes Suara Sambutan) dari bahasa EFEKTIF saat itu juga — pilihan eksplisit id/en/ja/fr/jv, Otomatis = hasil deteksi bahasa sistem. Kandidat locale berurutan di `LanguageHelper.ttsLocaleTags` (id-ID/id/in-ID/in, en-US/en, ja-JP/ja, fr-FR/fr, jv-ID/jv lalu fallback suara Indonesia); `isLanguageAvailable` DAN hasil `setLanguage` sama-sama diperiksa, kandidat berikutnya dicoba bila ditolak. Mesin TTS tidak tersedia/speak gagal -> bunyi cadangan ToneGenerator tetap.
+- Frasa: `SplashWelcome.resolvePhrase` — frasa kustom pengguna dipakai apa adanya; frasa kosong atau bawaan bahasa lama (dikenali dari daftar 5 frasa bawaan persis strings.xml) diganti bawaan bahasa AKTIF. Field Splash Setting menampilkan bawaan bahasa aktif untuk frasa bawaan tersimpan.
+- Tanpa string baru (tetap 1027 x 5 bahasa), tanpa recreate(), -keep SplashLoadingView v4.32 tetap.
+- Tes baru `WelcomeVoiceLanguageTest` 44 cek ALL OK: kandidat locale per bahasa, pilihan fallback (Jawa tidak ada -> Indonesia, Prancis tidak ada -> null), Otomatis per bahasa sistem, frasa bawaan/kustom, bawaan kode = strings.xml 5 bahasa, wiring + versi.
+
+## Verifikasi v4.33
+
+- Regresi 48/48 ALL OK — runner `build/run-regressions-v433.sh` (47 suite v4.32 + WelcomeVoiceLanguageTest) 4 chunk paralel 12+12+12+12; chunk0 sempat terputus restart runtime di tengah DexExportTest, diulang serial PASS=12 FAIL=0. Ekspektasi versi diperbarui 63/4.32 -> 64/4.33.
+- Statis: `aapt2 dump badging` com.moddingtools.patcher 64/4.33; apksigner v2/v3 true (v1 false = quirk apksigner 0.9); `unzip -t` OK; `zipalign -c 4` OK; v4.32 TIDAK ditimpa.
+- Batas jujur: belum diuji di HP. Suara sebenarnya ditentukan mesin TTS di HP Fun — bahasa yang datanya tidak terpasang (terutama Jawa) jatuh ke suara Indonesia / bunyi cadangan; teks frasa bawaan tetap mengikuti bahasa aktif. Uji HP: ganti bahasa aplikasi (mis. Inggris/Jepang/Otomatis) lalu Splash Setting -> Tes Suara Sambutan, dan buka ulang aplikasi dengarkan sambutan sehabis Splash.
+
 # PATCH NOTES — Modding Tools: IL2CPP Patcher v4.32 (SELESAI — perbaikan crash saat dibuka)
 
 - File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.32.apk` (v4.31 TIDAK ditimpa, MD5 `1d3641edb6d1a08becfb1f7a5d704b76` tetap)
