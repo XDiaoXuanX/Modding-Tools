@@ -19,8 +19,9 @@ Aplikasi Android untuk modding game/aplikasi: patch offset fitur di `libil2cpp.s
 
 Workflow `.github/workflows/build.yml` membangun APK secara otomatis setiap
 push ke `main`, atau manual lewat tab **Actions → Build APK → Run workflow**.
-Hasilnya diunduh dari halaman run tersebut, bagian **Artifacts**
-(`Modding-Tools-APK`).
+Hasilnya langsung diterbitkan ke **Releases** (tag mengikuti versi,
+mis. `v4.28`) sebagai aset APK — build ulang versi yang sama mengganti
+asetnya.
 
 Catatan tanda tangan:
 
