@@ -13,8 +13,13 @@ cd "$(dirname "$0")"
 # d8/apksigner/R8 memanggil `java` dari PATH — pastikan JDK tools ada di PATH.
 export PATH="$HOME/workspace/tools/jdk17/jdk-17.0.21.1+2/bin:/usr/bin:$PATH"
 
-JAVA="$(command -v java || true)"
-JAVAC="$(command -v javac || true)"
+# Utamakan JAVA_HOME (di-set setup-java di GitHub Actions) supaya tidak
+# kena java sistem runner yang versinya bisa lebih baru dari yang didukung R8.
+if [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ]; then
+  JAVA="$JAVA_HOME/bin/java"; JAVAC="$JAVA_HOME/bin/javac"
+else
+  JAVA="$(command -v java || true)"; JAVAC="$(command -v javac || true)"
+fi
 # Di VM lokal java* tidak selalu ada di PATH — fallback ke JDK Temurin di tools/.
 if [ -z "$JAVA" ] || [ ! -x "$JAVA" ]; then JAVA=~/workspace/tools/jdk17/jdk-17.0.21.1+2/bin/java; fi
 if [ -z "$JAVAC" ] || [ ! -x "$JAVAC" ]; then JAVAC=~/workspace/tools/jdk17/jdk-17.0.21.1+2/bin/javac; fi
@@ -87,7 +92,7 @@ LIB_CP="${LIB_CP#:}"
 echo "== [3/7] javac (Java murni, tanpa Kotlin) =="
 find src -name "*.java" > $BUILD/sources.txt
 echo "$BUILD/gen/com/moddingtools/patcher/R.java" >> $BUILD/sources.txt
-$JAVAC -encoding UTF-8 -nowarn -cp "$ANDROID_JAR:$LIB_CP" -d $BUILD/obj @$BUILD/sources.txt
+$JAVAC -encoding UTF-8 -nowarn -source 17 -target 17 -cp "$ANDROID_JAR:$LIB_CP" -d $BUILD/obj @$BUILD/sources.txt
 
 echo "== [4/7] R8 (shrink + obfuscate + optimize, class -> dex ASLI) =="
 # v2.4: d8 diganti R8 — lapis proteksi utama. R8 membaca class aplikasi +
@@ -142,7 +147,7 @@ echo "== [4c/7] fake dex: javac stub + d8 (bootstrap + class umpan) =="
 rm -rf $BUILD/stub-obj $BUILD/dex-fake
 mkdir -p $BUILD/stub-obj $BUILD/dex-fake
 find stub-src -name "*.java" > $BUILD/stub-sources.txt
-$JAVAC -encoding UTF-8 -nowarn -cp "$ANDROID_JAR" -d $BUILD/stub-obj @$BUILD/stub-sources.txt
+$JAVAC -encoding UTF-8 -nowarn -source 17 -target 17 -cp "$ANDROID_JAR" -d $BUILD/stub-obj @$BUILD/stub-sources.txt
 $D8 --output $BUILD/dex-fake --lib "$ANDROID_JAR" --min-api 24 \
   $BUILD/stub-obj/com/moddingtools/patcher/*.class
 ls -lh $BUILD/dex-fake/classes.dex
@@ -157,7 +162,7 @@ echo "== [4d/7] fake dex Protector: javac prot-stub + d8 -> assets/fd-stub.dex =
 rm -rf $BUILD/fd-stub-obj $BUILD/fd-stub-dex
 mkdir -p $BUILD/fd-stub-obj $BUILD/fd-stub-dex
 find prot-stub-src -name "*.java" > $BUILD/fd-stub-sources.txt
-$JAVAC -encoding UTF-8 -nowarn -cp "$ANDROID_JAR" -d $BUILD/fd-stub-obj @$BUILD/fd-stub-sources.txt
+$JAVAC -encoding UTF-8 -nowarn -source 17 -target 17 -cp "$ANDROID_JAR" -d $BUILD/fd-stub-obj @$BUILD/fd-stub-sources.txt
 $D8 --output $BUILD/fd-stub-dex --lib "$ANDROID_JAR" --min-api 24 \
   $BUILD/fd-stub-obj/com/moddingtools/protector/fakedex/*.class
 cp $BUILD/fd-stub-dex/classes.dex $BUILD/fd-stub.dex
@@ -173,7 +178,7 @@ echo "== [4e/7] stub Pairip: javac prot-pairip + d8 -> assets/pairip-stub.dex ==
 rm -rf $BUILD/pairip-stub-obj $BUILD/pairip-stub-dex
 mkdir -p $BUILD/pairip-stub-obj $BUILD/pairip-stub-dex
 find prot-pairip-src -name "*.java" > $BUILD/pairip-stub-sources.txt
-$JAVAC -encoding UTF-8 -nowarn -cp "$ANDROID_JAR" -d $BUILD/pairip-stub-obj @$BUILD/pairip-stub-sources.txt
+$JAVAC -encoding UTF-8 -nowarn -source 17 -target 17 -cp "$ANDROID_JAR" -d $BUILD/pairip-stub-obj @$BUILD/pairip-stub-sources.txt
 $D8 --output $BUILD/pairip-stub-dex --lib "$ANDROID_JAR" --min-api 24 \
   $BUILD/pairip-stub-obj/com/moddingtools/protector/pairip/*.class
 cp $BUILD/pairip-stub-dex/classes.dex $BUILD/pairip-stub.dex
@@ -187,7 +192,7 @@ echo "== [4f/7] stub Obfuscator: javac prot-obfuscator + d8 -> assets/obf-stub.d
 rm -rf $BUILD/obf-stub-obj $BUILD/obf-stub-dex
 mkdir -p $BUILD/obf-stub-obj $BUILD/obf-stub-dex
 find prot-obfuscator-src -name "*.java" > $BUILD/obf-stub-sources.txt
-$JAVAC -encoding UTF-8 -nowarn -cp "$ANDROID_JAR" -d $BUILD/obf-stub-obj @$BUILD/obf-stub-sources.txt
+$JAVAC -encoding UTF-8 -nowarn -source 17 -target 17 -cp "$ANDROID_JAR" -d $BUILD/obf-stub-obj @$BUILD/obf-stub-sources.txt
 $D8 --output $BUILD/obf-stub-dex --lib "$ANDROID_JAR" --min-api 24 \
   $BUILD/obf-stub-obj/com/moddingtools/protector/obfuscator/*.class
 cp $BUILD/obf-stub-dex/classes.dex $BUILD/obf-stub.dex
@@ -201,7 +206,7 @@ echo "== [4g/7] stub Jiagu: javac prot-jiagu + d8 -> assets/jiagu-stub.dex =="
 rm -rf $BUILD/jiagu-stub-obj $BUILD/jiagu-stub-dex
 mkdir -p $BUILD/jiagu-stub-obj $BUILD/jiagu-stub-dex
 find prot-jiagu-src -name "*.java" > $BUILD/jiagu-stub-sources.txt
-$JAVAC -encoding UTF-8 -nowarn -cp "$ANDROID_JAR" -d $BUILD/jiagu-stub-obj @$BUILD/jiagu-stub-sources.txt
+$JAVAC -encoding UTF-8 -nowarn -source 17 -target 17 -cp "$ANDROID_JAR" -d $BUILD/jiagu-stub-obj @$BUILD/jiagu-stub-sources.txt
 $D8 --output $BUILD/jiagu-stub-dex --lib "$ANDROID_JAR" --min-api 24 \
   $BUILD/jiagu-stub-obj/com/stub/*.class
 cp $BUILD/jiagu-stub-dex/classes.dex $BUILD/jiagu-stub.dex
