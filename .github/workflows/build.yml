@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-${{ github.ref }}
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -72,10 +72,25 @@ jobs:
           VN=$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | head -1 | cut -d'"' -f2)
           OUT_APK="Modding_Tools_IL2CPP_Patcher_v${VN}.apk" bash build.sh
           ls -lh Modding_Tools_IL2CPP_Patcher_v*.apk
+          echo "VERSION_NAME=$VN" >> "$GITHUB_ENV"
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Modding-Tools-APK
-          path: Modding_Tools_IL2CPP_Patcher_v*.apk
-          if-no-files-found: error
+      # Publish straight to GitHub Releases (no artifact): creates the
+      # release for this version, or replaces the APK asset if the
+      # release already exists.
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${VERSION_NAME}"
+          APK="Modding_Tools_IL2CPP_Patcher_v${VERSION_NAME}.apk"
+          NOTES="Build otomatis GitHub Actions dari commit ${GITHUB_SHA}.
+
+          Catatan: tanpa secret keystore, APK ditandatangani kunci sementara — install bersih (uninstall versi lama dulu)."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --title "Modding Tools v${VERSION_NAME}" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$APK" \
+              --title "Modding Tools v${VERSION_NAME}" --notes "$NOTES"
+          fi
+          echo "Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
