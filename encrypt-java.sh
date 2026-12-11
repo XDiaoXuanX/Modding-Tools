@@ -7,11 +7,17 @@ if [ ! -f AndroidManifest.xml ]; then
   echo "Jalankan script ini dari folder clone repo (ada AndroidManifest.xml). Batal."
   exit 1
 fi
-printf "Kata sandi enkripsi (sama dengan secret SOURCE_KEY): "
-read -s KEY; echo
-printf "Ulangi kata sandi: "
-read -s KEY2; echo
-if [ "$KEY" != "$KEY2" ]; then echo "Kata sandi tidak sama, batal."; exit 1; fi
+while true; do
+  printf "Kata sandi enkripsi (sama dengan secret SOURCE_KEY): "
+  read -s KEY; echo
+  printf "Ulangi kata sandi: "
+  read -s KEY2; echo
+  # Buang spasi/CR tak sengaja di ujung (sering dari keyboard HP/tempel)
+  KEY=$(printf '%s' "$KEY" | sed 's/[[:space:]]*$//')
+  KEY2=$(printf '%s' "$KEY2" | sed 's/[[:space:]]*$//')
+  if [ "$KEY" = "$KEY2" ]; then break; fi
+  echo "Kata sandi tidak sama (panjang ketikan 1: ${#KEY}, ketikan 2: ${#KEY2}). Coba lagi, ketik pelan-pelan."
+done
 if [ ${#KEY} -lt 12 ]; then echo "Kata sandi minimal 12 karakter, batal."; exit 1; fi
 COUNT=0
 while IFS= read -r -d '' f; do

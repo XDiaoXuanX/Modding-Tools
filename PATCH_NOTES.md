@@ -1,3 +1,111 @@
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.32 (SELESAI — perbaikan crash saat dibuka)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.32.apk` (v4.31 TIDAK ditimpa, MD5 `1d3641edb6d1a08becfb1f7a5d704b76` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 63, versionName 4.32, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.119.207 byte
+- MD5: `10a0e90d4226f95a0a72f1f470877883`
+- SHA-256: `b990f3e1f5fadb73609a81cc65aa2b03b9a69f49067dc13c07a7730dd6a927fb`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.31/v4.30.
+
+## v4.32 — Perbaikan force close saat pertama dibuka (laporan Fun 2026-12-11 23:47 WIB)
+
+- Laporan: v4.30 crash/force close saat pertama dibuka sehabis install berhasil, TANPA toast/pesan apa pun. Itu meniadakan SignatureCheck (yang menampilkan Toast) dan menunjuk kegagalan sangat awal sebelum UI tampil.
+- Penyebab TERBUKTI dari artefak build: layout `activity_main.xml` memakai custom view `<com.moddingtools.patcher.SplashLoadingView>` (ditambah v4.28 untuk Splash), tetapi `proguard-rules.pro` tidak punya `-keep` untuk class itu. R8 mengganti namanya (mapping build v4.31: `SplashLoadingView -> j.n2`; string class tidak ada di dex asli v4.29/v4.30 hasil dekripsi dex.enc). Saat `MainActivity.onCreate` memanggil `setContentView`, LayoutInflater mencari class dari nama di XML -> ClassNotFoundException/InflateException -> crash sebelum UI tampil, tanpa toast. Jadi v4.28, v4.29, v4.30, dan v4.31 SEMUANYA crash saat dibuka; Fun baru mengujinya di v4.30 (v4.28/v4.29 belum pernah teruji di HP).
+- Yang disingkirkan dengan bukti: sertifikat v4.30/v4.31 = sidik jari SignatureCheck (3517D5C7...); dex.enc v4.29/v4.30/v4.31 terdekripsi benar dengan DexKey masing-masing (header/adler/SHA-1 valid, MainActivity ada); semua R.id yang dipakai MainActivity ada di layout; editor XML v4.30 dibangun programatis saat .xml diketuk, bukan di jalur startup.
+- Perbaikan: tambah `-keep public class com.moddingtools.patcher.SplashLoadingView { *; }` di `proguard-rules.pro` (dengan komentar penyebab). Audit class lain yang diinstansiasi dari nama: komponen manifest (MainActivity/InstallReceiver/ModFileProvider/PowerAccessibilityService/TransferService) sudah di-keep; StubApplication di fake dex tidak lewat R8; EffectOverlayView dibuat programatis; tidak ada Class.forName class aplikasi lain selain MainActivity (sudah keep).
+- Tes penjaga baru `StartupInflateTest`: gagal bila custom view layout atau komponen manifest tidak punya -keep, dan memeriksa `build/mapping.txt` tidak me-rename class-class itu. 17 cek ALL OK.
+- Tidak ada string baru (total tetap 1027 x 5 bahasa), tidak ada perubahan UI/fitur.
+
+## Verifikasi v4.32
+
+- Mapping build v4.32: `SplashLoadingView -> com.moddingtools.patcher.SplashLoadingView` (tidak di-rename); dex asli v4.32 hasil dekripsi memuat class `Lcom/moddingtools/patcher/SplashLoadingView;`.
+- Regresi 47/47 ALL OK — runner `build/run-regressions-v432.sh` (46 suite v4.31 + StartupInflateTest) 4 chunk paralel 12+12+12+11; putaran pertama 46 PASS + StartupInflateTest FAIL (regex nama komponen relatif manifest di tesnya sendiri, bukan kode aplikasi) — tes diperbaiki, diulang 17 cek ALL OK. Ekspektasi versi diperbarui 62/4.31 -> 63/4.32.
+- Statis: `aapt2 dump badging` com.moddingtools.patcher 63/4.32; apksigner v2/v3 true (v1 false = quirk apksigner 0.9); `unzip -t` OK; `zipalign -c 4` OK; v4.31 TIDAK ditimpa.
+- Batas jujur: belum diuji di HP sungguhan — Fun perlu install v4.32 menimpa v4.30 lalu buka: Splash kucing + air harus tampil, lalu Login (bila nama belum terisi) / Beranda. Fitur v4.28-v4.31 (Splash/Login, menu .dex, editor XML, Hapus Iklan) juga baru pertama kali bisa diuji di HP lewat versi ini.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.31 (SELESAI — tool Hapus Iklan di Tool Lain)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.31.apk` (v4.30 TIDAK ditimpa, MD5 `d1b6ce58eabfb88b0d68d80bc2221f2b` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 62, versionName 4.31, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.115.111 byte
+- MD5: `1d3641edb6d1a08becfb1f7a5d704b76`
+- SHA-256: `e9023171c6bfea91d1935418c01736b3e222a36d1188a6075fe58bcb98a7e55f`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.30.
+
+## v4.31 — Tool baru "Hapus Iklan" (tool ke-20, contoh MPatcher)
+
+- Permintaan Fun 2026-12-11 21:44 WIB: fitur baru di menu Tool pada Tool Lain bernama "Hapus Iklan", contoh/bahan dari APK yang dia kirim `MPatcher_5.3_2_nm5r.apk`. Dipelajari: patch "RemoveFuckingAds" MPatcher mengganti string endpoint iklan di smali (daftar rules.txt di jar-nya) menjadi teks dummy. Implementasi di sini MILIK SENDIRI dan lebih luas; TIDAK ada bypass lisensi/PairIP/anti-retak (permintaan "Bypass Pairip"/"Pairip Patch" Fun tetap ditolak, tidak dibangun dengan nama apa pun).
+- Penempatan: tool ke-20 PALING AKHIR di sheet "Lainnya" (sesudah Pembuka Jiagu) supaya urutan 19 tool MP-Manager tidak berubah. Pensil sembunyi/tampil mencakupnya (prefs `apk_more_menu_hidden_ids` sama). Tidak di-grey-out: selalu aktif; APK tanpa penanda iklan dikenal -> pesan "tidak ditemukan", tidak ada APK hasil yang disimpan.
+- Tiga lapis best-effort (`AdRemover.java` baru, logika murni):
+  1. Manifest: komponen SDK iklan dikenal (activity/activity-alias/service/receiver/provider), meta-data SDK iklan, dan permission iklan (AD_ID, ACCESS_ADSERVICES_*) dihapus dari AndroidManifest.xml biner (`AxmlEditor.removeElementsByNameAttr` baru). SDK dikenal: AdMob/Google Ads, Unity Ads, AppLovin, Facebook Audience, ironSource, Vungle, Chartboost, InMobi, StartApp, MoPub, Appodeal, Yandex, Amazon Ads, Flurry, AdColony, Tapjoy, Mintegral, Pangle, Fyber, Smaato, dll.
+  2. Dex lewat smali: invoke method muat/tampil/inisialisasi (load/show/loadAd/showAd/initialize/init/preload/fetch/display/dll.) ke class SDK iklan dikenal dinetralkan — invoke dibuang, register move-result diisi const/4 0 (const-wide/16 untuk wide), pola Hapus Toast v4.12; konstruktor dibiarkan.
+  3. Dex lewat smali: const-string berpenanda endpoint iklan (ca-app-pub-, doubleclick.net, googleadservices, applovin.com, dll. — daftar ditulis sendiri terinspirasi rules MPatcher) diganti `about:blank`.
+- Alur: pindai cepat dulu (manifest + penanda byte dex); ada temuan -> rebuild + tanda tangan ulang alur Tool Lain -> `<target>-no-ads.apk` folder Modding Tools; log melaporkan hitungan per kategori (komponen/meta-data/izin manifest, invoke dinetralkan + string diganti per dex) + catatan batas.
+- 5 string baru x 5 bahasa (id/en/ja/fr/jv), total 1027: nama tool Hapus Iklan / Remove Ads / 広告を削除 / Supprimer les publicités / Busak Iklan + log manifest/dex + pesan tidak-ditemukan + batas. Warna ThemeManager (sheet bertema yang sama). TranslationAuditTest + HardcodedTextAuditTest + ThemeAuditTest lolos.
+
+## Verifikasi v4.31
+
+- `AdRemoverTest` 37 cek ALL OK: pencocokan SDK/meta-data/permission/endpoint; manifest sintetis beriklan (4 komponen + 2 meta-data + 2 permission dihapus, komponen/meta/izin aplikasi tetap, package terbaca); manifest bersih total 0; smali fixture (3 invoke iklan dinetralkan — MobileAds.initialize, InterstitialAd.show, UnityAds.load; konstruktor/isLoaded/method aplikasi tetap; 2 string endpoint jadi about:blank, URL biasa tetap; hasil rakit dex valid); smali bersih 0; pindai cepat dex; wiring tool ke-20 + pensil + selalu aktif + handler MainActivity; string paritas 1027; versi 62/4.31.
+- Regresi 46/46 ALL OK — runner `build/run-regressions-v431.sh` (45 suite v4.30 + AdRemoverTest) 4 chunk paralel 12+12+11+11, 0 FAIL. Ekspektasi lama diperbarui 61/4.30 -> 62/4.31, total string 1022 -> 1027, ToolLainTest 19 -> 20 tool.
+- Statis: `aapt2 dump badging` com.moddingtools.patcher 62/4.31; apksigner v2/v3 true (v1 false = quirk apksigner 0.9); `unzip -t` OK; `zipalign -c 4` OK; v4.30 TIDAK ditimpa.
+- Batas jujur: belum diuji di HP sungguhan. Best-effort: iklan server-side tidak bisa dihapus; SDK yang diobfuscate/diganti nama bisa lolos; aplikasi yang mengecek iklan (mis. menunggu callback reward) bisa berperilaku aneh/macet; view iklan di layout bisa tampil kosong. Uji: Tool Lain -> pilih APK beriklan -> Buka Menu Lainnya -> Hapus Iklan (paling bawah) -> log hitungan + hasil `-no-ads.apk` tersimpan; APK tanpa iklan -> pesan tidak ditemukan; pensil -> Hapus Iklan bisa disembunyikan.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.30 (SELESAI — editor teks XML bebas seperti MP Manager)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.30.apk` (v4.29 TIDAK ditimpa, MD5 `a0159e10253ee68d6f593226e5243c02` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 61, versionName 4.30, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.106.919 byte
+- MD5: `d1b6ce58eabfb88b0d68d80bc2221f2b`
+- SHA-256: `6bbd231a845f63e3150b881021d10cd4831df1f172d1c43ae56155f053bd0e34`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.29.
+
+## v4.30 — Ketuk .xml: halaman editor teks bebas (foto Fun 21:38 WIB, contoh MP Manager)
+
+- Permintaan Fun 2026-12-11 21:38 WIB: edit file .xml di dalam APK — setelah dipencet/diklik muncul halaman seperti foto, dibuat mirip beserta fungsinya; contoh/bahan dari MP Manager (APK ter-decode `~/workspace/mp-ref/`). Implementasi sendiri, bukan kode MP Manager (GPL-3.0).
+- Ketuk .xml biner di Editor APK (termasuk via Penyimpanan -> Tampilkan) kini membuka halaman editor teks layar penuh menggantikan dialog baca-saja v4.15: bar atas (kembali, judul nama file + penanda * bila belum disimpan, undo, redo, Simpan, cari, menu titik-tiga), nomor baris di gutter + sorot baris kursor, pewarnaan sintaks (tag kuning/oranye, prefix namespace ungu, nilai hijau, komentar redup), bar simbol editor di bawah (panah gerakkan kursor; kutip/titik/koma/garis miring/dll. disisipkan di kursor). Warna latar/bar dari ThemeManager (Terang/Gelap/custom), palet sintaks menyesuaikan terang/gelap — tidak hardcode gelap seperti foto.
+- Cari & Ganti: tombol cari membuka baris cari/ganti (Berikutnya melingkar + hitungan ditemukan, Ganti Semua + hitungan diganti). Menu titik-tiga: Edit Atribut (terstruktur v4.15 tetap ada), Cari dan Ganti, Salin Semua, Pilih Semua. Undo/redo snapshot dengan penggabungan rangkaian ketik 800ms, maks 100 langkah. Tutup dengan perubahan belum disimpan -> konfirmasi buang.
+- Simpan: teks dikompilasi ulang ke AXML biner oleh compiler sendiri baru `AxmlCompiler.java` (parser XML sendiri + penulis string pool UTF-8/resource map/namespace/start-end element/CDATA), lalu alur Editor biasa (rebuild + tanda tangan ulang -> `<target>-edited.apk` folder Modding Tools). Nilai atribut bertipe dari AXML asli DIPERTAHANKAN persis bila teksnya tidak berubah (referensi resource, enum, flags, dimensi, warna); nilai diubah/ditambah diinferensi (boolean/int/hex/float/dimensi dp-sp/fraksi/warna #/referensi @0x-?0x/enum installLocation-launchMode-screenOrientation-visibility-layout_width-height/flags configChanges-windowSoftInputMode, selain itu string). ID resource atribut android: dari resource map asli atau android.R.attr. XML tidak valid -> pesan error + baris/kolom, APK tidak ditulis.
+- `AxmlDecoder` diperbaiki: deklarasi xmlns ditulis di elemen akar (teks decode kini XML valid seperti foto), nilai dimensi/fraksi/warna/enum/flags diformat sebagai teks manusia (16dp, preferExternal, gone, dst.). Logika murni editor baru `XmlTextEditor.java` (tokenisasi pewarnaan, undo/redo, cari/ganti).
+- 22 string baru x 5 bahasa (id/en/ja/fr/jv), total 1022; `editor_limits` + `editor_done_xml` diperbarui 5 bahasa. TranslationAuditTest + HardcodedTextAuditTest + ThemeAuditTest lolos.
+
+## Verifikasi v4.30
+
+- `XmlTextEditorTest` 40 cek ALL OK: round-trip manifest MBS asli decode->compile->decode persis sama (177 baris), package/versionCode int/label referensi/exported boolean tetap bertipe; edit teks package + tambah uses-permission VIBRATE + enum installLocation auto; inferensi layout sintetis (match_parent -1, 16dp dimensi, #FF0000 warna, 0.5 float, gone 8, entitas &amp;); 7 XML invalid ditolak (tag tak cocok/tak ditutup, atribut tanpa kutip/ganda, prefix tak dikenal, bukan XML, referensi simbolik baru); undo rangkaian ketik + redo + jeda; span tag/namespace/nilai; cari/ganti; wiring, string paritas 1022, versi 61/4.30.
+- AXML hasil compile divalidasi `aapt2 dump xmltree`: manifest terbaca, ID resource atribut benar (versionCode 0x0101021b=30, installLocation=2, exported boolean, dst.).
+- Regresi 45/45 ALL OK — runner `build/run-regressions-v430.sh` (44 suite v4.29 + XmlTextEditorTest) 4 chunk paralel; putaran pertama 33 PASS + 12 FAIL ekspektasi lama (total string 1000 -> 1022, 2 string jv identik id) diperbaiki, APK dibangun ulang, 15 suite terkait diulang 15/15 PASS. Ekspektasi versi diperbarui 60/4.29 -> 61/4.30.
+- Statis: `aapt2 dump badging` com.moddingtools.patcher 61/4.30; apksigner v2/v3 true (v1 false = quirk apksigner 0.9); `unzip -t` OK; `zipalign -c 4` OK; v4.29 TIDAK ditimpa.
+- Batas jujur: belum diuji di HP sungguhan. Compiler subset manifest/layout: referensi simbolik BARU (@drawable/nama, @+id/nama) tidak bisa diselesaikan tanpa resources.arsc — ditolak jelas (yang tidak berubah dari aslinya tetap aman); komentar XML tidak dipertahankan; atribut custom namespace aplikasi yang baru ditulis tanpa ID resource; prefix namespace dideklarasikan ulang di elemen bersarang tidak didukung (deklarasi pertama menang); pewarnaan dimatikan untuk teks >200.000 karakter. Uji: Editor APK -> pilih APK -> ketuk AndroidManifest.xml -> halaman editor teks muncul (nomor baris, warna, bar simbol) -> ubah package -> Simpan -> hasil `-edited.apk` tersimpan; coba undo/redo, cari/ganti, menu titik-tiga -> Edit Atribut.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.29 (SELESAI — menu ketuk .dex 8 fitur seperti MP Manager)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.29.apk` (v4.28 TIDAK ditimpa, MD5 `20b012f07d9724928894b0478219b827` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 60, versionName 4.29, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.070.055 byte
+- MD5: `a0159e10253ee68d6f593226e5243c02`
+- SHA-256: `abd9e1722e6171be6ce1373ba897207e65931998c0075970dcb7d85b20602d45`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.28.
+
+## v4.29 — Ketuk .dex: dialog 8 fitur (foto Fun 21:36 WIB, contoh MP Manager)
+
+- Permintaan Fun 2026-12-11 21:36 WIB: saat membuka file .dex buat beberapa fitur seperti foto beserta fungsinya, contoh dari MP Manager yang sudah dikirim; muncul setelah file dex dipencet/diklik. Referensi dipelajari dari APK ter-decode `~/workspace/mp-ref/` (nama/urutan menu sama: Dex Editor Plus, Perbaiki DEX, Properti DEX, DEX ke Smali, Mode terjemahan, Ganti string, Dekrip string, Gabungkan berkas dex); implementasi sendiri, bukan kode MP Manager (GPL-3.0).
+- Ketuk .dex di Editor APK (termasuk via Penyimpanan -> Tampilkan) kini membuka dialog judul nama dex dengan 8 pilihan radio bertema (ThemeManager, aksen tema) — tidak lagi langsung masuk mode Class/String. Logika murni baru `DexTools.java`.
+- (1) Dex Editor Plus: editor dex v4.15 (mode Class + String, cari, ketuk class -> method, edit const-string -> APK hasil `-edited.apk` ditandatangani ulang).
+- (2) Perbaiki DEX: perbaiki header (checksum Adler32, signature SHA-1, file_size, header_size, endian), validasi dex bisa dimuat dexlib2, lalu alur Editor (rebuild + sign ulang). Header sudah benar -> pesan tidak ada yang diperbaiki, APK tidak ditulis ulang.
+- (3) Properti DEX: versi, ukuran, status checksum/signature, jumlah string/tipe/proto/field/method/class, method/field terdefinisi, const-string unik.
+- (4) DEX ke Smali: disassemble baksmali (SmaliHelper) -> ZIP smali disimpan folder Modding Tools (`<target>-<dex>-smali.zip`), log jumlah berkas/class.
+- (5) Mode terjemahan: daftar const-string + pencarian, ketuk string -> edit terjemahan, semua pemakaian nilai itu diganti -> APK hasil ditandatangani ulang.
+- (6) Ganti string: kolom string lama (persis) + string baru; tidak ditemukan -> pesan, APK tidak ditulis ulang; ditemukan -> ganti semua -> APK hasil.
+- (7) Dekrip string: format Obfuscator sendiri — helper StrDec + kunci KEY (nilai awal field atau const di <clinit> sebelum sput) ditemukan, const-string hex yang diteruskan ke StrDec.d didekrip dan ditampilkan; Terapkan Dekripsi menulis teks asli ke dex (DexObfuscator.replaceConstStrings baru, satu kali tulis ulang) -> APK hasil. Tidak ada -> pesan jujur.
+- (8) Gabungkan berkas dex: pilih dex di APK (checkbox, default semua, dex yang diketuk wajib ikut, minimal 2) -> class digabung DexPool menjadi satu dex di entry yang diketuk (duplikat class dilewati), dex lain yang ikut digabung DIHAPUS dari APK hasil (ToolLain.rebuildWithReplacementsAndRemovals baru) -> sign ulang -> `-edited.apk`.
+- 26 string baru x 5 bahasa (id/en/ja/fr/jv), total 1000. TranslationAuditTest + HardcodedTextAuditTest + ThemeAuditTest lolos.
+
+## Verifikasi v4.29
+
+- `DexMenuTest` 35 cek ALL OK: properti classes.dex MBS asli (037, 10.224 class, 62.900 string, 16.336 const-string unik, checksum/signature OK); perbaiki header rusak (checksum/signature/file_size) -> valid class sama, dex bersih tidak diubah; DEX ke Smali stub (3 berkas + ZIP); ganti string kena + tidak-ada 0; dekrip format sendiri (fixture Obfuscator 50 terenkripsi -> 45 unik terdekrip, diterapkan 50, dex polos kosong); gabung 2 dex valid + gabung 1 ditolak + nama dex MBS 3; wiring 8 opsi/handler, string paritas 1000, versi 60/4.29.
+- Regresi 44/44 ALL OK — runner `build/run-regressions-v429.sh` (43 suite v4.28 + DexMenuTest) 4 chunk paralel 11+11+11+11, 0 FAIL. Ekspektasi lama diperbarui 59/4.28 -> 60/4.29, total string 974 -> 1000.
+- Statis: `aapt2 dump badging` com.moddingtools.patcher 60/4.29; apksigner v2/v3 true (v1 false = quirk apksigner 0.9); `unzip -t` OK; `zipalign -c 4` OK; v4.28 TIDAK ditimpa.
+- Batas jujur: belum diuji di HP sungguhan. Perbaiki DEX hanya header — tabel/class_data rusak parah tidak bisa diselamatkan. Dekrip string hanya format Obfuscator sendiri (StrDec), format enkripsi lain tidak ditebak. Gabung dex: class duplikat kemunculan pertama menang; hasil satu dex bisa melewati batas method 64K untuk APK besar. Mode terjemahan/Ganti string mengganti nilai const-string persis (debug info dex hilang, pola v4.15). Uji: Editor APK -> pilih APK -> ketuk classes.dex -> dialog 8 fitur muncul -> coba Properti, Perbaiki, DEX ke Smali, Mode terjemahan, Ganti string, Dekrip string, Gabungkan berkas dex, Dex Editor Plus.
+
 # PATCH NOTES — Modding Tools: IL2CPP Patcher v4.28 (SELESAI — Splash + Login nama pengguna + Splash Setting + suara sambutan)
 
 - File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.28.apk` (v4.27 TIDAK ditimpa, MD5 `582bc2e3528fe8e213c6607c2759c35d` tetap)

@@ -11,6 +11,11 @@
 -keep public class com.moddingtools.patcher.ModFileProvider { *; }
 -keep public class com.moddingtools.patcher.PowerAccessibilityService { *; }
 -keep public class com.moddingtools.patcher.TransferService { *; }
+# Custom view di layout activity_main.xml — diinstansiasi LayoutInflater
+# dari nama class di XML. TANPA keep ini R8 mengganti namanya (v4.28-v4.31:
+# SplashLoadingView -> j.n2) dan setContentView crash ClassNotFoundException
+# saat aplikasi dibuka (laporan Fun 2026-12-11, diperbaiki v4.32).
+-keep public class com.moddingtools.patcher.SplashLoadingView { *; }
 
 # --- Library smali/baksmali/dexlib2: JANGAN diobfuscate / di-shrink ---
 # Dipakai Dex Patches (SmaliHelper -> Smali.assemble, Baksmali.disassembleDexFile,

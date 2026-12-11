@@ -37,7 +37,7 @@ KEYSTORE=patcher.keystore
 
 # v1.8: generate BuildInfo.java setiap build (tanggal/waktu zona Asia/Jakarta,
 # versi dibaca dari AndroidManifest.xml). Jangan edit file hasil generate manual.
-OUT_APK="${OUT_APK:-Modding_Tools_IL2CPP_Patcher_v4.28.apk}"
+OUT_APK="${OUT_APK:-Modding_Tools_IL2CPP_Patcher_v4.32.apk}"
 echo "== [0/7] generate BuildInfo.java (v4.12) =="
 python3 - <<'PYEOF2'
 import re
@@ -79,7 +79,7 @@ echo "== [2/7] aapt2 link (manifest + resources, hasilkan R.java) =="
 $AAPT2 link -I "$ANDROID_JAR" --manifest AndroidManifest.xml \
   --java $BUILD/gen -o $BUILD/app-unsigned.apk \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 59 --version-name 4.28 \
+  --version-code 63 --version-name 4.32 \
   $BUILD/res.zip
 
 # v2.2 bagian 2: library smali/baksmali/dexlib2 (+ guava, antlr-runtime,
