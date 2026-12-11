@@ -1,0 +1,2323 @@
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.28 (SELESAI — Splash + Login nama pengguna + Splash Setting + suara sambutan)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.28.apk` (v4.27 TIDAK ditimpa, MD5 `582bc2e3528fe8e213c6607c2759c35d` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 59, versionName 4.28, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.045.479 byte
+- MD5: `20b012f07d9724928894b0478219b827`
+- SHA-256: `31d0c56dbdafec1e3583ff0457cc059d8d54b95b9a61fb3f919422b6c3b9ad86`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.27.
+
+## v4.28 — Splash, Login sekali, menu Splash Setting, sambutan suara
+
+- Permintaan Fun 2026-12-11 21:23 WIB: halaman Splash saat pertama buka aplikasi, sehabis Splash halaman seperti Login yang hanya berisikan Nama Pengguna, setelah Login sampai Beranda ada efek suara menyambut nama pengguna; Splash berisi loading bar dengan hewan berjalan di atas loading bar dan isi bar animasi air bergerak kiri ke kanan sampai penuh/100%. Penyempurnaan 21:29 WIB: menu baru di menu bar/drawer bernama "Splash Setting" berisi Nama Penyambutan dan Kustom kata sambutan; bila nama/kata sambutan sudah terisi Login TIDAK dimunculkan kembali — dari Splash langsung ke halaman utama.
+- Splash tampil tiap aplikasi dibuka (overlay di MainActivity, tidak mengubah bootstrap fake-dex): logo + nama aplikasi, loading bar kustom `SplashLoadingView` — kucing berjalan di atas bar mengikuti tepi isian (kaki bergantian, badan naik-turun, ekor bergoyang), isian air dua lapis gelombang sinus + gelembung naik bergerak kiri ke kanan, persen 0% -> 100% selama 2,8 detik (`SplashWelcome.SPLASH_DURATION_MS`). Warna dari ThemeManager (aksen/surface/teks/latar tema aktif, ikut Terang/Gelap/custom).
+- Login HANYA muncul bila nama penyambutan atau kata sambutan kosong (`SplashWelcome.needsLogin`): kartu berisi judul, keterangan, satu kolom Nama Pengguna + tombol Masuk. Masuk menyimpan nama + frasa bawaan bahasa aktif ke prefs `app_prefs` (`splash_welcome_name`/`splash_welcome_phrase`), lalu Beranda + suara sambutan. Bila sudah terisi: Splash -> Beranda langsung, Login tidak pernah muncul lagi.
+- Menu baru "Splash Setting" di drawer (grup pengaturan, sesudah Tema sebelum Tentang) + baris Beranda, layar `SCREEN_SPLASH_SETTING=12`: kolom Nama Penyambutan + Kustom kata sambutan (placeholder `{nama}`/`{name}` diganti nama; tanpa placeholder frasa diucapkan lalu nama ditambahkan), tombol Simpan (frasa kosong diganti frasa bawaan bahasa aktif supaya Login tidak muncul lagi) + tombol Tes Suara Sambutan. Isi kolom dimuat dari prefs tiap layar dibuka; ganti bahasa tidak menimpa isi kolom.
+- Suara sambutan saat tiba di Beranda sesudah Splash dan sesudah Login pertama: TTS mengucapkan frasa kustom + nama dalam bahasa aplikasi terpilih (id/en/ja/fr; jv dicoba Locale jv), kecepatan 0,95; bila TTS tidak tersedia/gagal, bunyi sambutan ToneGenerator sebagai fallback. TTS dimatikan di onDestroy; tick Splash dibersihkan.
+- Keamanan alur: overlay Splash/Login menelan sentuhan (gestur drawer tidak membuka drawer di atas overlay), Back tetap ke konfirmasi keluar, kegagalan apa pun di alur Splash menyembunyikan overlay dan masuk Beranda (startup tidak bisa gagal karena Splash), tidak ada recreate() untuk bahasa, state/progres fitur lain tidak disentuh.
+- 19 string baru x 5 bahasa (id/en/ja/fr/jv), total 974 — termasuk nama menu diterjemahkan: id Pengaturan Splash / en Splash Settings / ja スプラッシュ設定 / fr Paramètres Splash / jv Setelan Splash. Persen memakai simbol "%" (bukan resource) supaya tidak identik antar-bahasa. PressAnim, penanda aktif drawer, refreshLanguage/refreshTheme/styleHomeViews, tombol scroll ↑/↓ mencakup layar baru.
+
+## Verifikasi v4.28
+
+- `SplashWelcomeTest` 31 cek ALL OK: durasi 2,8 detik, progres 0/50/100 + clamp + monoton, Login hanya bila nama/frasa kosong, format sambutan placeholder/tanpa placeholder/frasa bawaan/nama kosong, wiring Splash/Login/TTS+fallback/drawer/Beranda/prefs/layout/tema, 19 kunci x 5 bahasa total 974, manifest 59/4.28.
+- Regresi 43/43 ALL OK — runner `build/run-regressions-v428.sh` (42 suite v4.27 + SplashWelcomeTest) 4 chunk paralel (direktori class terpisah): putaran pertama 41 PASS + 2 FAIL (UiPolishTest: 3 tombol baru belum minHeight 48dp; SplashWelcomeTest: import SplashWelcome hilang); diperbaiki, APK dibangun ulang, kedua suite + ButtonAnimTest diulang PASS. Ekspektasi lama diperbarui 58/4.27 -> 59/4.28, total string 955 -> 974, Button 74 -> 77, EditText 17 -> 20, pemetaan layar drawer 12 -> 13.
+- Statis: `aapt2 dump badging` package com.moddingtools.patcher 59/4.28; apksigner v2/v3 true (v1 false = quirk apksigner 0.9); `unzip -t` OK; `zipalign -c 4` OK; v4.27 TIDAK ditimpa.
+- Batas jujur: belum diuji di HP sungguhan. Suara sambutan bergantung mesin TTS di HP — bila bahasa TTS tidak terpasang (terutama Jawa), Android bisa memakai bahasa lain atau fallback bunyi sambutan; nama yang diucapkan mengikuti ejaan kolom nama. Efek animasi tema (salju dll.) bisa tampil di atas Splash karena overlay efek di decor view. Uji: buka aplikasi -> Splash kucing + air 0-100% -> Login isi nama -> Masuk -> Beranda + suara menyebut nama; tutup & buka lagi -> Splash langsung Beranda tanpa Login; drawer Splash Setting -> ganti nama/frasa (coba {nama}) -> Simpan -> Tes Suara; ganti tema/bahasa -> Splash + menu mengikuti.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.27 (SELESAI — audit terjemahan menyeluruh)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.27.apk` (v4.26 TIDAK ditimpa, MD5 `cdf788fa923cab3925a57173d9d960d5` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 58, versionName 4.27, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.033.191 byte
+- MD5: `582bc2e3528fe8e213c6607c2759c35d`
+- SHA-256: `cb909f516c7575cc1e4b8d363cb23b22284e9298c93c7ff9b9d830bb1156e787`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.26.
+
+## v4.27 — Semua fitur/nama menu mengikuti bahasa + 4 nama Fun diterjemahkan
+
+- Laporan Fun 2026-12-11 21:04 WIB: beberapa fitur/nama menu masih belum ikut diterjemahkan ke bahasa yang sedang digunakan (apapun bahasanya). Koreksi 21:08 WIB: "Modding Tools", "FakeDex", "Mode Protect Smob" (nama mode sebenarnya Mode Smob Protect), dan "Mode Protect Jiagu" juga dimasukkan ke daftar bahasa.
+- Empat nama diterjemahkan di semua tempat tampil (label aplikasi, judul/top bar, drawer, Beranda, Spinner Mode Protect, dialog, log, izin, About): id Alat Modding / Dex Palsu / Mode Perlindungan Smob / Mode Perlindungan Jiagu; en Modding Tools / Fake Dex / Smob Protect Mode / Jiagu Protect Mode; ja モッディングツール / 偽Dex / Smob保護モード / Jiagu保護モード; fr Outils de Modding / Faux Dex / Mode de protection Smob / Mode de protection Jiagu; jv Piranti Modding / Dex Gawean / Mode Pangreksan Smob / Mode Pangreksan Jiagu. Label manifest berubah dari hardcoded menjadi `@string/app_name` (badging membuktikan label per bahasa).
+- Audit juga menemukan "ASCII Converter" dan "Anti-Split" identik di 5 bahasa dan di luar allowlist, jadi ikut diterjemahkan: id Pengonversi ASCII / Anti-Pisah; en ASCII Converter / Anti-Split; ja ASCIIコンバーター / 分割解除; fr Convertisseur ASCII / Anti-fractionnement; jv Pangowah ASCII / Anti Kapisah.
+- Batas folder (sengaja): nama folder di disk `Modding Tools` dan `Smob Protect` TETAP stabil di semua bahasa supaya jalur berkas tidak berubah saat bahasa diganti; konteks path/folder di string tetap memakai nama folder itu. Package name, nama class, dan nama berkas internal (fd-stub.dex, jiagu-stub.dex) juga tidak berubah.
+- Teks hardcoded yang ditemukan dan dipindah ke strings.xml (86 kunci baru x 5 bahasa, total 955): hint ASCII Converter di layout (sebelumnya Inggris hardcoded TEXT/ASCII CODE/BINARY CODE/OCTAL CODE/HEXADECIMAL CODE/BASE64 CODE; kini resource + di-refresh saat bahasa berubah); label clipboard Blank Message; log/error Tool Lain; kegagalan salin OLLVM; SELESAI/GAGAL/YA dan placeholder kosong Tool Lain/Editor/pencarian; error TransferRuntime + ModFileProvider; toast transfer tidak lengkap.
+- Pesan status install + fallback installer yang sebelumnya hardcoded Indonesia di InstallReceiver/InstallSessionPlan/InstallConfirm kini dilokalkan lewat helper batas Android `LocalizedInstallMessages` (menunggu konfirmasi, sukses, gagal, dibatalkan, terblokir, konflik tanda tangan, tidak kompatibel, APK tidak valid, penyimpanan kurang, timeout, fallback installer sistem/SAI). Logika klasifikasi murni tetap bisa diuji host; jalur tampil lama tidak lagi dipakai.
+- Ringkasan/callback logika murni berbahasa Indonesia yang tampil di log/hasil kini diformat ulang di MainActivity dari field numerik/terstruktur memakai strings.xml: ekspor Dex, DexObfuscator/R8 + Smob, FakeDex, Jiagu, Pairip, StringObfuscator, hasil pencarian IL2CPP, metadata, RVA, alasan deteksi Jiagu, callback DexExporter/SmaliHelper. Callback DexObfuscator/StringObfuscator tidak lagi mencetak ringkasan Indonesia karena ringkasan lokal langsung dicetak sesudahnya.
+- Penjaga baru `HardcodedTextAuditTest` (cermin ThemeAuditTest): GAGAL bila ada literal teks tampil baru di layout/manifest (android:text/hint/label/contentDescription) atau pernyataan tampil Java Android-facing (setText/setHint/setTitle/setMessage, tombol dialog, toast/log, exception, clipboard, notifikasi, sb.append) di luar allowlist simbol/label teknis/nama berkas. Juga memastikan jalur tampil lama status install + ringkasan murni tidak dipakai lagi. Allowlist tetap: R8, Pairip, OLLVM, XFunX, WhatsApp, OK, Level, Power, Protector, TEXT/ASCII/BIN/OCT/HEX/BASE64, simbol, nama berkas/teknis.
+- `TranslationAuditTest` diperluas (175 cek): paritas 955 x 5 bahasa, placeholder utuh, empat nama Fun + ASCII/Anti-Split persis per bahasa, folder Modding Tools/Smob Protect stabil, label manifest dari resource, hint ASCII dari strings + refresh bahasa, status install dilokalkan.
+
+## Verifikasi v4.27
+
+- Regresi 42/42 ALL OK — runner `build/run-regressions-v427.sh` (41 suite v4.26 + HardcodedTextAuditTest) dijalankan 4 chunk paralel (direktori class terpisah): putaran pertama 39 PASS + 3 FAIL ekspektasi lama (LanguageRefreshTest, PerScreenLogTest, AsciiConverterTest); diperbaiki (hint ASCII eksplisit setHintById, pola callback terlokalisasi, hint dari strings.xml), APK dibangun ulang, 3 suite itu + TranslationAuditTest (175 cek) + HardcodedTextAuditTest (5 cek) + ThemeAuditTest (39 cek) diulang 6/6 PASS. Ekspektasi lama diperbarui 57/4.26 -> 58/4.27, total string 869 -> 955.
+- Statis: `aapt2 dump badging` package com.moddingtools.patcher 58/4.27, label id Alat Modding / en Modding Tools / fr Outils de Modding / ja モッディングツール / jv Piranti Modding, minSdk 24 targetSdk 34; apksigner v2/v3 true (v1 false = quirk apksigner 0.9); `unzip -t` OK; `zipalign -c 4` OK; v4.26 TIDAK ditimpa.
+- Batas jujur: belum diuji di HP sungguhan. Label launcher mengikuti locale sistem Android, sedangkan teks di dalam aplikasi mengikuti bahasa pilihan aplikasi. Isi log/hasil/riwayat lama dipertahankan saat bahasa diganti (pola v3.2), jadi entri lama tetap bahasa saat dibuat; entri baru memakai bahasa baru. Detail diagnostik internal logika murni dan isi berkas ekspor/laporan (mis. manifest.txt ekspor Dex, dump IL2CPP) bisa masih berisi teks Indonesia/teknis; penjaga mencakup pernyataan tampil Android-facing, layout/manifest, jalur ringkasan dikenal, dan pesan install. Terjemahan belum ditinjau penutur asli. Uji: ganti bahasa id/en/ja/fr/jv -> cek drawer, Beranda, judul layar, Spinner Mode Protect (Dex Palsu/Fake Dex, Mode Perlindungan Smob/Jiagu), ASCII Converter, Anti-Split; jalankan satu alur install/Tool Lain/Protector dan cek log baru mengikuti bahasa.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.26 (SELESAI — perbaikan Storage + bagian izin akses semua file)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.26.apk` (v4.25 TIDAK ditimpa, MD5 `e6c805afddc014e89181f0453f528f52` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 57, versionName 4.26, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.996.327 byte
+- MD5: `cdf788fa923cab3925a57173d9d960d5`
+- SHA-256: `05b34814f8f9af7632d83bf38ec29fe304eafc9506de17dd9bdb9ad90238bfc2`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.25.
+
+## v4.26 — Berkas Penyimpanan muncul lagi + izin di semua layar berkas
+
+- Laporan Fun 2026-12-11 21:12 WIB: penjelajah Penyimpanan yang sebelumnya bisa membaca beberapa file (contoh .apk dan lainnya) sekarang file tidak muncul. Tambahan 21:14 WIB: tambahkan "Beri Izin Akses Ke Semua File" seperti Libil2cpp ke Penyimpanan dan semua menu/fitur yang belum punya dan membutuhkannya.
+- Diagnosis kode v4.20-v4.25: `StorageBrowser.listEntries()` TIDAK punya filter ekstensi/nama tersembunyi. Dua kelemahan terbukti bisa membuat berkas hilang diam-diam: (1) UI hanya menggambar 500 entri pertama sesudah urutan folder-dulu, jadi di folder berisi >500 subfolder semua berkas termasuk .apk terpotong; (2) `listFiles()` null (izin akses semua file belum diberikan/ter-reset atau folder sistem tanpa root) diubah jadi daftar kosong yang sama persis dengan folder kosong, tanpa pesan izin dan tanpa bagian izin di layar Penyimpanan. Pemicu persis di HP Fun belum bisa dipastikan tanpa screenshot/status izin, jadi kedua jalur diperbaiki.
+- `StorageBrowser.listListing()` baru membedakan `LIST_OK` / `LIST_EMPTY` / `LIST_NO_ACCESS`; `visibleEntries(entries, 1000)` membagi jatah tampil folder/berkas (sisa jatah dipakai kelompok lain) sehingga .apk tetap muncul walau subfolder sangat banyak. Jumlah tampil/total ditampilkan bila terpotong.
+- Browser Penyimpanan menampilkan pesan berbeda: izin belum diberikan di penyimpanan bersama -> petunjuk ketuk tombol izin di atas lalu buka lagi folder; folder tak terbaca lain -> pesan tidak bisa dibaca/folder sistem terbatas; folder benar-benar kosong -> pesan kosong lama. `onResume()` membaca ulang lokasi + folder Penyimpanan sesudah kembali dari Pengaturan izin.
+- Audit bagian izin semua layar: SUDAH punya dan tidak diduplikasi: Libil2cpp, Dex, Protector. DITAMBAHKAN kartu yang sama (tombol akses semua file + tombol install + catatan + indikator status, method/intent/request code sama, log per layar bila ada): Tool Lain, Editor APK, APK Extractor, Penyimpanan, Anti-Split, dan dialog Transfer Cepat. TIDAK ditambahkan: Beranda (hanya navigasi), Blank Message (clipboard/share), Power (izin Aksesibilitas sendiri), ASCII Converter (teks/clipboard) karena tidak membaca/menulis berkas penyimpanan.
+- Semua indikator diperbarui sekaligus oleh `updatePermStatus()` (termasuk dialog Transfer yang sedang terbuka) saat layar dibuka/kembali dari Pengaturan/ganti bahasa. Kartu + teks sekunder terdaftar di ThemeManager; teks tombol/catatan/status dicakup `refreshLanguage()`.
+- String baru 3 kunci x 5 bahasa (total 869): `storage_no_access`, `storage_permission_needed`, `storage_browser_count_truncated`.
+
+## Verifikasi v4.26
+
+- `StoragePermFixTest` baru ALL OK (36 cek): pohon sintetis berisi .apk/.apks/.txt/file tersembunyi/subfolder semua muncul; folder kosong vs tak terbaca dibedakan; reproduksi 620 subfolder + target.apk terpotong cara lama 500, lalu muncul dengan `visibleEntries`; bagian izin ada + ter-wire + bertema di Tool/Editor/APK Extractor/Penyimpanan/Anti-Split/Transfer dan tidak ada di Blank/Power/ASCII/Beranda; pesan izin/no-access; string 5 bahasa; versi 57/4.26.
+- Regresi 41/41 ALL OK — runner `build/run-regressions-v426.sh` dijalankan 4 chunk paralel (direktori class terpisah). Putaran pertama 40 PASS + LanguageRefreshTest FAIL karena ID status izin baru belum disebut eksplisit di `refreshLanguage()`; diperbaiki, APK dibangun ulang, chunk0 diulang 11/11 PASS (chunk lain 10+10+10 PASS; TranslationAuditTest + ThemeAuditTest lolos). Ekspektasi lama diperbarui 56/4.25 -> 57/4.26, string 866 -> 869, Button layout 64 -> 74.
+- Statis: `aapt2 dump badging` 57/4.26; apksigner v2/v3 true (v1 false = quirk apksigner 0.9); `unzip -t` OK; `zipalign -c 4` OK; v4.25 TIDAK ditimpa.
+- Batas jujur: belum diuji di HP sungguhan. Folder sistem tetap bisa terbatas tanpa root. Daftar sangat besar tetap dibatasi 1000 baris demi kinerja, tetapi jatah folder/berkas dibagi dan jumlah tampil/total dinyatakan. Uji: Penyimpanan -> beri izin akses semua file di kartu atas -> buka Direktori Penyimpanan/folder berisi .apk -> berkas muncul; cabut izin -> pesan izin tampil, bukan kosong diam-diam; cek kartu izin di Tool Lain/Editor APK/APK Extractor/Anti-Split/Transfer Cepat.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.25 (SELESAI — tombol Tampilkan isi APK di Penyimpanan)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.25.apk` (v4.24 TIDAK ditimpa, MD5 `3a9125066ad10e8b0449c80bf7b2844d` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 56, versionName 4.25, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.988.135 byte
+- MD5: `e6c805afddc014e89181f0453f528f52`
+- SHA-256: `b9d57ccc17f61ef51e66f19ec3f90fc73da550ff7aa25dc98cbfd420ef0e0883`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.24.
+
+## v4.25 — Tombol "Tampilkan" di sebelah "Buka di Tool Lain"
+
+- Permintaan Fun 2026-12-11 21:02 WIB: "Sehabis v4.24 tambahkan di sebelah tulisan make patch target ) Tampilkan — Yang Fungsinya Bisa Melihat Isi Dalam Dari APK Yang Sedang Ingin Diliat Dalamnya".
+- Dialog detail berkas APK/APKS/XAPK di penjelajah Penyimpanan kini berisi dua tombol berdampingan dalam satu baris horizontal berbobot sama: "Tampilkan" di kiri dan "Buka di Tool Lain" (v4.24) di kanan, di bawah detail ukuran/jalur/tanggal; tombol Batal tetap tombol dialog. Keduanya PressAnim, menutup dialog, dan diwarnai helper dialog bertema v4.18 (ThemeAuditTest lolos).
+- "Tampilkan" membuka layar Editor APK (`showScreen(SCREEN_EDITOR)`) dan menyerahkan berkas ke `doEditorCopyPickedFile(f)` baru. Keadaan akhir sama persis seperti memilih APK itu lewat SAF di Editor APK: berkas disalin ke workDir (`editor-picked-<nama>`), log Editor dibersihkan (log layar lain tidak ikut), daftar file di dalam APK dimuat (`ApkEditor.listEntries`: nama + jenis .dex/.xml/.arsc/hex + ukuran + pencarian), ketuk file untuk melihat/mengedit seperti v4.15, hasil edit tetap `<target>-edited.apk`. Tombol Tool Lain tidak berubah; target + log Libil2cpp tidak disentuh kedua jalur.
+- Teknis: `doEditorCopyPicked(Uri)` dipecah jadi inti bersama `doEditorCopyPickedInternal(name, in)` yang dipakai pilihan SAF dan berkas lokal Penyimpanan — satu alur, tanpa duplikasi logika daftar isi.
+- String baru 1 kunci x 5 bahasa `storage_show_contents` (total 866): id "Tampilkan", en "Show", ja "表示", fr "Afficher", jv "Tampilna". Selain itu Penyimpanan, Tool Lain, dan Editor APK tidak berubah.
+
+## Verifikasi v4.25
+
+- `StorageShowContentsTest` baru ALL OK (27 cek): dialog dua tombol horizontal berbobot sama + urutan Tampilkan di sebelah Buka di Tool Lain; Tampilkan -> SCREEN_EDITOR + doEditorCopyPickedFile, Tool Lain tetap -> SCREEN_TOOL_LAIN + doToolCopyPickedFile, tanpa jalur Libil2cpp; inti bersama SAF + berkas lokal (log Editor dibersihkan, salin + daftar isi + render, hasil `-edited.apk` tetap); teks 5 bahasa + paritas 866; daftar isi MBS base.apk asli 614 file (3 dex, AndroidManifest.xml XML biner, 1 resources.arsc, sisanya hex, semua bernama + berukuran); versi 56/4.25.
+- Regresi 40/40 ALL OK — runner `build/run-regressions-v425.sh` (39 suite v4.24 + StorageShowContentsTest; dijalankan 4 chunk paralel dari runner yang sama, direktori class terpisah per chunk: 10+10+10+10 PASS, 0 FAIL; TranslationAuditTest + ThemeAuditTest lolos). Ekspektasi lama diperbarui 55/4.24 -> 56/4.25 dan total string 865 -> 866.
+- Statis: `aapt2 dump badging` 56/4.25 label "Modding Tools"; apksigner v2/v3 true (v1 false = quirk apksigner 0.9 yang dikenal); `unzip -t` OK; `zipalign -c 4` OK; v4.24 TIDAK ditimpa.
+- Belum diuji di HP sungguhan — uji: Penyimpanan -> Direktori Penyimpanan -> ketuk berkas APK -> dialog menampilkan tombol "Tampilkan" berdampingan dengan "Buka di Tool Lain" -> Tampilkan -> layar Editor APK terbuka dengan daftar file di dalam APK -> ketuk .dex/.xml/resources.arsc/file lain; ulangi dan pilih Buka di Tool Lain untuk memastikan jalur v4.24 tetap jalan.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.24 (SELESAI — tombol APK Penyimpanan diarahkan ke Tool Lain)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.24.apk` (v4.23 TIDAK ditimpa, MD5 `f65c12d254592b5e754086dc74ae8725` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 55, versionName 4.24, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.988.135 byte
+- MD5: `3a9125066ad10e8b0449c80bf7b2844d`
+- SHA-256: `18c85042d13a29b18ccce0a83dc5d68591b0c3906514d8a8394b28ef3de8aff0`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.23.
+
+## v4.24 — "Make Patch Target" di Penyimpanan -> menu Tool Lain (Other Tools)
+
+- Permintaan Fun 2026-12-11 20:45 WIB: "Buat Supaya Pas Klik Apk Via Storage Dan Ada Tulisan Make Patch Target Arahkan Ke Menu Other Tools". Sebelumnya (v4.20) tombol itu di dialog detail berkas APK/APKS/XAPK penjelajah Penyimpanan membuka layar Libil2cpp dan mengisi APK sebagai target patch (`showScreen(SCREEN_LIBIL2CPP)` + `doCopyPickedFile(f)`).
+- Sekarang tombol membuka layar Tool Lain (`showScreen(SCREEN_TOOL_LAIN)`) dan menyerahkan berkas ke `doToolCopyPickedFile(f)` baru. Keadaan akhir sama persis seperti memilih APK itu lewat SAF di dalam Tool Lain: berkas disalin ke workDir (`tool-picked-<nama>`), log Tool Lain dibersihkan (pola v3.8, log layar lain tidak ikut), inspeksi otomatis (`ToolLain.inspect`: dex/.so/IL2CPP/Flutter/Jiagu/package/launcher), hasil lama dikosongkan, tombol "Buka Menu Lainnya" aktif (19 tool, greyed-out sesuai inspeksi). Target + log Libil2cpp TIDAK disentuh jalur ini; jalur lama `doCopyPickedFile` dihapus.
+- Teknis: `doToolCopyPicked(Uri)` dipecah jadi inti bersama `doToolCopyPickedInternal(name, in)` yang dipakai pilihan SAF dan berkas lokal Penyimpanan — satu alur, tidak ada duplikasi logika inspeksi.
+- Teks tombol diperjelas tujuannya di 5 bahasa (kunci sama `storage_make_target`, total string tetap 865): id "Buka di Tool Lain", en "Open in Other Tools", ja "その他のツールで開く", fr "Ouvrir dans Autres outils", jv "Bukak ing Tool Liyane". Instruksi layar Penyimpanan (`storage_instructions`) ikut menyebut menu Tool Lain di 5 bahasa. Selain itu Penyimpanan + Tool Lain tidak berubah.
+
+## Verifikasi v4.24
+
+- `StorageToToolLainTest` baru ALL OK (28 cek): dialog detail -> SCREEN_TOOL_LAIN + doToolCopyPickedFile tanpa SCREEN_LIBIL2CPP/jalur target lama; inti bersama SAF + berkas lokal (log dibersihkan, salin + inspeksi, Buka Menu Lainnya aktif, target/log Libil2cpp utuh); teks tombol + instruksi 5 bahasa, paritas 865; inspeksi MBS base.apk asli (3 dex, IL2CPP, package com.Locos.MBS + launcher, tool aktif/abu-abu sesuai); versi 55/4.24. (Putaran pertama gagal hanya path MBS `user.home` — diperbaiki ke `/home/hatch` seperti tes lain, lalu ALL OK.)
+- Regresi 39/39 ALL OK — runner `build/run-regressions-v424.sh` (38 suite v4.23 + StorageToToolLainTest; dijalankan 4 chunk paralel dari runner yang sama, direktori class terpisah per chunk: 10+10+10+9 PASS, 0 FAIL sesudah rerun tes baru; TranslationAuditTest 129 cek + ThemeAuditTest 39 cek lolos). Ekspektasi versi lama diperbarui 54/4.23 -> 55/4.24 + wiring StorageTest.
+- Statis: `aapt2 dump badging` 55/4.24 label "Modding Tools"; apksigner v2/v3 true (v1 false = quirk apksigner 0.9 yang dikenal); `unzip -t` OK; `zipalign -c 4` OK; v4.23 TIDAK ditimpa.
+- Belum diuji di HP sungguhan — uji: Penyimpanan -> Direktori Penyimpanan -> ketuk berkas APK -> tombol "Buka di Tool Lain" -> layar Tool Lain terbuka dengan APK terinspeksi -> Buka Menu Lainnya (19 tool); target di layar Libil2cpp tidak berubah.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.23 (SELESAI — perbaikan Spinner Level Smob Protect)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.23.apk` (v4.22 TIDAK ditimpa, MD5 `c90d4cd9c84098392fdb4b023654e57f` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 54, versionName 4.23, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.988.135 byte
+- MD5: `f65c12d254592b5e754086dc74ae8725`
+- SHA-256: `bf9f890c3fbf9e5ddc898c435199395eb459393915d3804c2d3f15af91d7d016`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.22.
+
+## v4.23 — Spinner Level Mode Smob Protect: tulisan kelihatan + dirapikan
+
+- Laporan HP Fun 2026-12-11 20:34 WIB (foto `~/workspace/user/files/1000720021_29_hdrp.jpg`, v4.22 terinstall, English, tema Terang aksen biru): Protector Mode Smob Protect BERHASIL (log "Saved: AAB Installer_19-mod (2)-mod.apk"), tab OBFUSCATION/DEBUG INFO + Spinner Mode Protect normal, TAPI Spinner Level tampil kotak tinggi KOSONG (~4x spinner normal), hanya panah dropdown, tulisan "Level: 0" tidak kelihatan; checkbox Recursivity + Constructors di kanannya. Permintaan Fun: rapikan + tulisan Level harus kelihatan.
+- PENYEBAB TERBUKTI (geometri layout + adapter, bukan warna tema): Spinner Level, Recursivity, dan Constructors SEBARIS horizontal — dua checkbox teks 15sp menyisakan hanya ~67dp untuk wadah Spinner (`wrapSpSmobLevel` 0dp + weight=1). TextView adapter `ThemedSpinnerAdapter` (16sp, padding horizontal 16dp, TANPA singleLine) melipat "Level: 0" per karakter jadi ~8 baris sehingga kotak sangat tinggi dan teks terpotong/tidak kelihatan. Spinner lain (Mode Protect, skema tanda tangan) sebaris penuh sehingga tidak pernah melipat — itu sebabnya hanya Spinner Level yang rusak. Warna teks bukan penyebab: adapter + walk tema memberi textPrimary (kontras Terang 14,77 / Gelap 15,29).
+- Perbaikan (1) layout `activity_main.xml`: Spinner Level kini SEBARIS PENUH seperti Spinner Mode Protect (`wrapSpSmobLevel` match_parent, tanpa weight); checkbox Recursivity + Constructors pindah ke baris horizontal di bawahnya, masing-masing 0dp + weight=1 (berbagi rata, rapi di semua bahasa).
+- Perbaikan (2) pengerasan `ThemedSpinnerAdapter.rowView()`: `setSingleLine(true)` + ellipsize END + gravity tengah vertikal — tidak ada Spinner yang bisa melipat teks jadi kotak tinggi lagi, di tema Terang/Gelap/custom.
+- Tidak berubah: Level 0-30 default 0, key prefs level/rec/cons/smob_storage, tab DEBUG INFO, Export/Extract .dex v4.13, seluruh alur Smob. Tidak ada string baru (total tetap 865 x 5 bahasa).
+
+## Verifikasi v4.23
+
+- `SmobLevelSpinnerTest` baru ALL OK (26 cek): 31 label "Level: 0..30"; kontras teks terpilih Terang 14,77 + Gelap 15,29 (>= 4,5); layout wadah Level match_parent tanpa weight + checkbox weight=1 di baris terpisah sesudahnya; adapter singleLine/ellipsize/gravity; wiring setSelection + clamp + saveSmobOptions + notify refreshTheme tetap; versi 54/4.23.
+- Regresi 38/38 ALL OK — runner `build/run-regressions-v423.sh` (37 suite v4.22 + SmobLevelSpinnerTest; dijalankan 4 chunk paralel dari runner yang sama, direktori class terpisah per chunk: 10+10+9+9 PASS, 0 FAIL; TranslationAuditTest + ThemeAuditTest lolos). Ekspektasi versi lama diperbarui 53/4.22 -> 54/4.23.
+- Statis: `aapt2 dump badging` 54/4.23 label "Modding Tools"; apksigner v2/v3 true (v1 false = quirk apksigner 0.9 yang dikenal); `unzip -t` OK; `zipalign -c 4` OK; v4.22 TIDAK ditimpa.
+- Belum diuji di HP sungguhan — uji: Protector -> Mode Smob Protect -> Spinner Level tampil "Level: 0" sebaris penuh tinggi normal, checkbox rapi di bawahnya -> ketuk Spinner -> pilih Level lain -> tutup-buka aplikasi, pilihan tetap; ulangi di tema Gelap.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.22 (SELESAI — menu Anti-Split)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.22.apk` (v4.21 TIDAK ditimpa, MD5 `87397106d5190ced4f18ce6cddcef82c` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 53, versionName 4.22, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.988.135 byte
+- MD5: `c90d4cd9c84098392fdb4b023654e57f`
+- SHA-256: `298027b0cd02727cfad740324ea5451fea6d778578be1ee6ba722d420e2abaea`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.21.
+
+## v4.22 — Menu Anti-Split (gabung APK terpisah jadi satu APK)
+
+- Permintaan user 2026-12-11 (foto AntiSplit-M + repo AbdurazaaqMohammed/AntiSplit-M, Apache-2.0): item drawer "Anti-Split" + baris Beranda membuka layar baru (`SCREEN_ANTISPLIT=11`, log sendiri `LOG_ANTISPLIT=6`): judul + ikon gir pengaturan, kartu "Pilih APK terpisah yang ingin Digabungkan/Di-AntiSplit", tombol isi "Pilih APK terpisah (Select split APK)", tombol garis "Pilih dari Aplikasi Terpasang", kotak hasil di bawah (info APK hasil + tombol Install + Simpan), kartu batas jujur + log per layar.
+- Sumber: (a) berkas APKS/XAPK/APKM/ZIP/APK via SAF (`REQ_PICK_ANTISPLIT=15`, disalin ke workDir, split di dalamnya didaftar `AntiSplit.listSplits`); (b) aplikasi terpasang yang memakai split (`QUERY_ALL_PACKAGES`, daftar label + package + jumlah split, `AntiSplit.splitsFromInstalled`).
+- Dialog pemilihan split (checkbox nama + ukuran, base terkunci terpilih, default semua terpilih) -> progres gabung (ProgressBar + persen) -> hasil ditandatangani ulang `ApkSigner` + kunci patcher (skema V1-V4 dari Pengaturan, default V1+V2+V3) -> Install lewat PackageInstaller yang sama (`doInstall(LOG_ANTISPLIT)`) atau Simpan (`<nama>-merged.apk`).
+- Ikon gir = Pengaturan: folder output (SAF persisten `REQ_ANTISPLIT_FOLDER=16`, default folder Modding Tools), skema tanda tangan V1-V4 (8 pilihan sama seperti layar lain), opsi simpan di folder yang sama dengan sumber (fallback jujur bila folder sumber tidak diketahui, mis. dari aplikasi terpasang). `.idsig` ikut disimpan bila skema V4 dipilih.
+- Merger `AntiSplit.java` (implementasi sendiri): manifest + `resources.arsc` dari base, `classes*.dex` digabung (nama bentrok -> `classesN.dex` berikutnya), `.so`/assets digabung (duplikat non-dex: yang pertama menang), tanda tangan lama dibuang (META-INF *.SF/*.RSA/*.DSA/*.EC, MANIFEST.MF, stamp-cert-sha256; `META-INF/services/` dipertahankan). KRITIS (README AntiSplit-M): info split DIHAPUS dari manifest hasil (`AxmlEditor.removeSplitInfo`: atribut `split`/`requiredSplitTypes`/`splitTypes`/`isSplitRequired`, elemen `<uses-split>`, meta-data `com.android.vending.splits*`/`com.android.dynamic.apk.fused.modules`) supaya tidak error "App not installed". `extractNativeLibs=true` dipasang bila ada `.so` dan belum true.
+- TIDAK ditambahkan atas permintaan user: About dan Pembaruan/cek update (tidak ada izin Internet untuk update; INTERNET yang ada milik Transfer Cepat v4.19). Izin `QUERY_ALL_PACKAGES` + `REQUEST_INSTALL_PACKAGES` sudah ada di manifest.
+- 43 string baru id+en+ja+fr+jv, total 865. Semua warna ThemeManager (dialog bertema v4.18, ID terdaftar di ThemeManager), PressAnim, penanda drawer aktif, refreshLanguage/refreshTheme/styleHomeViews, scroll ↑/↓.
+- Batas jujur: manifest + resources dari base saja — resource split konfigurasi (bahasa/densitas) tidak digabung (tidak ada aapt2 di HP); hasil WAJIB ditandatangani ulang kunci Modding Tools, jadi aplikasi asli bertanda tangan berbeda harus di-uninstall dulu sebelum hasil di-install; entri dibaca ke memori saat gabung (game besar berat di HP, pola sama tool lain). Belum diuji di HP sungguhan.
+- Verifikasi: `AntiSplitTest` 39 cek ALL OK (gabung APKS MBS 1.0.9 asli base+config.arm64_v8a -> satu APK, dex=3, .so=6, manifest hasil bebas info split, tanda tangan V1+V2+V3+V4 valid, logika pemilihan split, wiring); regresi 37/37 ALL OK (34 lulus putaran pertama + LanguageRefresh/ButtonAnim/ApkExtractorExtension diperbaiki ekspektasinya lalu lulus); badging 53/4.22 label Modding Tools; apksigner v2/v3 true (v1 false = quirk apksigner 0.9 yang dikenal); `unzip -t` OK; `zipalign -c 4` OK.
+- Uji HP yang diminta: buka Anti-Split -> Select split APK -> pilih APKS MBS -> dialog split (base + config.arm64_v8a tercentang) -> Gabungkan -> hasil tampil -> Install (uninstall MBS asli dulu bila tanda tangan beda) -> game terinstall dan terbuka; coba juga Pilih dari Aplikasi Terpasang, gir Pengaturan (folder/skema/simpan di folder sumber), dan Simpan.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.21 (SELESAI — menu ASCII Converter)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.21.apk` (v4.20 TIDAK ditimpa, MD5 `1fd7539f970da4d4714bc2a39fcfe111` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 52, versionName 4.21, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.951.271 byte
+- MD5: `87397106d5190ced4f18ce6cddcef82c`
+- SHA-256: `b61839c81f620a3549285195b72ddba064fec9ef8ea1b79d7fb8723097efb68f`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.20.
+
+## v4.21 — Menu ASCII Converter (konversi dua arah 6 kolom)
+
+- Permintaan user 2026-12-11 (foto referensi): item drawer "ASCII Converter" + baris Beranda membuka layar baru (`SCREEN_ASCII=10`) berisi 6 baris kartu bersudut membulat persis foto: label chip di kiri (TEXT/ASCII/BIN/OCT/HEX/BASE64), kolom input di kanan (hint TEXT/ASCII CODE/BINARY CODE/OCTAL CODE/HEXADECIMAL CODE/BASE64 CODE), tombol Salin di kanan tiap baris (menyalin isi kolom ke clipboard). Tombol Atur Ulang di kartu header membersihkan semua kolom.
+- Fungsi: konversi dua arah langsung — mengetik di kolom mana pun memperbarui lima kolom lain seketika (flag `asciiUpdating` menjaga TextWatcher tidak rekursif). TEXT <-> ASCII kode desimal dipisah spasi ("Hi" -> "72 105"), BIN biner 8-bit per byte, OCT oktal per byte, HEX heksadesimal huruf besar per byte, BASE64 dari byte UTF-8 ("Hi" -> "SGk="). Semua kode per byte UTF-8 (teks ASCII = kode karakter; non-ASCII mis. "é" -> 195 169 / C3 A9 / w6k=) supaya keenam kolom konsisten round-trip. Kelas murni baru `AsciiConverter` (Base64 encode/decode sendiri, tanpa dependensi Android).
+- Masukan tidak valid di kolom kode (huruf di BIN, nilai >255, Base64 rusak, dst.) tidak crash: konversi dilewati, kolom lain TIDAK diubah, status tampil di header + toast (dibatasi 2,5 dtk supaya tidak spam tiap ketikan).
+- Semua warna ThemeManager (chip label = aksen tema via `styleAsciiLabels()`, kartu/tombol sekunder terdaftar di ThemeManager; foto gelap TIDAK di-hardcode). PressAnim (attachAll), penanda drawer aktif, scroll ↑/↓, refreshLanguage/refreshTheme/styleHomeViews tercakup. 12 string baru id+en+ja+fr+jv (total 822; TranslationAuditTest + ThemeAuditTest lolos; 4 kunci nama "ASCII Converter" masuk allowlist nama teknis).
+- Batas jujur: kode per byte UTF-8, bukan per karakter Unicode (untuk teks ASCII identik); byte hasil decode yang bukan UTF-8 valid tampil sebagai � di kolom TEXT. Belum diuji di HP sungguhan.
+
+## Verifikasi v4.21
+
+- AsciiConverterTest baru: ALL OK (101 cek) — "Hi" -> 72 105 / 01001000 01101001 / 110 151 / 48 69 / SGk=, dua arah semua kolom, round-trip, kosong, non-ASCII (é + emoji), 13 kasus tidak valid -> null, wiring layout/drawer/Beranda/MainActivity/ThemeManager/string 5 bahasa/versi 52/4.21.
+- Regresi 36/36 ALL OK — runner `build/run-regressions-v421.sh` (35 suite v4.20 + AsciiConverterTest; dijalankan paralel per-batch 4 `build/run-regressions-v421-par.sh` karena serial terlalu lambat di VM; putaran pertama 33 PASS + 3 FAIL hanya ekspektasi lama jumlah item drawer 10->11, Button 52->59, EditText 11->17, jendela cek showScreen — diperbarui lalu 3 suite diulang semua PASS; RvaResolverTest get_Money RVA `0x241FB38` tetap cocok, TranslationAuditTest 129 cek, ThemeAuditTest 39 cek).
+- APK final (statis): `aapt2 dump badging` 52/4.21 label "Modding Tools"; apksigner v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `unzip -t` OK; `zipalign -c 4` OK.
+- BELUM diuji di HP sungguhan: ketik "Hi" di TEXT -> ASCII "72 105", BASE64 "SGk="; ketik di HEX -> TEXT ikut berubah; tombol Salin menyalin; Atur Ulang mengosongkan semua; masukan BIN tidak valid -> toast, kolom lain utuh.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.20 (SELESAI — menu Penyimpanan)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.20.apk` (v4.19 TIDAK ditimpa, MD5 `9b271c2b55fd7b8eaef68fa48fd6fa3b` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 51, versionName 4.20, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.943.079 byte
+- MD5: `1fd7539f970da4d4714bc2a39fcfe111`
+- SHA-256: `2c52330061faae1952a0e4d9a3531db372a2c2dda3386c84aef791e71bd40c9a`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.19.
+
+## v4.20 — Menu Penyimpanan (daftar lokasi + penjelajah berkas ala MT Manager)
+
+- Permintaan user 2026-12-11 (foto daftar lokasi penyimpanan MT Manager): item drawer "Penyimpanan" + baris Beranda membuka layar baru (`SCREEN_STORAGE=9`) berisi daftar lokasi sebagai baris kartu: ikon (ponsel/kartu SD/folder), nama lokasi, bar progres pemakaian warna aksen tema, teks "X digunakan, Y tersedia" + persen di kanan (format ukuran ala MT: 4.78G, 169.35M).
+- Lokasi: Direktori Akar (/), Direktori Penyimpanan (penyimpanan internal), Kartu SD (hanya bila terpasang — bila tidak ada baris tampil nonaktif "Tidak terpasang"), plus Folder Favorit (tambah lewat pemilih folder SAF, tampil nama + path-nya, bisa dihapus lewat tombol ✕; tersimpan di prefs `storage_favourites`).
+- Ketuk lokasi -> penjelajah berkas sederhana (folder dulu lalu berkas alfabetis, masuk subfolder, tombol Kembali + tombol Back HP naik satu folder; di akar kembali ke daftar lokasi). Ketuk berkas -> dialog detail (ukuran, jalur, tanggal diubah); berkas APK/APKS/XAPK ada tombol "Jadikan target patch" yang meneruskan berkas ke layar Libil2cpp sebagai target (alur salin yang sama seperti pilih lewat SAF, `doCopyPickedFile` -> `doCopyPickedInternal`).
+- Statistik ruang via StatFs (total, tersedia, terpakai, persen); Kartu SD dideteksi via getExternalFilesDirs (volume pertama bukan internal). Kelas murni baru `StorageBrowser` (format ukuran, persen, deteksi SD, path dari document-id SAF, favorit, urutan penjelajah, navigasi). 26 string baru id+en+ja+fr+jv (total 810; TranslationAuditTest lolos). Warna ThemeManager (baris dinamis dibangun ulang di refreshTheme/refreshLanguage), PressAnim, penanda drawer aktif, scroll ↑/↓.
+- Batas jujur: Direktori Akar di HP tanpa root hanya menampilkan yang bisa dibaca aplikasi; menjelajahi penyimpanan internal/Kartu SD butuh izin akses semua file (bagian izin di layar Libil2cpp/Dex/Protector) — folder yang tidak terbaca tampil sebagai folder kosong. Daftar berkas ditampilkan maks 500 entri pertama per folder.
+
+## Verifikasi v4.20
+
+- StorageTest baru: ALL OK (112 cek) — format 4.78G/169.35M/102.81G seperti foto, persen 96/94/97, deteksi SD (terpasang/tidak), path SAF primary/SD, favorit tambah/hapus/encode/decode, urutan penjelajah folder-dulu di folder temp sungguhan, navigasi Nav (masuk/naik/tidak melewati akar), deteksi APK/APKS/XAPK; wiring layout/drawer/Beranda/MainActivity/ThemeManager/string 5 bahasa/versi 51/4.20.
+- Regresi 35/35 ALL OK — runner `build/run-regressions-v420.sh` (34 suite v4.19 + StorageTest; dijalankan paralel per-batch 4 dengan dir class terpisah karena serial terlalu lambat di VM; putaran pertama 20 PASS + 15 FAIL hanya ekspektasi lama flag build.sh `--version-code 50` dan LogCleanTest yang menunjuk method lama sesudah refactor `doCopyPickedInternal` — ekspektasi diperbarui lalu 15 suite diulang semua PASS; RvaResolverTest get_Money RVA `0x241FB38` tetap cocok, TranslationAuditTest 129 cek).
+- APK final (statis): `aapt2 dump badging` 51/4.20 label "Modding Tools"; apksigner v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `unzip -t` OK; `zipalign -c 4` OK.
+- BELUM diuji di HP sungguhan: buka Penyimpanan -> angka ruang cocok dengan pengaturan HP -> ketuk Direktori Penyimpanan -> jelajahi folder -> ketuk APK -> Jadikan target patch -> target terisi di layar Libil2cpp; tambah Folder Favorit -> tampil + bisa dibuka + dihapus; Kartu SD tampil bila terpasang.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.19 (SELESAI — menu Transfer Cepat)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.19.apk` (v4.18 TIDAK ditimpa, MD5 `d0892a72a6df36b1b3652842a07a2f02` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 50, versionName 4.19, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.922.599 byte
+- MD5: `9b271c2b55fd7b8eaef68fa48fd6fa3b`
+- SHA-256: `0add8b71a27023ad6deee8ece0c72578dfcc49c7285954b83f443d9f595b9f93`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.18.
+
+## v4.19 — Menu Transfer Cepat (dialog ala MT Manager)
+
+- Permintaan user 2026-12-11 (foto dialog Transfer cepat MT Manager): item drawer "Transfer Cepat" + baris Beranda membuka DIALOG (bukan layar) berisi: toggle "Izinkan menerima berkas" (default NYALA), toggle "Aktifkan penerimaan di latar belakang" (default MATI), nama perangkat (default Build.MODEL) + ikon pensil ganti nama (prefs), "Folder penerimaan" (default `Modding Tools/Transfer`, ketuk = pilih folder SAF), "Perangkat penerima" + jumlah ("0 perangkat" bila belum ada; ketuk perangkat = pilih berkas SAF lalu kirim), "Transfer terbaru" (5 terakhir) + "Semua catatan (n)", tombol MEMBANTU + TUTUP, ikon pairing kanan atas (alamat + port + kode 6 digit, bisa disalin). Semua warna ThemeManager via helper dialog bertema v4.18 (ThemeAuditTest lolos), PressAnim, teks drawer/Beranda ikut refreshLanguage, baris Beranda di HOME_ROW_IDS/styleHomeViews.
+- Teknis: penemuan perangkat NSD `android.net.nsd` service `_moddingtools._tcp.` di Wi-Fi yang sama (multicast lock; resolve satu-satu; kode pairing ikut TXT record). Transfer via server HTTP mini Java murni (ServerSocket, port tetap 27890): `GET /info` (nama perangkat), `POST /upload?name=...` badan mentah + header `X-ModdingTools-Code` wajib cocok (kode salah = 403, file tidak disimpan). Nama file disanitasi (path traversal dinetralkan), nama sama -> file unik " (1)". Folder penerimaan SAF ditulis via DocumentsContract; default folder publik `Modding Tools/Transfer`.
+- Penerimaan jalan bila toggle terima NYALA dan (dialog terbuka ATAU foreground service latar belakang jalan). Toggle latar belakang menyalakan `TransferService` (foreground service + notifikasi, tipe dataSync; izin POST_NOTIFICATIONS diminta di Android 13+). Riwayat (nama, ukuran, waktu, terkirim/diterima, status, perangkat) tersimpan di prefs, maks 100, terbaru dulu.
+- Sambungan manual ("Hubungkan manual"): ketik alamat IP + kode dari info pairing HP penerima bila NSD tidak menemukan perangkat (mis. router memblokir multicast).
+- Izin manifest baru: INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, POST_NOTIFICATIONS.
+- Kelas baru: `TransferCepat` (murni Java: server/klien/model/riwayat — bisa diuji host), `TransferRuntime` (NSD/prefs/folder/kirim), `TransferService` (foreground service, keep di proguard). 38 string baru id+en+ja+fr+jv (total 784; TranslationAuditTest lolos).
+- Batas jujur: belum ada pustaka QR di project, jadi info pairing ditampilkan sebagai TEKS (alamat + port + kode) yang bisa disalin/diketik — encoder QR tidak dibangun dari nol. Kedua HP harus di Wi-Fi yang sama; sebagian router memblokir multicast NSD (pakai sambungan manual). Folder default di penyimpanan publik butuh izin akses semua file di Android 11+ (atau pilih folder SAF). Belum ada enkripsi transport (HTTP polos di LAN, dilindungi kode pairing).
+
+## Verifikasi v4.19
+
+- TransferTest baru: ALL OK (44 cek) — round-trip HTTP mini via stream `handleRequest` yang sama persis dipakai server socket (sandbox host memblokir TCP termasuk localhost, jadi socket sungguhan tidak bisa diuji di host): /info, header upload klien, upload kode benar 200 + file byte-identik 200.000 byte, kode salah 403 + tidak disimpan, nama sama unik, path traversal dinetralkan; merge discovery (dedupe/buang diri/urut); riwayat encode/decode/escape/potong 100; kunci prefs + folder default; sanitasi nama; kode 6 digit; parse manual; wiring manifest/drawer/Beranda/dialog/NSD/string 5 bahasa.
+- Regresi 34/34 ALL OK — runner `build/run-regressions-v419.sh` (33 suite v4.18 + TransferTest; putaran pertama 33 PASS + TranslationAuditTest FAIL hanya string jv `transfer_pairing_info` identik id -> wording Jawa dibedakan, lalu ALL OK 129 cek dan APK dibangun ulang; RvaResolverTest get_Money RVA `0x241FB38` tetap cocok).
+- APK final (statis): `aapt2 dump badging` 50/4.19 label "Modding Tools"; apksigner v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `unzip -t` OK; `zipalign -c 4` OK.
+- BELUM diuji di HP sungguhan (butuh DUA HP di Wi-Fi yang sama): HP A buka Transfer Cepat, Izinkan menerima berkas NYALA -> HP B buka Transfer Cepat, HP A muncul di Perangkat penerima -> ketuk -> pilih APK -> HP A menerima di folder `Modding Tools/Transfer` + riwayat tercatat di kedua HP; uji juga latar belakang (tutup dialog, kirim lagi) dan sambungan manual alamat + kode.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.18 (SELESAI — perbaikan tema APK Extractor + tema auto-detect)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.18.apk` (v4.17 TIDAK ditimpa, MD5 `eaf676347db338fd0cf1a90f2b207250` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 49, versionName 4.18, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.885.735 byte
+- MD5: `d0892a72a6df36b1b3652842a07a2f02`
+- SHA-256: `f0220876cce42140c77025ead17957f62fb315a4d4a10f89114f2a4421f8d199`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.17.
+
+## v4.18 — Perbaikan tema daftar + menu titik-tiga APK Extractor + tema auto-detect
+
+- BUG 1 (baris terpilih basi antar-tema, laporan user v4.5 + klarifikasi simetris): `refreshTheme()` tidak pernah memanggil `apkAdapter.notifyDataSetChanged()`, jadi ListView APK Extractor mempertahankan baris lama — latar baris terpilih tema Gelap (blend permukaan+aksen 12% = 0xFF393024) tetap tampil di tema Terang dengan teks gelap (tidak terbaca), dan sebaliknya. Perbaikan: di `refreshTheme()` sesudah `styleApkTabs()` ditambah `if (apkAdapter != null) apkAdapter.notifyDataSetChanged();` (pola adapter Spinner) — semua baris digambar ulang `getView()` dengan tema aktif. TAB Pengguna/Sistem tetap ikut tema seperti sebelumnya.
+- BUG 2 (menu ⋮ putih di tema Gelap, laporan user v4.8): `showApkMenu()` memakai `AlertDialog.Builder` + `setItems` sistem. Kini menu ⋮ (Menyortir/Pilih/Pilih Semua/Hapus Semua/Preferensi, urutan + aksi sama) dan dialog Menyortir (tanda ✓ aksen pada pilihan aktif) memakai dialog daftar bertema; dialog Preferensi diwarnai `styleThemedDialog` sesudah show (judul/label/EditText/checkbox/tombol isi ikut tema). Sekalian dialog Tema + editor warna custom + editor satu warna yang masih jendela sistem kini ikut tema aktif.
+- TEMA AUTO-DETECT (aturan tetap user: fitur/menu/dialog/popup baru selalu ikut tema yang sedang dipakai): helper bersama baru di `ThemeManager` — `newThemedDialogBuilder` / `showThemedDialog` / `showThemedListDialog` (pengganti setItems/setSingleChoiceItems) / `newThemedPopupWindow` / `styleDialog` (latar jendela permukaan tema + tombol aksen + isi ber-warna-sistem diganti warna tema; isi yang sudah warna tema, mis. teks sekunder, tidak ditimpa). SEMUA 14 konstruksi `AlertDialog.Builder` di MainActivity dialihkan ke helper. Penjaga host baru `ThemeAuditTest` GAGAL bila ada `new AlertDialog.Builder(` / `new PopupMenu(` / `new PopupWindow(` / `.setItems(` / `.setSingleChoiceItems(` / `.setMultiChoiceItems(` di luar ThemeManager.java (cermin TranslationAuditTest).
+- Tidak ada string baru (total tetap 746 x 5 bahasa; TranslationAuditTest lolos).
+
+## Verifikasi v4.18
+
+- ThemeAuditTest baru: ALL OK (39 cek) — audit 48 file src bersih di luar ThemeManager; helper ada + membaca tema aktif; refreshTheme notify sesudah styleApkTabs; kontras baris terpilih Terang 13,18 dan Gelap 11,87 (>= 4,5, terbaca dua arah) vs kombinasi basi lama 1,24/1,12 (< 2, bug lama); menu ⋮/Menyortir/Preferensi/Tema/editor warna bertema; urutan menu tetap; versi 49/4.18.
+- Regresi 33/33 ALL OK — runner `build/run-regressions-v418.sh` (32 suite v4.17 + ThemeAuditTest; putaran pertama 12 PASS + 21 FAIL hanya ekspektasi versi lama 48/4.17 yang diperbarui ke 49/4.18, lalu 21 suite dijalankan ulang semua PASS; RvaResolverTest get_Money RVA `0x241FB38` tetap cocok).
+- APK final (statis): `aapt2 dump badging` 49/4.18 label "Modding Tools"; apksigner v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `unzip -t` OK; `zipalign -c 4` OK.
+- BELUM diuji di HP sungguhan: tema Gelap -> pilih 1DM+ di APK Extractor -> ganti tema Terang -> baris terpilih terbaca (latar peach muda, teks gelap); ganti ke Gelap lagi -> tetap terbaca; tema Gelap -> menu ⋮ gelap teks terang (dan sebaliknya di Terang); Menyortir + Preferensi ikut tema.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.17 (SELESAI — terjemahan lengkap Jepang/Prancis/Jawa)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.17.apk` (v4.16 TIDAK ditimpa, MD5 `248445785f6ea0f9508188f7e62064af` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 48, versionName 4.17, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.885.735 byte
+- MD5: `eaf676347db338fd0cf1a90f2b207250`
+- SHA-256: `a5cdd0b7c890b1b71c62e6f609312cdd5aaea87c3d64bf09e781ef4f7e46ac59`
+- Keystore sama — sertifikat TIDAK berubah, bisa menimpa v4.16.
+
+## v4.17 — Terjemahan lengkap Jepang, Prancis, Jawa
+
+- Permintaan user 2026-12-11 (dijawab YA lewat pilihan): folder resource baru `res/values-ja/strings.xml`, `res/values-fr/strings.xml`, `res/values-jv/strings.xml` — SEMUA 746 string diterjemahkan (743 v4.16 + 3 kunci nama bahasa baru `lang_japanese/lang_french/lang_javanese` di semua bahasa). Gaya: Jepang sopan netral (です/ます), Prancis bentuk "vous", Jawa ngoko santai (aksara Latin, "kowe"). Nama asli tetap tidak diterjemahkan (Modding Tools, R8, FakeDex, Pairip, OLLVM, XFunX, WhatsApp, OK, Mode Smob Protect, Mode Protect Jiagu, Level, Power, Protector, nama file/teknis/simbol). Placeholder (%1$s dll), escape \n, spasi tepi fragmen log dipertahankan persis per kunci.
+- Menu Bahasa kini 6 pilihan: Otomatis (Ikuti Sistem), Indonesia, English, Jepang, Prancis, Jawa — nama bahasa mengikuti bahasa aktif (mis. di Jepang: 日本語/フランス語/ジャワ語). Pref `app_language` menerima "ja"/"fr"/"jv"; ganti bahasa tetap TANPA recreate() (pola v3.2). `home_item_language_desc` diperbarui menyebut 5 bahasa di semua bahasa.
+- Auto-detect (`LanguageHelper.detectSystemLanguage`): ja->Jepang, fr->Prancis, jv->Jawa, id/in->Indonesia, en->English, bahasa sistem lain -> English. Bahasa sistem kini ditangkap di onCreate SEBELUM applySavedLanguage mengubah Locale default, jadi "Otomatis" membaca bahasa HP sungguhan walau sebelumnya user memilih bahasa manual.
+- About Build Date mengikuti locale baru (bulan Jepang/Prancis/Jawa dari `LanguageHelper.formatBuildDate`).
+- Aturan tetap diperluas: setiap teks/nama BARU wajib langsung diterjemahkan ke id+en+ja+fr+jv saat build. Penjaga `TranslationAuditTest` diperluas (bagian L): paritas kunci 5 bahasa x 746, tidak ada nilai identik ja/fr/jv vs id/en di luar allowlist nama asli (82 bersama + ja 3 + fr 15 + jv 39 kognat/nama asli), placeholder per kunci sama dengan id di semua bahasa.
+
+## Verifikasi v4.17
+
+- TranslationAuditTest diperluas: ALL OK (129 cek, sebelumnya 100) — paritas 5x746, identik-hanya-allowlist, placeholder, tanggal build ja/fr/jv, peta auto-detect ja/fr/jv/id/in/en/lain/null, manual ja/fr/jv menang atas sistem, dialog Bahasa 6 pilihan, versi 48/4.17.
+- Regresi 32/32 ALL OK — runner `build/run-regressions-v417.sh` (32 suite v4.16, TranslationAuditTest diperluas; RvaResolverTest get_Money RVA `0x241FB38` tetap cocok). Ekspektasi lama diperbarui: versi 47/4.16 -> 48/4.17, string 743 -> 746, path APK EffectTest/HomeThemeTest -> v4.17.
+- APK final (statis): `aapt2 dump badging` 48/4.17 label "Modding Tools"; `aapt2 dump resources` memuat 2.238 entri string ja/fr/jv (746x3, mis. lang_dialog_title ja "言語を選択", fr "Choisir la langue", jv "Pilih Basa"); apksigner v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `unzip -t` OK; `zipalign -c 4` OK.
+- BELUM diuji di HP sungguhan: ganti bahasa ke Jepang -> seluruh aplikasi Jepang; Prancis -> Prancis; Jawa -> Jawa; Otomatis + sistem Jepang -> Jepang; About Build Date bulan mengikuti bahasa.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.16 (SELESAI — menu Power)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.16.apk` (v4.15 TIDAK ditimpa, MD5 `868c7a79e401a843168cbe79ecb094bd` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 47, versionName 4.16, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.725.991 byte
+- MD5: `248445785f6ea0f9508188f7e62064af`
+- SHA-256: `6ed46776592782ed63ed941fd47afcc185bc2a735c07eb341b2adedf41e19213`
+- Keystore sama — sertifikat TIDAK berubah.
+
+## v4.16 — Menu Power (menu power sistem tanpa tombol power fisik)
+
+- Permintaan user 2026-12-11 (foto menu power sistem: Hidupkan ulang / Matikan): menu drawer baru "Power" (setelah Editor APK) + baris Beranda (`SCREEN_POWER=8`, tombol scroll ↑/↓ ikut, warna ikut ThemeManager, PressAnim, penanda drawer aktif, teks ikut refreshLanguage). Layar berisi: Langkah 1 izin Aksesibilitas (status AKTIF/BELUM aktif + tombol "Beri Izin Aksesibilitas" membuka Pengaturan Aksesibilitas sistem `ACTION_ACCESSIBILITY_SETTINGS` + catatan izin hanya bisa diberikan lewat Pengaturan); Langkah 2 tombol "Tampilkan Menu Power" yang hanya aktif bila layanan diaktifkan di Pengaturan DAN instance layanan terhubung, memanggil `performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)` sehingga muncul MENU POWER SISTEM (Hidupkan ulang / Matikan / Darurat) tanpa menekan tombol power HP. Status diperbarui saat layar dibuka dan di onResume (kembali dari Pengaturan, + pemeriksaan ulang 600ms untuk instance yang baru terhubung).
+- Kelas baru: `PowerAccessibilityService.java` (layanan Aksesibilitas; instance statis dibersihkan di onUnbind/onDestroy; TIDAK membaca isi layar) + `PowerMenu.java` (logika murni: parse daftar layanan aktif bentuk penuh/pendek, aksi power dialog = 6, aturan aktif tombol) + `res/xml/power_accessibility_service.xml` (event window-state, feedback generic, `canRetrieveWindowContent=false`, deskripsi string). Manifest: deklarasi service (`BIND_ACCESSIBILITY_SERVICE`, exported, intent-filter AccessibilityService, meta-data config). `proguard-rules.pro`: keep `PowerAccessibilityService` (diinstansiasi sistem dari nama class, pola MainActivity/InstallReceiver/ModFileProvider). Cek status: `Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES` (parse PowerMenu) + `AccessibilityManager.getEnabledAccessibilityServiceList` — salah satu cukup (tahan beda format OEM).
+- BATAS JUJUR (juga tertulis di layar Power): aplikasi biasa TIDAK BISA me-restart/mematikan HP sendiri (butuh izin sistem/root). Fitur ini hanya memunculkan dialog power MILIK SISTEM; pilihan Hidupkan ulang / Matikan tetap ditekan user sendiri di dialog itu. Layanan harus diaktifkan manual oleh user di Pengaturan — aplikasi tidak bisa mengaktifkannya sendiri.
+- String baru: 19 kunci id+en (total 743): `drawer_item_power`, `home_item_power_title/desc`, `power_top_title`, `power_screen_title`, `power_instructions`, `power_step1_title`, `power_status_active/inactive`, `power_grant_button`, `power_perm_note`, `power_step2_title`, `power_show_button`, `power_result_ready/waiting/failed`, `power_limits`, `power_service_label/desc`. Nama "Power" sama id+en (nama menu permintaan user, 4 kunci masuk allowlist TranslationAuditTest -> 82). Terjemahan ja/fr/jv menyusul di v4.17 (antrean).
+
+## Verifikasi v4.16
+
+- PowerMenuTest baru: ALL OK (63 cek) — logika murni (aksi=6, komponen pipih, parse bentuk penuh/pendek/di tengah daftar/class lain/null/kosong, aturan canShowPower 4 kombinasi); wiring statis (manifest service+config+versi 47/4.16, config XML, proguard keep, build.sh, 13 ID layout + urutan sebelum tombol scroll, MainActivity init/status/izin/cek ganda/drawer/Beranda/scroll, layanan performGlobalAction, ThemeManager, string paritas 743 + 19 kunci id/en + batas jujur di UI).
+- Regresi 32/32 ALL OK — runner `build/run-regressions-v416.sh` (31 suite v4.15 + PowerMenuTest; ParserTest, RvaResolverTest — get_Money RVA `0x241FB38` tetap cocok, TranslationAuditTest 100 cek). Ekspektasi lama diperbarui: versi 46/4.15 -> 47/4.16, string 724 -> 743, allowlist 78 -> 82, Button layout 48 -> 50, peta drawer 8 -> 9, jendela substring ApkExtractorSelectionTest diperlebar, tvPowerStatus/tvPowerResult dinamis di LanguageRefreshTest. (Runner serial lambat + paralel penuh OOM di 3 suite berat; suite berat diulang serial satu-satu — semua PASS, log per-suite di `build/regr-*.log`.)
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 47/4.16, package `com.moddingtools.patcher`, label "Modding Tools"; manifest final memuat service `.PowerAccessibilityService` + `BIND_ACCESSIBILITY_SERVICE` (aapt2 xmltree); `res/xml/power_accessibility_service.xml` ada di APK; `unzip -t` OK; `zipalign -c 4` OK.
+- BELUM diuji di HP sungguhan: buka Power -> Beri Izin Aksesibilitas -> aktifkan layanan Modding Tools di Pengaturan -> kembali -> status AKTIF + tombol Tampilkan Menu Power aktif -> ketuk -> menu power sistem muncul seperti di foto (Hidupkan ulang / Matikan / Darurat) tanpa menekan tombol power.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.15 (SELESAI — menu Editor APK)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.15.apk` (v4.14 TIDAK ditimpa, MD5 `135950300a1bad53d3889c3842235e89` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 46, versionName 4.15, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.717.714 byte
+- MD5: `868c7a79e401a843168cbe79ecb094bd`
+- SHA-256: `d37db8a1cf6ab5777bb8bc03ad200a07326695f4527d54032c05dd8fc71147bc`
+- Keystore sama — sertifikat TIDAK berubah.
+
+## v4.15 — Menu Editor APK (edit file di dalam APK: .dex/.xml/.arsc/hex)
+
+- Permintaan user 2026-12-11: "Tambahkan Supaya Bisa Edit File Dalam APK Misal .dex xml dan arsc. Dan Buat Fungsinya Mirip Kaya Yang Ada Di MP Manager Yang Sudah Saya Berikan dari APK Hingga Web / Repo". Menu drawer baru "Editor APK" (setelah Tool Lain) + baris Beranda (`SCREEN_EDITOR=7`, log sendiri `LOG_EDITOR=5` dibersihkan saat APK baru dipilih pola v3.8, tombol scroll ↑/↓ ikut, warna ikut ThemeManager, PressAnim): pilih APK via SAF dari Penyimpanan Internal/SDCard -> daftar file di dalam APK (nama + jenis + ukuran, pencarian, maks 300 baris tampil) -> ketuk file untuk mengedit. Hasil edit = APK baru `<target>-edited.apk` dibangun ulang (META-INF lama dibuang), ditandatangani ulang ApkSigner + kunci patcher, disimpan ke folder Modding Tools (pending-save `KIND_TOOL_OUTPUT` pola Tool Lain).
+- Editor .dex: dialog dua mode Class/String + pencarian. Class: telusuri class (nama + jumlah method/field), ketuk class -> daftar method. String: telusuri const-string (nilai + berapa kali dipakai), ketuk -> edit nilai -> SEMUA kemunculan nilai itu diganti (instruksi const-string + nilai awal field String), dex dibangun ulang penuh via DexBuilder (`DexObfuscator.replaceConstString`, peta rename kosong = identitas, nama class/method/field tidak berubah).
+- Editor .xml biner (AndroidManifest.xml/layout): decode ke teks (AxmlDecoder v4.12, monospace, maks 60.000 karakter tampil) + tombol "Edit Atribut" -> daftar atribut semua elemen (pencarian) -> ketuk atribut -> edit nilai terstruktur (`AxmlEditor.listAttributes`/`setAttributeValue`, tipe data dipertahankan: string lewat string pool, boolean/int/hex/float/warna/referensi diparse dari teks; tipe tak teredit ditolak jelas), disimpan kembali sebagai AXML biner.
+- Editor resources.arsc: daftar entri resource (tipe/nama = nilai, pencarian) -> ketuk entri -> edit nilai (`ArscEditor.listEntries`/`setEntryValue`; string baru ditambah ke pool global dan hanya entri itu yang diarahkan ulang — entri lain yang tadinya berbagi string sama tidak ikut berubah; skalar non-string ditulis di tempat; entri complex/bag tidak diedit, pesan jelas). Mendukung offset normal, FLAG_SPARSE, FLAG_OFFSET16.
+- Editor hex (file lain, termasuk .xml teks biasa): dump hex 512 byte/halaman + gutter ASCII, Sebelumnya/Berikutnya, lompat ke offset (desimal/0x), edit byte di offset (hex, spasi bebas) -> Terapkan (`ApkEditor.formatHex`/`applyHexPatch`/`hexAt`, batas diperiksa, asli tidak diubah sebelum simpan).
+- Kelas murni baru `ApkEditor.java` (klasifikasi file — .xml hanya XML biner bila magic AXML, selain itu hex; telusuri class/method/string dexlib2; hex). `DexObfuscator`, `AxmlEditor`, `ArscEditor` diperluas aditif (API lama tidak berubah).
+- BATAS JUJUR: implementasi SENDIRI meniru cara kerja editor MP-Manager, BUKAN kode MP-Manager (GPL-3.0). Edit dex dibatasi nilai const-string (+ nilai awal field String), bukan penulisan ulang instruksi smali bebas; dex hasil dibangun ulang penuh sehingga debug info hilang (sama seperti hasil obfuscate). Edit XML terstruktur per atribut, BUKAN teks bebas + recompile (aapt2 tidak jalan di HP). Entri ARSC complex dan pool global ber-style tidak diedit. Patch hex tidak bisa mengubah ukuran file. Satu edit = satu APK hasil; edit berikutnya mulai dari APK hasil bila ingin bertumpuk.
+- String baru: 41 kunci id+en (total 724): `drawer_item_editor`, `home_item_editor_title/desc`, `editor_top_title`, `editor_screen_title`, `editor_instructions`, `editor_step1_title`, `editor_pick_target`, `editor_target_none`, `editor_step2_title`, `editor_search_hint`, `editor_result_title`, `editor_limits`, `editor_no_target`, `editor_file_count`, `editor_tag_dex/xml/arsc/hex`, `editor_dex_classes/strings`, `editor_dex_search_hint`, `editor_class_info`, `editor_string_occurrences`, `editor_edit_string_title`, `editor_new_value_hint`, `editor_xml_attrs`, `editor_edit_attr_title`, `editor_arsc_search_hint`, `editor_edit_entry_title`, `editor_complex_entry`, `editor_hex_offset_hint`, `editor_hex_bytes_hint`, `editor_hex_prev/next/show`, `editor_done_dex/xml/arsc/hex`, `editor_showing`. Terjemahan ja/fr/jv menyusul di v4.17 (antrean). Bonus: judul bar atas layar Tool Lain kini benar di refreshLanguage (sebelumnya jatuh ke judul Libil2cpp).
+
+## Verifikasi v4.15
+
+- EditorApkTest baru: ALL OK (51 cek) pada base.apk MBS 1.0.9 asli — daftar 614 file (3 dex, AndroidManifest.xml = XML biner, 1 resources.arsc, 409 hex); telusuri classes3.dex (7.087 class, UnityPlayerActivity ketemu, 16.433 const-string); edit const-string (4.319 kemunculan diganti, jumlah class tetap, dex valid, string lama hilang, nama class tidak berubah); AXML (262 atribut, package diganti + decode berisi nilai baru, boolean dibalik, atribut tak ditemukan ditolak); ARSC (6.961 entri, 942 complex, nilai string diganti tanpa mengubah entri lain, nilai warna diganti); hex round-trip + penolakan batas/ganjil; wiring statis (layar/drawer/Beranda/log/scroll/versi 46/4.15/string id+en).
+- Regresi 31/31 ALL OK — runner `build/run-regressions-v415.sh` (30 suite v4.14 + EditorApkTest; ParserTest, RvaResolverTest — get_Money RVA `0x241FB38` tetap cocok, TranslationAuditTest 100 cek). Putaran pertama 10/31 — bukan regresi fungsi: ekspektasi lama (versi 45/4.14 -> 46/4.15, string 683 -> 724, Button layout 47 -> 48, EditText 10 -> 11, peta drawer 7 -> 8, MIME picker 4 -> 5, allowlist dinamis LanguageRefreshTest +tvEditorTarget/tvEditorResult) diperbarui, 21 suite gagal dijalankan ulang: 20 PASS + EditorApkTest PASS setelah perbaikan nama variabel uji.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 46/4.15, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK.
+- BELUM diuji di HP sungguhan: Editor APK -> pilih APK -> ketuk .dex -> String -> edit nilai -> hasil tersimpan -> install -> perubahan terlihat; ketuk AndroidManifest.xml -> Edit Atribut -> ubah nilai -> simpan; ketuk resources.arsc -> edit entri string -> simpan; ketuk file lain -> patch hex -> simpan.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.14 (SELESAI — Mode Protect Jiagu)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.14.apk` (v4.13 TIDAK ditimpa, MD5 `c19c3bd39432676611e80a8f5ed081c7` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 45, versionName 4.14, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.684.946 byte
+- MD5: `135950300a1bad53d3889c3842235e89`
+- SHA-256: `2bea5f9d1f8375be04a2cb6523b5e317084b42d6e565baae0dabe98f8efe1225`
+- Keystore sama — sertifikat TIDAK berubah.
+
+## v4.14 — Mode Protect Jiagu (mode Protect ke-8)
+
+- Permintaan user 2026-12-11: "Tambahkan Untuk Protector — Mode Protect Jiagu". Opsi ke-8 di Spinner Mode Protect (setelah Mode Smob Protect, `PROT_MODE_JIAGU=7`): proteksi APK meniru pola Jiagu (packer 360) — dex asli dienkripsi AES-256-CBC ke `assets/jiagu/dexN.enc` + `assets/jiagu/config.txt` (kunci di-XOR 0x5A + nama Application asli + jumlah dex), diganti stub dex pemuat `com.stub.StubApp` (manifest `android:name` diarahkan ke stub via AxmlEditor, termasuk kasus TAMBAH atribut bila target tidak punya android:name seperti MBS), plus `lib/<abi>/libjiagu.so` bergaya pemuat native untuk tiap ABI di APK target (default arm64-v8a bila target tanpa .so). Stub (`prot-jiagu-src/com/stub/StubApp` + StubBootstrap + StubInjector, dikompilasi sekali di build.sh langkah 4g jadi `assets/jiagu-stub.dex`) mencoba `System.loadLibrary("jiagu")` best-effort, lalu mendekripsi + menyuntikkan dex asli ke PathClassLoader dan mendelegasikan lifecycle ke Application asli (best-effort, pola FakeDex v2.9). Fondasi dipakai ulang: `FakeDexBuilder` digeneralisasi dengan `Options` (label/stubApplication/configPath/blobPrefix/extraEntries; jalur FakeDex lama tidak berubah) + kelas baru `JiaguBuilder.java`. Butuh .dex + manifest di APK yang sama (seperti FakeDex; .dex di split ditolak dengan pesan jelas). Log masuk log Protector; teks mode ikut refreshLanguage (Spinner dibangun ulang dari `buildProtModes()`).
+- "Semuanya" TETAP R8 -> Pairip -> Obfuscator -> OLLVM -> FakeDex (Jiagu TIDAK dimasukkan — mode mandiri, sama seperti Smob).
+- BATAS JUJUR: ini implementasi SENDIRI meniru pola Jiagu, BUKAN Jiagu asli (protektor komersial 360) — hasil proteksinya setara FakeDex. `libjiagu.so` hanya PENANDA bergaya pemuat native (header ELF minimal per ABI, bukan kode native sungguhan); dekripsi + pemuatan dex dilakukan stub Java. Kunci AES ada di config (obfuscate ringan) dan dex terdekripsi ditulis ke file privat saat runtime — menghambat dekompilasi kasual, bukan analis serius.
+- String baru: 7 kunci id+en (total 683): `prot_mode_jiagu` (nama asli, masuk allowlist TranslationAuditTest 78 kunci), `prot_jiagu_mulai`, `prot_jiagu_manifest`, `prot_jiagu_mengganti_dex`, `prot_jiagu_selesai`, `prot_jiagu_butuh_satu_apk`, `prot_jiagu_stub_hilang`. Terjemahan ja/fr/jv menyusul di v4.17 (antrean).
+
+## Verifikasi v4.14
+
+- JiaguProtectTest baru: ALL OK (34 cek) — (A) wiring statis (mode ke-8, Semuanya tanpa Jiagu, versi 45/4.14, string id/en); (B) build Jiagu pada base.apk MBS 1.0.9 asli (stub dari APK final v4.14): 3 dex terenkripsi, classes.dex hanya stub 9.888 byte `com.stub.StubApp` (class target tidak bocor), manifest `android:name=com.stub.StubApp` (kasus tambah atribut), payload `assets/jiagu/dex0-2.enc` + config count=3, `lib/arm64-v8a/libjiagu.so` ada, META-INF lama dibuang, blob terdekripsi byte-identik dengan dex asli; (C) deteksi Pembuka Jiagu Tool Lain (v4.12) mengenali hasil sebagai Jiagu ("Application = com.stub.StubApp", tool aktif, kandidat payload ditemukan) dan MBS asli TIDAK terdeteksi Jiagu; (D) hasil bisa di-sign dan hasil signed tetap terdeteksi Jiagu.
+- Regresi 30/30 ALL OK — runner `build/run-regressions-v414.sh` (29 suite v4.13 + JiaguProtectTest; ParserTest, RvaResolverTest — get_Money RVA `0x241FB38` tetap cocok, TranslationAuditTest 100 cek). Ekspektasi lama diperbarui: versi 44/4.13 -> 45/4.14, jumlah string 676 -> 683, allowlist TranslationAuditTest 77 -> 78. (Runner serial lambat; 7 suite pertama serial, 23 sisanya per-chunk paralel dari runner yang sama — semua PASS, log per-suite di `build/regr-*.log`.)
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 45/4.14, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; `assets/jiagu-stub.dex` (9.888 byte) ada di APK final.
+- BELUM diuji di HP sungguhan: Protector -> pilih target -> Mode Protect Jiagu -> Build -> Sign -> Simpan -> install hasil -> aplikasi terbuka dan berjalan normal; Tool Lain pada hasil proteksi -> Pembuka Jiagu aktif (terdeteksi Jiagu).
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.13 (SELESAI — Export/Extract .dex Mode Smob Protect)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.13.apk` (v4.12 TIDAK ditimpa)
+- Package: `com.moddingtools.patcher`, versionCode 44, versionName 4.13, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.676.687 byte
+- MD5: `c19c3bd39432676611e80a8f5ed081c7`
+- SHA-256: `96b4d1d3c78058e933c660e9274ae41ef61480e3223e9d02b4624c9ee1e7cc39`
+- Keystore sama — sertifikat TIDAK berubah (SHA-256 `3517D5C7...FBD0F5`).
+
+## v4.13 — Export/Extract .dex di Mode Smob Protect (SEBELUM Build)
+
+- Permintaan user 2026-12-11: fitur baru di kartu Mode Smob Protect sebelum proses Build Protect dimulai, dengan urutan persis: (1) PERTAMA pilih penyimpanan (Internal/External) di bagian Pilih Penyimpanan yang sudah ada — pilihan penyimpanan diutamakan; (2) Export/Extract .dex: ekstrak file .dex dari dalam APK target yang ingin di-protect, letakkan di folder "Smob Protect" di penyimpanan terpilih (Internal: `/storage/emulated/0/Smob Protect/`; External: kartu SD/`Smob Protect/`), multi-dex semua classes*.dex; (3) setelah diekstrak, bagian Penyimpanan scan file .dex di folder "Smob Protect" itu dan menampilkannya (nama + ukuran). Baru lanjut Build seperti biasa (Level 0–30, Recursivity/Constructors, tab DEBUG INFO, "Semuanya" tidak berubah).
+- Implementasi: kelas murni baru `SmobDexExport.java` (`exportDex`/`scanDex`/`requireStorageFirst`/`isClassesDexEntry`) + tombol `btnSmobExportDex` + daftar `tvSmobDexList` di kartu Smob di bawah kartu Pilih Penyimpanan (urutan layout: Pilih Penyimpanan → Export .dex → Build). Urutan ditegakkan dua lapis: tombol Export hanya aktif bila penyimpanan SUDAH dipilih DAN target ter-scan; `exportDex()` sendiri menolak (IllegalStateException) bila penyimpanan belum dipilih, sebelum menyentuh APK. Export mengambil APK sumber unik dari daftar .dex hasil scan Protector (bundle base+split ikut), menulis byte-identik + verifikasi ukuran; nama dex yang sama dari dua inner APK diberi awalan nama APK sumber supaya tidak saling menimpa. Scan menampilkan "• nama — ukuran (byte persis)", folder belum ada = pesan kosong + path folder. Pesan export/scan masuk log Protector. Warna ikut ThemeManager (`tvSmobDexList` di SECONDARY_TEXT_IDS), tombol ikut PressAnim.
+- String baru: 9 kunci id+en (total 676): `smob_export_dex`, `smob_export_hint_pilih_storage`, `smob_dex_scan_title`, `smob_dex_scan_empty`, `smob_export_mulai`, `smob_export_ok`, `smob_export_gagal`, `smob_export_pilih_target`, `smob_export_tidak_ada_dex`. Terjemahan ja/fr/jv menyusul di v4.17 (antrean).
+- Batas jujur: menulis langsung ke folder "Smob Protect" di akar penyimpanan butuh izin akses semua file (bagian izin Protector sudah ada); bila ditolak sistem, pesan gagal tampil di log + toast — belum ada fallback SAF khusus untuk folder ini. Bukti final tetap di HP.
+
+## Verifikasi v4.13
+
+- SmobDexExportTest baru: ALL OK (26 cek) — (A) urutan penyimpanan-dulu (export tanpa storage ditolak, isClassesDexEntry hanya classes*.dex akar); (B) export MBS base.apk asli: 3 .dex utuh byte-identik di `<penyimpanan>/Smob Protect` (classes.dex 10.059.284, classes2.dex 7.011.152, classes3.dex 8.467.272 byte, magic dex valid); (C) scan menemukan 3 .dex urut nama + ukuran (file .txt diabaikan, folder belum ada = kosong); (D) multi-APK sintetis base+split (nama dex sama tidak saling menimpa), APK tanpa classes*.dex = error jelas; (E) wiring statis (layout urutan Pilih Penyimpanan → Export → Build, MainActivity, tema, 9 string id/en, versi 44/4.13).
+- Regresi 29/29 ALL OK — runner `build/run-regressions-v413.sh` (28 suite v4.12 + SmobDexExportTest; ParserTest, RvaResolverTest — get_Money RVA `0x241FB38` tetap cocok, TranslationAuditTest 100 cek). Ekspektasi lama diperbarui: versi 43/4.12 → 44/4.13, jumlah string 667 → 676, Button layout 46 → 47, `tvSmobDexList` masuk allowlist dinamis LanguageRefreshTest. (Runner penuh sempat ter-SIGTERM di tengah; suite sisanya dijalankan per-chunk dari runner yang sama — semua PASS, log per-suite di `build/regr-*.log`.)
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 44/4.13, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v4.12 TIDAK ditimpa (MD5 `acef07b6441e28ef7306a10ebe4e54b1` tetap).
+- BELUM diuji di HP sungguhan: Protector → pilih target → Mode Smob Protect → tombol Export .dex masih nonaktif → pilih penyimpanan Internal → tombol aktif → Export/Extract .dex → file .dex muncul di folder `Smob Protect` (cek file manager) + terdaftar di bawah kartu penyimpanan (nama + ukuran) → lanjut Build seperti biasa.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.12 (SELESAI — Tool Lain, 19 tool)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.12.apk` (v4.11 TIDAK ditimpa)
+- Package: `com.moddingtools.patcher`, versionCode 43, versionName 4.12, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.668.495 byte
+- MD5: `acef07b6441e28ef7306a10ebe4e54b1`
+- SHA-256: `9fe46e1fcf82d6914b799fc1b612598d2a5725a434b4275d57232aa17b46169c`
+- Keystore sama — sertifikat TIDAK berubah (SHA-256 `3517D5C7...FBD0F5`).
+
+## v4.12 — Tool Lain (19 tool ala menu "Lainnya" MP-Manager)
+
+- Permintaan user 2026-12-11 (3 foto menu "Lainnya" MP Manager + APK MP-Manager 1.1.2 + repo https://github.com/AbdurazaaqMohammed/MP-Manager + "edit file dalam APK misal .dex xml dan arsc"): menu drawer + baris Beranda baru **Tool Lain** (`SCREEN_TOOL_LAIN=6`, `scrollToolLain`). Alur: Pilih APK dari Penyimpanan Internal/SDCard (SAF) → inspeksi (`ToolLain.inspect`: entry, dex, .so, IL2CPP/Flutter/Jiagu, package, launcher) → tombol "Buka Menu Lainnya" → bottom sheet "Lainnya" (judul + ikon pensil ✎ di kanan, daftar tool bisa digulir, warna ikut tema aktif) berisi 19 tool dalam urutan PERSIS `ApkMoreMenuOrder.DEFAULT_ORDER` MP-Manager (terbukti dari smali APK referensi): sign (Tandatangani APK), opt (Optimalkan APK), decompile (Dekompilasi), refactor (Refactor nama resource yang dikaburkan), protect (Lindungi), clone (Klon APK), add_toast (Tambah Toast / Dialog), remove_toasts (Hapus semua toast), remove_sig (Hapus tanda tangan), sig_health (Kesehatan tanda tangan), manifest_toggles (Sakelar Manifest), permissions (Izin), npatch (Patcher Xposed), multiplex (Multiplex APK deduplikasi), il2cpp (Dump IL2CPP), patch_libs (Tambal pustaka native), flutter (Alat Flutter), frida (Frida Gadget), jiagu (Pembuka Jiagu). Ikon pensil = mode edit sembunyi/tampil tool (☑/☐), tersimpan di SharedPreferences kunci `apk_more_menu_hidden_ids` (meniru MP-Manager). Tool yang tidak cocok untuk APK terpilih tampil ABU-ABU/nonaktif + alasan saat diketuk: il2cpp hanya bila ada libil2cpp.so/global-metadata.dat; flutter hanya bila ada libflutter.so/libapp.so; patch_libs hanya bila ada .so; jiagu hanya bila terdeteksi Jiagu (Application `com.stub.StubApp` / libjiagu). Log per layar sendiri (`tvToolLog`, `LOG_TOOLLAIN=4`, pola v3.3 + dibersihkan saat APK baru dipilih pola v3.8); hasil tool disimpan ke folder "Modding Tools" (pending-save baru `KIND_TOOL_OUTPUT` — simpan lanjut otomatis setelah folder SAF dipilih, tanpa mengulang tool).
+- IMPLEMENTASI MILIK SENDIRI dari komponen yang sudah ada — kode MP-Manager TIDAK disalin (GPL-3.0); yang diambil hanya urutan menu, nama/id tool, string, dan cara kerja tiap tool. Kelas baru: `ToolLain.java` (id/urutan, inspeksi, greyed-out, strip/dedupe/optimize/rebuild, hapus Toast + injeksi hook smali, decompile, info Flutter/Jiagu, zip folder), `ArscEditor.java` (rename package header + rename nama resource terkaburkan 1–2 karakter jadi `res_<index>` di key string pool), `AxmlDecoder.java` (manifest biner → teks XML terbaca); `AxmlEditor.java` diperluas (sakelar boolean application, daftar/tambah/hapus uses-permission, ganti package, tambah meta-data). Per tool: sign = ApkSigner kunci patcher; opt = tulis ulang ZIP (STORED align 4 byte/zipalign + DEFLATED dikompres ulang) + sign ulang; decompile = tiap dex → smali (baksmali) + manifest → teks XML + sisanya disalin, hasil ZIP; refactor = ArscEditor + rebuild + sign; protect = buka layar Protector dengan APK ini sebagai target (pipeline Protector yang sudah ada); clone = ganti package manifest + resources.arsc + sign ulang; add_toast = dialog pesan + Toast/Dialog → meta-data manifest + hook `ToastShow.show(p0)` sebagai instruksi pertama onCreate launcher (round-trip smali, helper dibaca meta-data); remove_toasts = invoke Toast dihapus dari semua smali (makeText di-null-kan `const/4 vX, 0x0`, `<init>` dibiarkan) + rakit ulang + sign; remove_sig = buang META-INF/*; sig_health = laporan V1 (JAR) + blok tanda tangan V2/V3 + daftar META-INF; manifest_toggles = debuggable/allowBackup/usesCleartextTraffic/extractNativeLibs/requestLegacyExternalStorage; permissions = daftar izin + tambah/hapus; multiplex = buang entry ZIP duplikat (yang pertama dipertahankan) + sign; il2cpp = buka layar Libil2cpp + Ekstrak + Export Offset otomatis; patch_libs = pilih .so + offset HEX + byte HEX → tambal → rebuild + sign; flutter = info libapp.so/libflutter.so; frida = user memilih file gadget .so (SAF) → dipasang `lib/<abi>/libfrida-gadget.so` + hook `NativeLoad.load(p0)` di onCreate launcher + sign; jiagu = deteksi + kandidat payload disalin ke ZIP.
+- BATAS JUJUR: (1) Dekompilasi + Lindungi implementasi sendiri, BUKAN REAndroid APKEditor asli (label menu menyebut REAndroid seperti MP-Manager, tapi mesinnya punya kita). (2) Patcher Xposed butuh engine LSPatch (`org.lsposed.lspatch`) — BELUM dibundel (besar + library native); tool menampilkan penjelasan ini, belum bisa mem-patch. (3) Frida Gadget butuh file `libfrida-gadget.so` per ABI dari user (unduh dari rilis Frida; MP-Manager pun mengunduhnya saat runtime, tidak dibundel); file config Frida tidak ikut dibuat. (4) Pembuka Jiagu best-effort: payload Jiagu terenkripsi dan hanya bisa dibuka runtime Jiagu sendiri — dex asli TIDAK bisa dikembalikan di sini; yang dilakukan deteksi + salin kandidat payload. (5) Klon hanya mengganti package manifest + arsc — authority provider/nama class lama tidak ikut diganti, sebagian aplikasi bisa gagal jalan. (6) Edit .dex/.xml/.arsc di dalam APK tersedia lewat Dekompilasi (smali + manifest teks), Sakelar Manifest, Izin, Tambah Toast, Hapus Toast, Refactor, Klon — belum ada editor teks bebas di dalam aplikasi untuk file hasil decompile (edit di luar, pola Dex Patches).
+- String baru: 55 kunci id+en (total 667): drawer/home/tool layar + 19 nama tool `tool_*` + dialog/batas/pesan. `tool_frida`, `tool_il2cpp`, `tool_toast_kind_toast`, `tool_toast_kind_dialog`, `tool_sheet_edit` identik id==en (nama asli) masuk allowlist TranslationAuditTest (kini 77 kunci). Teks baru tercakup `refreshLanguage()`; view baru tercakup ThemeManager (CARD/HOME_ROW/DRAWER/SECONDARY/LOG) + `styleHomeViews()` + penanda drawer aktif + tombol scroll ↑/↓; tombol ikut PressAnim.
+
+## Verifikasi v4.12
+
+- ToolLainTest baru: ALL OK (74 cek) — (A) 19 tool urutan persis DEFAULT_ORDER + kunci prefs; (B) sembunyi/tampil pensil; (C) greyed-out per jenis APK; (D) inspeksi MBS asli (base 3 dex, IL2CPP via metadata, package com.Locos.MBS, launcher UnityPlayerActivity; split .so + IL2CPP); (E) strip META-INF, kesehatan tanda tangan MBS (bertanda tangan), dedupe; (F) optimize + rebuild dengan penggantian di MBS asli (entry baru masuk, META-INF dibuang, dex utuh); (G) hapus Toast smali sintetis (2 invoke dihapus, makeText di-null-kan, `<init>` dibiarkan, hasil dirakit jadi dex valid); (H) injeksi hook + helper ToastShow/NativeLoad (idempotent, instruksi pertama onCreate, dirakit jadi dex valid); (I) edit manifest MBS asli (package, launcher, sakelar debuggable bolak-balik, izin 12 terdaftar + tambah/hapus CAMERA, klon package, meta-data Toast); (J) edit resources.arsc MBS asli (package [com.Locos.MBS] diganti, refactor jalan); (K) decode manifest + decompile APK sintetis (1 dex → 3 smali, manifest teks, asset disalin, ZIP hasil); (L) info Flutter/Jiagu.
+- Regresi 28/28 ALL OK — runner `build/run-regressions-v412.sh` (27 suite v4.11 + ToolLainTest 74 cek; ParserTest, RvaResolverTest — get_Money RVA `0x241FB38` tetap cocok, TranslationAuditTest kini 100 cek). Putaran pertama 10/28 — BUKAN regresi fungsi: ekspektasi lama (versi 42/4.11 → 43/4.12, jumlah string 612 → 667, pemetaan drawer 6 → 7 entri, Button layout 44 → 46, MIME picker 3 → 4, jendela cek cardProgress diperlebar karena baris scrollToolLain baru, `tvToolTarget` masuk allowlist dinamis LanguageRefreshTest, `tool_sheet_edit` masuk allowlist TranslationAuditTest); setelah perbaikan, regresi kedua 28/28 ALL OK.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 43/4.12, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v4.11 TIDAK ditimpa (MD5 `6ba7f1ae4f801f12397aaf4482697e2f` tetap).
+- BELUM diuji di HP sungguhan: Tool Lain → Pilih APK (coba MBS base.apk) → Buka Menu Lainnya → 19 tool tampil, Flutter + Jiagu abu-abu → pensil sembunyikan 1 tool → tutup/buka lagi tetap tersembunyi → Tandatangani APK tersimpan → Kesehatan tanda tangan tampil → Tambah Toast "Halo" → install hasil → Toast muncul saat aplikasi dibuka → Hapus semua toast → Dekompilasi tersimpan ZIP → Sakelar Manifest debuggable → Izin tambah CAMERA.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.11 (SELESAI — Mode Smob Protect)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.11.apk` (v4.10 TIDAK ditimpa)
+- Package: `com.moddingtools.patcher`, versionCode 42, versionName 4.11, minSdk 24, targetSdk 34.
+- Ukuran APK final: 2.619.343 byte
+- MD5: `6ba7f1ae4f801f12397aaf4482697e2f`
+- SHA-256: `2ef5654429fba3951b542f6e0d601e913a342c4cce263867a17cd00c16fd275a`
+- Keystore sama — sertifikat TIDAK berubah (SHA-256 `3517D5C7...FBD0F5`).
+
+## v4.11 — Mode Smob Protect (Mode Protect ke-7)
+
+- Permintaan user 2026-12-11 + koreksi "Levelnya Dibuat Sampe 30": mode Protect ke-7 `Mode Smob Protect` di daftar Mode Protect (sesudah 6 mode yang ada). Bila dipilih, tampil kartu pengaturannya seperti foto/referensi Smob asli: 2 tab pil membulat OBFUSCATION (aktif) / DEBUG INFO (corner radius 45dp); Spinner Level 0–30 berisi "Level: 0" … "Level: 30", DEFAULT 0 (bukan 0–9 seperti Smob asli); checkbox Recursivity + Constructors (default keduanya NYALA); kartu Pilih Penyimpanan (Internal Storage + bar pemakaian + ruang kosong via StatFs; kartu SD/USB tampil bila terpasang). Semua warna ikut ThemeManager; tombol ikut PressAnim. Level + checkbox tersimpan di SharedPreferences (`app_prefs`: kunci `level` String + `rec` boolean + `cons` boolean + `smob_storage`, meniru Smob asli) supaya tetap saat aplikasi dibuka lagi. Tab DEBUG INFO menampilkan info hasil obfuscation terakhir (level, jumlah class/method/field di-rename, jumlah string, waktu build, file output) — bila belum pernah build, tampilkan placeholder "Belum ada hasil obfuscation…". "Semuanya" TETAP R8 → Pairip → Obfuscator → OLLVM → FakeDex (Smob TIDAK dimasukkan — mode mandiri). Alur Protector lain tidak berubah (pilih target → scan .dex → pilih mode → Build → Sign V1–V4 → Simpan; hasil Smob disimpan ke folder yang dipilih di kartu Pilih Penyimpanan, default folder "Modding Tools").
+- IMPLEMENTASI MILIK SENDIRI berbasis `DexObfuscator` yang sudah ada — engine asli Smob TIDAK dipakai/disalin (asset SALT_SOUP 1.532.021 byte di APK referensi terenkripsi dan dimuat via `getAssets().open("SALT_SOUP")`; yang diambil dari APK referensi hanya struktur UI, string, dan semantik level/default). Logika murni di kelas baru `SmobProtect.java` (`Options`, `levelLabel`/`levelLabels`, `renameSelected`, `extraKeepForLevel`, `Session`, `DebugInfo`) + `StorageStats.java` (format ukuran "108GiB"/"5GiB", `volumeRoot`, `isUsbPath`, `sameVolume`, `usedPercent`). Build Smob = rename identifier dex berbasis level: level makin tinggi makin agresif (level 0 ≈ 1/31 class terpilih, level 30 = semua class non-keep); Recursivity = rename juga berlaku ke inner class; Constructors = cakupan rename class yang hanya punya konstruktor.
+- String baru: 19 kunci id+en (total 612): `prot_mode_smob` (nama asli, masuk allowlist TranslationAuditTest — kini 72 kunci), `smob_tab_obfuscation` (Obfuskasi/Obfuscation), `smob_tab_debug_info` (Info Debug/Debug Info), `smob_recursivity` (Rekursivitas/Recursivity), `smob_constructors` (Konstruktor/Constructors), `smob_choose_storage` (Pilih Penyimpanan/Choose Storage), `smob_internal_storage` (Penyimpanan Internal/Internal Storage), `smob_external_storage`, `smob_usb_storage`, `smob_free` ("%1$s tersedia"/"%1$s free"), `smob_storage_not_accessible`, `smob_debug_empty`, `smob_debug_classes`, `smob_debug_methods`, `smob_debug_fields`, `smob_debug_strings`, `smob_debug_time`, `smob_debug_output` ("Keluaran: %1$s"/"Output: %1$s"), `smob_build_mulai`. Terjemahan ja/fr/jv menyusul di v4.13 (antrean).
+- DUA BUG yang ditemukan uji host dan diperbaiki sebelum pengiriman (bukan regresi fungsi): (1) HASH LEVEL MENUMPUK — `String.hashCode()` mentah mod 31 hanya bergantung pada karakter terakhir (31^k ≡ 0 mod 31), jadi semua descriptor yang berakhir ";" jatuh ke slot yang sama (terbukti: 300 descriptor sintetis menumpuk di 3 slot saja, level 0 memilih 0/300). Perbaikan: pencampur xor-shift + multiply (finalizer ala murmur3) sebelum mod 31 — sebaran kini merata (level 0 = 13/300 sintetis, level 15 = 151/300). (2) KEEP NAMA DOT AMBIGU — `DexObfuscator.toDescriptor` tidak bisa membalik nama dot dengan pasti bila paket berisi segmen berhuruf kapital ("com.Locos.MBS.R$mipmap" → keliru "Lcom/Locos$MBS$R$mipmap;"), sehingga 2 inner class R MBS tetap di-rename walau Recursivity OFF. Perbaikan: keep tambahan Smob kini DESCRIPTOR eksak ("Lcom/Locos/MBS/R$mipmap;") lewat overload baru `DexObfuscator.Session.addDex(dex, keepDot, keepDescriptors)` + `Worker.keepDescList` (ADITIF — API lama `addDex(dex, keepDot)` dan `obfuscateDex` tidak berubah; keep manifest 30 class MBS dicek tidak terdampak ambiguitas ini). `SmobProtect.extraKeepForLevel` kini mengembalikan descriptor, bukan nama dot.
+- Batas jujur: bukti final tetap di HP (lihat bawah).
+
+## Verifikasi v4.11
+
+- SmobProtectTest baru: ALL OK (84 cek) — (A) label Level 0–30 (31 item, format "Level: N", default 0, clamp, kunci prefs `level`/`rec`); (B) cakupan rename monoton (level 30 = 300/300 sintetis, level 0 sebagian kecil, level 15 di tengah, superset); (C) `extraKeepForLevel` descriptor (rec OFF → hanya inner, cons OFF → hanya ctor-only, level 30 + semua nyala → kosong); (D) build Smob di dex MBS asli — level 30 == R8 penuh (10.204 rename), level 0 rename sedikit (191), level 15 di tengah (6.548), jumlah class sama (10.224), versi dex tetap 037, totalStrings 62.900, rec OFF level 30 → semua 3.360 inner class asli tetap ada (termasuk `R$mipmap` + `R$string`), rec ON → inner di-rename, multi-dex 3 dex parse OK, UnityPlayerActivity (classes3.dex) TIDAK di-rename; (E) StorageStats (formatSize "108GiB"/"5GiB" seperti foto Smob, volumeRoot, isUsbPath, sameVolume, usedPercent); (F) wiring statis (PROT_MODE_SMOB=6, `runProtSmobOnly`, kartu + semua ID view Smob di layout, ThemeManager CARD_VIEW_IDS + cabang CheckBox, rantai "Semuanya" tetap); (G) versi 42/4.11.
+- Regresi 27/27 ALL OK — runner `build/run-regressions-v411.sh` (ParserTest, RvaResolverTest — get_Money RVA `0x241FB38` tetap cocok, DexExportTest, DexObfuscatorTest, ProtectorThreadTest 28 cek, FakeDexTest 39 cek, PairipTest 51 cek, ObfuscatorTest 50 cek, LanguageRefreshTest 64 cek, PerScreenLogTest 128 cek, UiPolishTest 75 cek, HomeListTest 139 cek, PermSectionTest 73 cek, LogCleanTest 47 cek, BlankMessageTest 153 cek, MenuTextPolishTest 186 cek, ButtonAnimTest 73 cek, ApkExtractorTest 110 cek, EffectOverlayTest 99 cek, ApkExtractorSelectionTest 59 cek, HomeThemeTest 38 OK, EffectTest 204 cek, ScrollDialogTest 74 cek, TranslationAuditTest 73 cek, ScrollBottomTest 51 cek, ApkExtractorExtensionTest 26 cek, SmobProtectTest 84 cek). Putaran pertama 20/27 — BUKAN regresi fungsi: 7 tes lama masih mengecek jumlah string 593 (kini 612 — 19 kunci baru, bukan 18: 18 `smob_*` + `prot_mode_smob`), 5 Spinner (kini 6 — `spSmobLevel` baru), dan `tvSmobDebugInfo` belum tercakup `refreshLanguage` (teks DEBUG INFO dinamis — di-refresh via `updateSmobDebugText()`, kini masuk allowlist dinamis LanguageRefreshTest); TranslationAuditTest juga menemukan `smob_debug_output` identik id==en ("Output: %1$s" → id diperbaiki jadi "Keluaran: %1$s"). Setelah perbaikan, regresi kedua 27/27 ALL OK.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 42/4.11, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v4.10 TIDAK ditimpa (MD5 `228fb656d9c6faf68c48c7fff77f0136` tetap).
+- BELUM diuji di HP sungguhan: Protector → Mode Protect → pilih Mode Smob Protect → atur Level (coba Level 0, 15, 30) + checkbox Recursivity/Constructors → Build → hasil ter-build + tersimpan; tab DEBUG INFO menampilkan info hasil (jumlah class di-rename, waktu build); ganti Level → tutup aplikasi → buka lagi → pilihan Level/checkbox tetap tersimpan.
+
+## v4.10 — Tombol Scroll ke Bawah (↓) Berpasangan dengan Tombol Scroll ke Atas (↑)
+
+- Laporan user 2026-12-11 (balasan ke pesan pengiriman v4.8): geser/slide hanya berfungsi ke ATAS — ke BAWAH tidak berfungsi, dan gambar panahnya hanya menghadap ke atas, untuk bawah tidak ada. v4.8 memang hanya punya tombol ↑ (sesuai permintaan awal: panah ke atas, lompat ke atas).
+- PERBAIKAN: tambah tombol scroll-ke-BAWAH (↓) yang berpasangan dengan tombol ↑ v4.8 — kedua tombol melayang bertumpuk vertikal (↑ di atas, ↓ di bawah) di kanan-bawah; lingkaran aksen 56dp + panah warna teks-atas-aksen tema yang sama seperti ↑, ikut PressAnim (v4.1), minHeight 48dp. Margin bawah tombol ↑ naik 16dp -> 84dp (16 + 56 + 12) supaya tidak tertutup tombol ↓ (margin bawah ↓ 16dp). Ketuk ↓ -> INSTANT ke paling bawah (ScrollView scrollTo(0, maxScrollY) / ListView setSelection(count-1), TANPA smoothScroll — sama seperti ↑). Aturan tampil (ScrollTopModel diperluas dengan arah bawah): ↑ muncul bila layar sudah digeser ke bawah (aturan v4.8: scrollY > ambang 120dp / ListView tidak di baris pertama); ↓ muncul bila layar BELUM di paling bawah (ScrollView scrollY < maxScrollY = tinggi isi - tinggi layar; ListView lastVisiblePosition < count-1). Di tengah keduanya muncul; di paling atas hanya ↓; di paling bawah hanya ↑. Keduanya tetap tersembunyi saat drawer terbuka dan saat dialog Tema/Bahasa/About terbuka (aturan v4.8 — tidak diubah); saat pindah layar keduanya disembunyikan dulu lalu dihitung ulang (hideScrollTopButton di showScreen). Berlaku di semua layar yang sama seperti ↑: Libil2cpp, Dex, Protector, Beranda, Blank Message, APK Extractor (ListView). Tidak ada string baru (tombol hanya panah ↑/↓) — TranslationAuditTest tetap lolos.
+- Batas jujur: bukti final tetap di HP (lihat bawah).
+
+## Verifikasi v4.10
+
+- ScrollBottomTest baru: ALL OK (51 cek) — (A) model ↓ ScrollView (atas/tengah/bawah, max <= 0, drawer terbuka) + ListView (baris pertama/tengah/terakhir, 1 baris, kosong, drawer terbuka); (B) kombinasi atas (hanya ↓) / tengah (keduanya) / bawah (hanya ↑) untuk ScrollView + ListView; (C) XML (btnScrollBottom ↓ 56dp minHeight 48dp kanan-bawah GONE margin 16dp, btnScrollTop margin 84dp, ↓ sesudah ↑ sebelum overlay drawer); (D) wiring MainActivity (scrollActiveScreenToBottom instant scrollTo(0, maxScrollY(sc)) / setSelection(count-1) tanpa smoothScroll, update mengatur kedua visibilitas, hide menyembunyikan keduanya, style oval aksen + accentText untuk ↓, init klik + PressAnim ↓, tidak ada smoothScrollTo); (E) versi 41/4.10.
+- Regresi 26/26 ALL OK — runner `build/run-regressions-v410.sh` (ParserTest, RvaResolverTest — get_Money RVA `0x241FB38` tetap cocok, DexExportTest, DexObfuscatorTest, ProtectorThreadTest 28 cek, FakeDexTest 39 cek, PairipTest 51 cek, ObfuscatorTest 50 cek, LanguageRefreshTest 64 cek, PerScreenLogTest 128 cek, UiPolishTest 75 cek, HomeListTest 139 cek, PermSectionTest 73 cek, LogCleanTest 47 cek, BlankMessageTest 153 cek, MenuTextPolishTest 186 cek, ButtonAnimTest 73 cek, ApkExtractorTest 110 cek, EffectOverlayTest 99 cek, ApkExtractorSelectionTest 59 cek, HomeThemeTest 38 OK, EffectTest 204 cek, ScrollDialogTest 74 cek, TranslationAuditTest 62 cek, ScrollBottomTest 51 cek, ApkExtractorExtensionTest 26 cek). Putaran pertama 13/26 — BUKAN regresi fungsi: 13 tes lama masih mengecek versi 40/4.9 (pola yang sama seperti v4.2–v4.9 — ekspektasi versi diperbarui ke 41/4.10 di 13 file tes, termasuk ButtonAnimTest 41 -> 42 Button di layout, HomeThemeTest jalur APK v4.9 -> v4.10 + dex.enc build vs APK v4.10); setelah perbaikan, regresi kedua 26/26 ALL OK.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 41/4.10, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v4.9 TIDAK ditimpa (MD5 `f9177e828bc5c1f6760afadc9e5d0fdf` tetap).
+- BELUM diuji di HP sungguhan: buka Libil2cpp -> geser sedikit ke bawah -> kedua tombol muncul -> ketuk ↓ -> langsung ke paling bawah -> tombol ↓ hilang, ↑ tetap -> ketuk ↑ -> langsung ke atas; sama di Dex/Protector/Beranda/Blank Message/APK Extractor.
+
+## v4.9 — Perbaikan Terjemahan + Auto-Detect Bahasa + Logo Baru + Konfirmasi Keluar
+
+- (A) BUILD DATE IKUT BAHASA: build.sh menggenerate `BuildInfo.BUILD_DATE` dengan daftar bulan Indonesia HARDCODE — tanggal dibakar ke APK sebagai "11 Desember 2026" dan TIDAK BISA berubah ikut bahasa; `fallbackBuildDateTime()` juga memakai `new Locale("id")` hardcode. Perbaikan: build.sh kini juga menggenerate `BuildInfo.BUILD_TIME_MILLIS` (epoch ms, WIB); dialog About memformat tanggal saat runtime dari millis dengan locale bahasa aktif (`LanguageHelper.formatBuildDate` — "Desember" id / "December" en, pola "d MMMM yyyy", zona Asia/Jakarta); `fallbackBuildDateTime()` juga pakai locale bahasa aktif; `BUILD_DATE`/`BUILD_TIME` lama tetap sebagai fallback bila millis kosong.
+- (B) NAMA FITUR DITERJEMAHKAN: audit host menemukan 95 string bernilai IDENTIK id==en (paritas 588/588 lolos tapi nilai sama). 24 kunci diterjemahkan (nilai id saja; nilai en tetap): APK Extractor -> "Pengekstrak APK" (drawer_item_apk_extractor, home_item_apk_title, apk_top_title), Libil2cpp Patches -> "Patch Libil2cpp", Dex Patches -> "Patch Dex", Blank Message -> "Pesan Kosong", Text Multiplier -> "Pengganda Teks", kalimat Blank Message -> Indonesia, "Message length" -> "Panjang Pesan", "Send" -> "Kirim", "Enter the Message" -> "Masukkan Pesan", "Enter the Message Count" -> "Masukkan Jumlah Pesan", "Extract" -> "Ekstrak", "About" -> "Tentang" (temp_about, home_item_about_title), "Preview" -> "Pratinjau", "Pink" -> "Merah Muda". 71 kunci yang tersisa identik adalah nama asli/teknis (Modding Tools, R8, FakeDex, Pairip, Protector, OLLVM, XFunX, WhatsApp, OK, simbol, nama file, fragmen log) dan BOLEH tetap — tercatat sebagai allowlist di TranslationAuditTest. `refreshLanguage()` sudah mencakup teks-teks itu — tidak diubah, hanya nilai string.
+- (C) AUTO-DETECT BAHASA + OPSI OTOMATIS: (1) saat pertama kali dibuka (belum ada pilihan bahasa tersimpan), aplikasi memakai bahasa SISTEM HP; (2) dialog Bahasa mendapat pilihan ketiga "Otomatis (Ikuti Sistem)" di atas Indonesia/English — bila dipilih, bahasa mengikuti bahasa sistem HP dan tersimpan sebagai pilihan. Peta bahasa sistem (saat ini hanya id/en didukung — Jepang/Prancis/Jawa lengkap menyusul di v4.11): id/in -> Indonesia, en -> English, jv (Jawa) -> Indonesia, bahasa lain -> English. Implementasi: kode "auto" tersimpan di `app_prefs`/`app_language`; `savedLanguage()` mengembalikan bahasa efektif (auto -> deteksi `Locale.getDefault().getLanguage()`); `setAppLanguage("auto")` menerapkan deteksi + `refreshLanguage()` tanpa recreate (pola v3.2); dialog Bahasa menampilkan pilihan yang sedang aktif (termasuk Otomatis). Logika murni di kelas baru `LanguageHelper.java` (bisa diuji di host).
+- (D) ATURAN TETAP + PENJAGA OTOMATIS: mulai v4.9, setiap teks/nama BARU di versi mana pun WAJIB langsung diterjemahkan ke kedua bahasa (id + en) saat build. Penjaganya: uji host baru `TranslationAuditTest` yang GAGAL bila ada string yang identik id==en di luar allowlist 71 kunci nama asli — tes ini masuk runner regresi dan harus dijalankan di setiap build berikutnya.
+- (E) LOGO BARU: foto `~/workspace/user/files/1000719935_18_r6o3.jpg` (robot Android + kunci + file APK + gir + kode `</>`, biru) dijadikan logo aplikasi. File sumber JPG 251x200 (BUKAN persegi) dan project TIDAK PUNYA ikon launcher sama sekali (tidak ada folder mipmap, AndroidManifest tanpa `android:icon` — aplikasi memakai ikon robot default Android). Perbaikan: gambar dijadikan persegi dulu (padding warna latar biru gelap dari tepi gambar `(8,42,121)`, JANGAN crop isi), lalu `ic_launcher.png` + `ic_launcher_round.png` (lingkaran, sudut transparan) di `res/mipmap-mdpi/hdpi/xhdpi/xxhdpi/xxxhdpi` (48/72/96/144/192), dan `android:icon="@mipmap/ic_launcher"` + `android:roundIcon="@mipmap/ic_launcher_round"` di `<application>` AndroidManifest.xml.
+- (F) KONFIRMASI KELUAR: `onBackPressed()` dulu langsung `super.onBackPressed()` (aplikasi langsung tertutup tanpa peringatan) bila drawer tertutup. Perbaikan: bila drawer terbuka -> tutup drawer (tetap); bila tertutup -> dialog peringatan "Ingin keluar dari aplikasi?" dengan 2 pilihan: "Keluar" (tutup aplikasi, `finishAffinity()`) dan "Batal" (tetap di aplikasi); dialog mengikuti tema (konten custom warna ThemeManager + `styleThemedDialog`, pola dialog v4.8) + bahasa (string baru `exit_*` id/en, ikut TranslationAuditTest; terjemahan ja/fr/jv menyusul di v4.11).
+- Batas jujur: "Protector" sengaja TIDAK diterjemahkan (nama fitur seperti FakeDex/Pairip); fragmen log/teknis ("Patch OK", "Export OK", "Sign APK", dsb.) juga tetap — yang diterjemahkan adalah nama fitur + label berbahasa. Bukti final tetap di HP (lihat bawah).
+
+## Verifikasi v4.9
+
+- TranslationAuditTest baru: ALL OK (62 cek) — (A) paritas id=en 593 kunci; (B) tidak ada nilai identik di luar allowlist 71 kunci nama asli; (C) 24 kunci nama fitur diterjemahkan di id; (D) string baru lang_auto + exit_* ada di kedua bahasa; (E) tanggal dari millis: id "11 Desember 2026", en "11 December 2026", waktu "12:00 WIB"; (F) auto-detect (en->en, id->id, in->id, jv->id, fr/ja->en, null->en; manual menang atas sistem); (G) versi 40/4.9 + android:icon/roundIcon di manifest + BUILD_TIME_MILLIS di build.sh; (H) logo 5 folder mipmap x ic_launcher + ic_launcher_round PNG persegi 48/72/96/144/192; (I) BuildInfo berisi BUILD_TIME_MILLIS.
+- Regresi 25/25 ALL OK — runner `build/run-regressions-v49.sh` (ParserTest, RvaResolverTest — get_Money RVA `0x241FB38` tetap cocok, DexExportTest, DexObfuscatorTest, ProtectorThreadTest 28 cek, FakeDexTest 39 cek, PairipTest 51 cek, ObfuscatorTest 50 cek, LanguageRefreshTest 64 cek, PerScreenLogTest 128 cek, UiPolishTest 75 cek, HomeListTest 139 cek, PermSectionTest 73 cek, LogCleanTest 47 cek, BlankMessageTest 153 cek, MenuTextPolishTest 186 cek, ButtonAnimTest 73 cek, ApkExtractorTest 110 cek, EffectOverlayTest 99 cek, ApkExtractorSelectionTest 59 cek, HomeThemeTest 38 OK, EffectTest 204 cek, ScrollDialogTest 74 cek, TranslationAuditTest 62 cek, ApkExtractorExtensionTest 26 cek). Putaran pertama 24/25 — BlankMessageTest GAGAL 3 cek BUKAN regresi fungsi: 3 cek itu menegaskan perilaku LAMA (teks foto Blank Message verbatim di kedua bahasa) yang justru diganti v4.9 (diterjemahkan ke Indonesia); ekspektasi tes diperbarui ke nilai baru, lalu BlankMessageTest diulang: ALL OK (153 cek). Tes lama yang mengecek versi/hitungan diperbarui ke 40/4.9 + 593 string (14 file — pola yang sama seperti v4.2–v4.8).
+- Catatan build: eksekusi `build.sh` pertama terputus karena service restart (BuildInfo sudah tergenerate, APK belum jadi); `build.sh` dijalankan ulang sampai selesai (exit=0, idempotent). Peta bahasa sistem: ada konflik spesifikasi di tugas (bagian C(1) "sistem lain -> Indonesia" vs peta "bahasa lain -> English") — dipakai peta (lain -> English), sesuai verifikasi tugas ("fr -> en").
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 40/4.9, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v4.8 TIDAK ditimpa (MD5 `2c23f6fabf3cbab4d8cf5ccf4624b95f` tetap).
+- BELUM diuji di HP sungguhan: bahasa English -> About "December" + drawer/Beranda "APK Extractor"; Indonesia -> About "Desember" + "Pengekstrak APK" + "Pesan Kosong"; hapus data aplikasi -> buka -> bahasa mengikuti bahasa sistem HP; menu Bahasa -> pilih Otomatis -> ikut sistem; ikon di layar utama/launcher berubah jadi logo baru; tekan Back -> dialog muncul -> "Batal" tetap di aplikasi, "Keluar" menutup aplikasi; Back saat drawer terbuka -> drawer tertutup tanpa dialog.
+
+## v4.8 — Scroll Dialog Tema + Menu Bar + Tombol Scroll ke Atas + Dialog Bahasa/About Ikut Tema
+
+- (A) DIALOG TEMA BISA DI-SCROLL: showThemeDialog() membangun LinearLayout root yang TINGGI (mode 2 radio + aksen 6 radio + warna custom + efek 7 radio sejak v4.6 + toggle suara + tombol Tes Efek + Simpan/Batal) lalu langsung AlertDialog.Builder.setView(root) TANPA ScrollView — dialog lebih tinggi dari layar realme XT, fitur bawah terpotong. Perbaikan: root dibungkus ScrollView (scTheme) sebelum setView(); semua view, ID, listener, dan perilaku tutup-dialog tombol Tes Efek tetap.
+- (B) MENU BAR (drawer) BISA DI-SCROLL: drawerPanel (res/layout/activity_main.xml) adalah LinearLayout polos berisi header + 10 item + divider TANPA ScrollView — item bawah (About, Tutup Menu) bisa terpotong di layar pendek. Perbaikan: daftar item (divider + 10 item + divider2 + divider3) dibungkus ScrollView di dalam drawerPanel (header judul + versi tetap di atas); semua ID item + animasi geser drawer (translationX) + PressAnim + penanda aktif (updateDrawerActiveItem) tetap.
+- (C) TOMBOL SCROLL KE ATAS (↑) di tiap fitur: satu tombol bulat melayang di level activity (bukan satu tombol per layar) yang mengikuti layar aktif — Libil2cpp, Dex, Protector, Beranda, Blank Message, APK Extractor. Bentuk seperti tombol scroll aplikasi chat (foto user 1000719933_16_xp0e.jpg) tapi panah ke ATAS: lingkaran aksen tema + panah warna teks-atas-aksen tema (putih di Terang, hitam di Gelap — sama seperti tombol utama, tanpa literal hex di MainActivity), 56dp, kanan-bawah, ikut PressAnim. Muncul hanya saat layar aktif sudah digeser ke bawah (ScrollView.getScrollY() > 120dp, atau ListView tidak lagi di baris pertama) dan drawer tertutup; ketuk -> langsung INSTANT ke atas (scrollTo(0,0) / setSelection(0) — BUKAN smooth); di posisi paling atas tombol hilang; disembunyikan saat pindah layar, saat drawer terbuka, dan saat dialog (Tema/Bahasa/About) terbuka. Logika tampil/sembunyi di model murni baru ScrollTopModel.java (bisa diuji di host, pola PressModel/EffectOverlayModel/ApkSelection). Posisi kanan-bawah dengan margin 16dp — tidak menutupi tombol Extract/kartu aksi (kartu aksi extractor berada di atas kartu log, bukan di pojok bawah).
+- (D) DIALOG BAHASA + ABOUT IKUT TEMA: showLanguageDialog() dan showAboutDialog() memakai AlertDialog.Builder(this) polos dengan tema dialog sistem — di tema Gelap dialog tetap PUTIH (foto user 1000719934_17_crbo.jpg). Perbaikan: konten kedua dialog dibangun custom dengan warna dari ThemeManager.getCurrent() (judul + teks utama, radio Bahasa di-tint aksen); jendela dialog memakai latar permukaan tema via helper baru ThemeManager.dialogBackground() + tombol dialog diwarnai aksen via styleThemedDialog() sesudah show(). Fungsi ganti bahasa (setAppLanguage tanpa recreate, pola v3.2) dan isi About (Pembuat: XFunX, versi, tanggal/waktu build) TIDAK berubah. Dialog Tema + editor warna custom masih memakai jendela dialog sistem (di luar cakupan v4.8).
+- Batas jujur: tombol ↑ disembunyikan saat dialog Tema/Bahasa/About terbuka (yang disentuh v4.8); dialog lain yang sudah ada (mis. konfirmasi simpan) tidak di-hook — tombol tetap berada di belakang jendela dialog yang meredup dan tidak bisa diketuk selama dialog terbuka. Bukti final tetap di HP (lihat bawah).
+
+## Verifikasi v4.8
+
+- ScrollDialogTest baru: ALL OK (74 cek) — (A) dialog Tema terbungkus ScrollView; (B) drawer berisi ScrollView + header tetap di atas + 10 item + 3 divider di dalamnya; (C) model ScrollTopModel (ambang 120dp, tampil/sembunyi ScrollView + ListView + drawer) + wiring XML/MainActivity (tombol ↑ kanan-bawah GONE, scrollTo/setSelection instant, tanpa smoothScroll, oval aksen + panah teks-atas-aksen); (D) dialog Bahasa/About custom + styleThemedDialog + dialogBackground permukaan tema; (E) versi 39/4.8.
+- Regresi 24/24 ALL OK — runner `build/run-regressions-v48.sh` (ParserTest, RvaResolverTest — get_Money RVA `0x241FB38` tetap cocok, DexExportTest, DexObfuscatorTest, ProtectorThreadTest 28 cek, FakeDexTest 39 cek, PairipTest 51 cek, ObfuscatorTest 50 cek, LanguageRefreshTest 64 cek, PerScreenLogTest 128 cek, UiPolishTest 75 cek, HomeListTest 139 cek, PermSectionTest 73 cek, LogCleanTest 47 cek, BlankMessageTest 153 cek, MenuTextPolishTest 186 cek, ButtonAnimTest 73 cek, ApkExtractorTest 110 cek, EffectOverlayTest 99 cek, ApkExtractorSelectionTest 59 cek, HomeThemeTest 38 OK, EffectTest 204 cek, ApkExtractorExtensionTest 26 cek, ScrollDialogTest 74 cek).
+- Satu putaran regresi pertama GAGAL 13/24 — BUKAN regresi fungsi: 12 tes lama masih mengecek versi 38/4.7 (pola yang sama seperti v4.2–v4.7 — ekspektasi versi diperbarui ke 39/4.8, termasuk HomeThemeTest yang membandingkan build/dex.enc dengan APK v4.7 lama), plus 3 temuan dari kode baru: (1) btnScrollTop belum punya minHeight 48dp (aturan UiPolishTest) — ditambah di XML; (2) styleScrollTopButton memakai literal hex 0xFFFFFFFF (aturan UiPolishTest: tidak ada literal hex di MainActivity) — diganti t.accentText; (3) ButtonAnimTest menghitung 40 Button di layout — kini 41 (tombol baru). Setelah perbaikan, regresi kedua 24/24 ALL OK.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 39/4.8, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v4.7 TIDAK ditimpa (MD5 `1458af07550992aff6f6e9d1e7c79118` tetap).
+- BELUM diuji di HP sungguhan: buka Tema -> geser ke bawah -> semua fitur terlihat sampai tombol Simpan; buka menu bar -> geser ke bawah -> semua item terlihat sampai Tutup Menu; buka Libil2cpp -> geser ke bawah -> tombol ↑ muncul -> ketuk -> langsung ke atas, sama di Dex/Protector/Beranda/Blank Message/APK Extractor; tema Gelap -> dialog Bahasa + About gelap dengan teks terang; tema Terang -> keduanya terang.
+
+## v4.7 — Perbaikan Ekstensi Ganda ".apks.apk" di APK Extractor
+
+- Laporan user 2026-12-11 + foto (`1000719927_14_dnw2.jpg`): file hasil APK Extractor bernama "1DM+_20.0.apks.apk" — ekstensi dobel, seharusnya ".apks" saja. Diagnosis TERBUKTI DARI KODE: applyNamePattern() sudah benar menghasilkan "1DM+_20.0.apks"; yang merusak adalah DocumentsContract.createDocument() dengan MIME "application/vnd.android.package-archive" — provider SAF menambahkan akhiran ".apk" karena nama tidak berakhir ".apk" (".apks" != ".apk"). Terjadi di DUA tempat: saveApkToCustomFolder() (MainActivity ~2098, jalur folder kustom SAF) dan cabang SAF saveToModdingGames() (~3394, jalur folder default + retry PendingSave KIND_EXTRACT_APK).
+- PERBAIKAN: helper baru `SaveLocation.mimeForSave(String)` (Java murni, bisa diuji di host): nama ".apks" -> "application/octet-stream" (provider TIDAK menambahkan akhiran apa pun, nama dipertahankan persis); nama ".apk" -> MIME APK (perilaku simpan mod Libil2cpp/Dex/Protector TIDAK berubah); nama lain (.idsig/.txt/.zip/dll.) -> octet-stream. Kedua call site createDocument kini memakai `SaveLocation.mimeForSave(displayName)`. JANGAN pakai "application/zip" untuk .apks — provider akan menambahkan ".zip" dengan alasan yang sama. Jalur salin file ekstrak (mimeForFileName, default octet-stream) sudah aman untuk .apks. Tidak ada perubahan UI/string baru.
+- Versi: AndroidManifest.xml 38/4.7 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke 38/4.7 (OUT_APK sempat masih "v4.6.apk" saat build pertama — build menghasilkan biner 38/4.7 bernama v4.6.apk di folder project; TIDAK menimpa `your_files/...v4.6.apk` karena OUT_APK relatif ke project, lalu disalin ke `your_files/...v4.7.apk`; build.sh diperbaiki ke v4.7 sesudahnya). Tes lama yang mengecek versi/hitungan diperbarui (12 tes — pola yang sama seperti v4.2–v4.6).
+
+## Verifikasi v4.7
+
+- ApkExtractorExtensionTest baru: ALL OK (26 cek) — applyNamePattern("{AN}_{AV}.apks", 1DM+ 20.0) -> "1DM+_20.0.apks" (tanpa ".apk" tambahan); mimeForSave: ".apks"/".APKS" -> octet-stream, ".apk"/".APK" -> MIME APK, ".apk.idsig"/".txt"/".zip"/null/kosong/tanpa ekstensi -> octet-stream; statis: kedua call site memakai mimeForSave(displayName), tidak ada lagi createDocument dengan MIME APK hardcode (3 sisa kemunculan MIME APK hanya EXTRA_MIME_TYPES picker), retry KIND_EXTRACT_APK lewat saveToModdingGames, tidak ada pemetaan .apks -> application/zip; versi 38/4.7.
+- Regresi 23/23 ALL OK — runner `build/run-regressions-v47.sh` (ParserTest, RvaResolverTest — get_Money RVA `0x241FB38` tetap cocok, DexExportTest, DexObfuscatorTest, ProtectorThreadTest 28 cek, FakeDexTest 39 cek, PairipTest 51 cek, ObfuscatorTest 50 cek, LanguageRefreshTest 64 cek, PerScreenLogTest 128 cek, UiPolishTest 75 cek, HomeListTest 139 cek, PermSectionTest 73 cek, LogCleanTest 47 cek, BlankMessageTest 153 cek, MenuTextPolishTest 186 cek, ButtonAnimTest 73 cek, ApkExtractorTest 110 cek, EffectOverlayTest 99 cek, ApkExtractorSelectionTest 59 cek, HomeThemeTest 38 OK, EffectTest 204 cek, ApkExtractorExtensionTest 26 cek).
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 38/4.7, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v4.6 TIDAK ditimpa (MD5 `1d9312acbcbf404264f97b79239d5965` tetap).
+- BELUM diuji di HP sungguhan: extract 1DM+ -> file bernama "1DM+_20.0.apks" di folder penyimpanan (bukan ".apks.apk").
+
+## v4.6 — Efek Animasi Diperbesar + Diperjelas, Suara Lebih Nyata, 2 Efek Baru (Kembang Api + Petir)
+
+- Permintaan user 2026-12-11 (3 pesan): (a) gambar efek animasi DIPERBESAR + DIPERJELAS supaya lebih nampak; (b) suara efek dibuat LEBIH NYATA + JELAS sesuai efek yang dipilih; (c) tambah 2 efek baru — Kembang Api yang meledak di udara + Petir/Kilat yang menyambar, beserta suaranya.
+- (A) GAMBAR LEBIH BESAR + JELAS: ukuran partikel naik — salju diameter 3-8 px -> 7-16 px (~2x, jumlah 40 -> 48), sakura 7-13 px -> 12-22 px (jumlah 35 -> 40), darah/air lebar 3-6 px -> 6-11 px + garis lebih panjang (jumlah 45 -> 50); garis tepi gelap lembut (darken 0,55x, digambar 1,3x di belakang partikel) supaya partikel menonjol di kedua tema; kontras semua efek tetap ≥ 3,0 di Terang + Gelap (pola v4.4). Jumlah partikel tetap ringan (40-60 per efek).
+- (B) SUARA LEBIH NYATA: keenam WAV disintesis ulang di host dengan Python stdlib (`build/synth_effects.py`, seed deterministik 20261211, tanpa audio berhak cipta) — salju = angin lembut dengan hembusan alami (modulasi amplitudo pelan, periode 3 dtk); sakura = desiran + gemerisik halus; darah = 5 tetesan dengan jeda/nada bervariasi (tidak monoton); air = air mengalir spektrum lebih lebar; tetap loop mulus (semua komponen sinus kelipatan bulat 1/3 Hz + burst ber-envelope 0 di kedua ujung loop), mono 16 kHz 16-bit, 3,0 dtk, 96.044 byte per file (< 200 KB), volume tetap pelan (~0,3).
+- (C) 2 EFEK BARU: (1) KEMBANG API — 60 partikel (5 roket + 55 percikan); roket meluncur dari bawah (vy -320..-260 px/dtk), meledak di ketinggian acak jadi 11 percikan radial warna-warni (palet merah/emas/biru/hijau/ungu, disaring kontras ≥ 2,5 vs latar) dengan gravitasi 320 px/dtk² + memudar (life 0,8-1,5 dtk), lalu roket baru meluncur; 40% percikan sudah meledak di awal supaya efek langsung penuh. Suara: boom (sine 55 Hz + noise lowpass) + 24 gemeretak bernada acak, WAV baru `firework.wav`. (2) PETIR — 0 partikel; kilat bergerigi (polyline 14 segmen dari atas, garis luar ungu 9 px + garis dalam putih 3,5 px) + kilatan cahaya layar (alpha maks 0,38, memudar 1,1/dtk); sambaran pertama 0,5 dtk, lalu tiap 2,5-6 dtk, 25% sambaran ganda (0,12-0,22 dtk kemudian). Suara: dentuman guntur (sine 45 Hz + noise lowpass panjang) + gemuruh, WAV baru `thunder.wav`. Urutan dialog Tema kini: Mati, Salju, Sakura, Darah, Air, Kembang Api, Petir (`ThemeManager.EFFECT_NAMES` 7 entri; kind baru KIND_FIREWORK=4, KIND_THUNDER=5 di EffectParticles/EffectOverlayView/EffectOverlayModel + EffectSound.assetFor). State machine EffectOverlayModel v4.4 TIDAK dirusak (setEffect menyimpan efek sebelum terukur; onSizeChanged membuat model + visible=true).
+- String baru: 2 kunci (theme_effect_firework, theme_effect_thunder; total 588, paritas id=en). Versi: AndroidManifest.xml 37/4.6 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke 37/4.6; baris `aapt add` kini memuat keenam WAV; langkah Python STORED sudah mencakup prefix `assets/effects/` sehingga WAV baru otomatis STORED. Tes lama yang mengecek versi/hitungan diperbarui (12 tes — pola yang sama seperti v4.2–v4.5).
+
+## Verifikasi v4.6
+
+- EffectTest diperpanjang: ALL OK (204 cek) — (A) ukuran baru lebih besar (salju rata-rata 7-16 px dst.), kembang api 5 roket + 55 percikan + ledakan terjadi dalam 5 dtk + warna dari palet, petir kilatan muncul 0,67 dtk + polyline ada + memudar; (B) keenam WAV valid (PCM mono 16 kHz 16-bit, 3,0 dtk, 96.044 byte, loop mulus, puncak > 5000, energi kembang api/petir terkonsentrasi di awal); (C) statis: 7 nama efek, mapping 6 efek -> WAV, label dialog baru, 2 string baru, versi 37/4.6; (D) APK final: keenam WAV ada + STORED. Satu kegagalan saat pengembangan — BUKAN regresi fungsi: cek "petir: kilatan memudar" memakai jendela ukur 0,1 dtk yang tertabrak sambaran ulang (25%, 0,12-0,22 dtk sesudah sambaran) — cek diubah jadi "kilatan sempat < 50% puncak dalam 1 dtk" (robust terhadap sambaran ulang), lalu ALL OK di EffectTest maupun EffectOverlayTest.
+- EffectOverlayTest diperpanjang: ALL OK (99 cek) — cold-start kembang api/petir VISIBLE + model benar, palet percikan Terang kontras ≥ 2,5, garis luar kilat kontras ≥ 3,0 di kedua tema, ukuran baru, wiring drawThunder/drawFirework/drawFalling + darken().
+- Regresi 22/22 ALL OK — runner `build/run-regressions-v46.sh` 20/20 (ParserTest, RvaResolverTest — get_Money RVA `0x241FB38` tetap cocok, DexExportTest, DexObfuscatorTest, ProtectorThreadTest 28 cek, FakeDexTest 39 cek, PairipTest 51 cek, ObfuscatorTest 50 cek, LanguageRefreshTest 64 cek, PerScreenLogTest 128 cek, UiPolishTest 75 cek, HomeListTest 139 cek, PermSectionTest 73 cek, LogCleanTest 47 cek, BlankMessageTest 153 cek, MenuTextPolishTest 186 cek, ButtonAnimTest 73 cek, ApkExtractorTest 110 cek, EffectOverlayTest 99 cek, ApkExtractorSelectionTest 59 cek) + EffectTest 204 cek + HomeThemeTest 38 OK, 0 FAIL. (Catatan hitungan: daftar regresi berisi 22 suite; angka "21" di perintah awal adalah salah hitung — semua 22 suite yang disebutkan dijalankan dan lolos.)
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 37/4.6, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; keenam WAV STORED di APK final (96.044 byte tiap file, 0%); v4.5 TIDAK ditimpa (MD5 `f8e5e7c98e4015fc25c52754334df7f9` tetap).
+- BELUM diuji di HP sungguhan: pilih Salju -> serpihan jelas lebih besar dan mudah terlihat; Darah/Air -> tetesan tebal dan jelas; semua efek terlihat di tema Terang maupun Gelap; tiap efek + Suara Efek nyala -> suara jelas cocok dengan efeknya; pilih Kembang Api -> roket + ledakan warna-warni + suara boom; pilih Petir -> kilat menyambar + layar berkilat + suara guntur.
+
+## v4.5 — Perbaikan Pilih APK Extractor + Menu Pilih/Hapus Semua + Bar Penampil (bug v4.3)
+
+- Laporan user 2026-12-11 + 2 screenshot (`1000719917_12_d0bs.jpg`, `1000719918_13_m46a.jpg`): ketuk baris aplikasi TIDAK memilih apa-apa — teks tetap "0 Dipilih", tombol Extract tetap nonaktif. Tapi "Pilih Semua" di menu titik tiga BERFUNGSI (screenshot: "374 dipilih", tombol EXTRACT (374) aktif biru). Diagnosis TERBUKTI DARI KODE: ApkAppAdapter.getView() memanggil row.setClickable(true) — baris yang clickable menelan sentuhan sendiri sehingga ListView.setOnItemClickListener (yang mengubah apkSelected + memanggil updateApkExtractButton) TIDAK PERNAH terpanggil.
+- PERBAIKAN PILIH: `row.setClickable(true)` DIHAPUS dari getView (ListView yang menangani klik via OnItemClickListener; baris TIDAK BOLEH clickable sendiri) — TIDAK ditambah OnClickListener di baris (nanti pilihan berubah dua kali = batal). PressAnim.attach(row) tetap dipakai (listener-nya return false, tidak menelan sentuhan). State pilihan pindah ke class baru `ApkSelection.java` (Java murni, tanpa Android — pola PressModel v4.1 / EffectOverlayModel v4.4): toggle(pkg) tambah/batalkan + kembalikan keadaan baru, selectAll(Collection), deselectAll(), isSelected/count/isEmpty, mode pilih (setSelectMode/isSelectMode), checkMark(pkg) = "✓" terpilih / "☐" mode pilih + belum dipilih / "" bila tidak. MainActivity hanya memanggil model (OnItemClickListener -> toggle; Pilih Semua -> selectAll; Hapus Semua + reset -> deselectAll; doApkExtract -> isEmpty/isSelected; getView -> checkMark/isSelected; updateApkExtractButton + refreshLanguage -> count()). Tidak ada sisa pemakaian Set `apkSelected` lama.
+- MENU TITIK TIGA — "Pilih": di bawah "Menyortir", item baru "Pilih" (string apk_menu_select, id+en) — mengaktifkan/mematikan mode pilih; label menu menampilkan " ✓" saat mode nyala. Mode pilih HANYA penanda visual: baris menampilkan kotak centang "☐" bila belum dipilih + petunjuk "Mode pilih: ketuk aplikasi satu per satu untuk memilih." (string apk_select_hint) di tvApkStatus; keluar dari mode pilih TIDAK menghapus pilihan yang sudah dibuat; ketuk baris tetap mengubah pilihan di dalam maupun di luar mode pilih.
+- MENU TITIK TIGA — "Hapus Semua": di bawah "Pilih Semua", item baru "Hapus Semua" (string apk_menu_deselect_all, id+en) — membatalkan semua pilihan (deselectAll); sesudah ditekan teks kembali "0 Dipilih" + tombol Extract nonaktif + tanda ✓ di semua baris hilang. Urutan menu kini persis seperti diminta user: Menyortir, Pilih, Pilih Semua, Hapus Semua, Preferensi.
+- BAR PENAMPIL LEBIH LEBAR + MEMANJANG (foto user: baris pertama terpotong di atas, daftar hanya muat ~2,5 baris, terkesan sempit): TAB APLIKASI PENGGUNA/SISTEM lebih lega/menonjol — teks 15sp -> 16sp, padding atas/bawah 10dp -> 14dp, TAB aktif kini berlatar aksen lembut (blend permukaan+aksen 12% seperti pil aktif drawer v4.0, di styleApkTabs); area daftar LEBIH TINGGI — ScrollView log 160dp -> 110dp, padding cardApkAction + cardApkLog 16dp -> 12dp, margin atas cardApkLog 12dp -> 8dp; applyApkFilter() kini setSelection(0) sesudah muat/filter/tab/cari/sortir supaya daftar selalu mulai dari posisi 0 (baris pertama tidak terpotong).
+- Kartu progres bersama (cardProgress/tvStepStatus) yang menampilkan status Libil2cpp "Siap — Patch dulu, lalu Rebuild (Langkah A)." ikut tampil di atas layar APK Extractor — kini DISEMBUNYIKAN saat di layar APK Extractor (showScreen: GONE di SCREEN_APK_EXTRACTOR, VISIBLE di layar lain; ruang vertikalnya jadi milik daftar). Field baru cardProgress diikat di onCreate. Di layar lain kartu itu tetap seperti semula.
+- String baru: 3 kunci (total 586, paritas id=en). Versi: AndroidManifest.xml 36/4.5 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke 36/4.5. Tes lama yang mengecek versi/hitungan diperbarui (11 tes: ApkExtractorTest, BlankMessageTest, ButtonAnimTest, EffectOverlayTest, EffectTest, HomeListTest, HomeThemeTest, LogCleanTest, MenuTextPolishTest, PermSectionTest, UiPolishTest — pola yang sama seperti v4.2–v4.4).
+
+## Verifikasi v4.5
+
+- ApkExtractorSelectionTest baru (`test/ApkExtractorSelectionTest.java`): ALL OK (59 cek) — (A) simulasi model: ketuk baris tambah/batalkan + penghitung; mode Pilih ketuk satu per satu -> penghitung naik 1, 2, 3; keluar mode pilih pilihan TETAP ada; kotak centang ✓/☐/""; Pilih Semua -> Hapus Semua -> 0 dipilih; null/kosong diabaikan; Pilih Semua tidak menghapus pilihan tab lain; (B) statis wiring: getView TANPA row.setClickable(true) (cek pola kode persis, komentar penjelas tidak ikut terhitung) + PressAnim.attach tetap + checkMark/isSelected dari model; OnItemClickListener -> toggle + updateApkExtractButton; menu berurutan Menyortir/Pilih/Pilih Semua/Hapus Semua/Preferensi + cabang Pilih (setSelectMode) + Hapus Semua (deselectAll) + Pilih Semua (selectAll); applyApkFilter setSelection(0) + updateApkSelectModeUi; updateApkExtractButton count() + setEnabled(n > 0); showScreen cardProgress GONE di extractor; styleApkTabs latar aksen TAB aktif; reset deselectAll + setSelectMode(false); doApkExtract dari model; tidak ada sisa apkSelected; (C) statis layout + string + versi: TAB 16sp + padding 14dp, ScrollView log 110dp, cardApkAction padding 12dp, 3 string baru paritas id=en (total 586), versi 36/4.5. Satu kegagalan saat pengembangan — BUKAN regresi fungsi: cek "cardApkAction padding 12dp" semula membaca 300 karakter SEBELUM id (padding ada SESUDAH id di tag) — arah baca tes diperbaiki, lalu ALL OK.
+- Regresi 20/20 ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek), LanguageRefreshTest (64 cek), PerScreenLogTest (128 cek), UiPolishTest (75 cek), HomeListTest (139 cek), PermSectionTest (73 cek), LogCleanTest (47 cek), BlankMessageTest (153 cek), MenuTextPolishTest (186 cek), ButtonAnimTest (73 cek), ApkExtractorTest (110 cek), EffectOverlayTest (76 cek), ApkExtractorSelectionTest (59 cek). Runner regresi baru `build/run-regressions-v45.sh` (v44 + ApkExtractorSelectionTest). HomeThemeTest 38 OK, 0 FAIL (dijalankan dengan android.jar di classpath runtime — pelajaran v4.1, tanpa itu ClassNotFoundException android.graphics.drawable.Drawable); EffectTest 147 cek ALL OK (perintah header-nya sempat ketinggalan EffectOverlayModel.java di javac — ditambahkan, lalu ALL OK).
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 36/4.5, package `com.moddingtools.patcher`, label "Modding Tools", izin `QUERY_ALL_PACKAGES` ada; `unzip -t` OK; `zipalign -c 4` OK; v4.4 TIDAK ditimpa (MD5 `947e63e37ae97c9c223766cbf06d6e67` tetap). Bukti dex final: mapping R8 membuktikan `ApkSelection` (`com.moddingtools.patcher.ApkSelection -> j.i`) ADA di dex final; string baru apk_menu_select / apk_menu_deselect_all / apk_select_hint ada di R.java.
+- BELUM diuji di HP sungguhan: ketuk MBS -> "1 Dipilih" + tanda ✓ di baris + tombol Extract aktif -> ketuk Extract -> .apks tersimpan; ⋮ -> Pilih -> ketuk satu per satu -> penghitung naik; Pilih Semua -> Hapus Semua -> "0 Dipilih"; buka APK Extractor -> baris pertama tampil penuh (ikon + nama + info), daftar muat lebih banyak baris, tab bar lega, tidak ada kotak "Siap — Patch..." di atas.
+
+## v4.4 — Perbaikan Efek Animasi (bug v4.2: gambar tidak muncul, suara jalan)
+
+- Laporan user 2026-12-11: efek animasi v4.2 TIDAK MUNCUL sama sekali, tapi SUARANYA BERFUNGSI. Diagnosis TERBUKTI DARI KODE: bug cold-start — setEffect() saat view belum terukur (lebar 0, dipanggil dari onCreate/onResume sebelum layout pertama) membuang efek (model=null + GONE); start() tetap menyetel running=true; onSizeChanged() sesudah layout membuat model baru TAPI tidak pernah menyetel VISIBLE dan tidak invalidate — overlay TERTINGGAL GONE selamanya dengan model + running=true, onDraw tidak pernah dipanggil. Plus: salju putih tidak terlihat di tema Terang (latar putih).
+- Class baru `EffectOverlayModel.java` (Java murni, tanpa Android — pola PressModel v4.1): SEMUA keputusan keadaan overlay pindah ke sini supaya bisa disimulasikan di host. Aturan baru: setEffect() MENYIMPAN nama efek walau view belum terukur (model dibuat saat onSizeChanged); onSizeChanged() dengan efek aktif membuat/resize model + visible=true; start() tidak pernah return diam-diam saat sudah jalan (view selalu invalidate sesudahnya); setEffect("mati")/tak dikenal -> model=null + GONE + loop mati.
+- `EffectOverlayView.java` ditulis ulang sebagai pembungkus tipis model: syncState() menyamakan visibility + warna cat + invalidate tiap perubahan keadaan; onSizeChanged() delegasi ke model + syncState (perbaikan utama cold-start); start() selalu invalidate; setThemeBackground(int) baru; isMeasured() baru. Tetap tidak menangkap sentuhan (clickable/focusable false, onTouchEvent false).
+- `EffectParticles.java`: warna mengikuti latar — colorFor(effect, background) baru memilih varian gelap/terang berdasarkan rasio kontras WCAG yang LEBIH TINGGI terhadap latar sebenarnya (jadi tema custom pun tetap terlihat). Varian terang baru: salju biru-abu 0xFF607D8B (dulu putih polos, kontras 1.0 di latar putih), sakura pekat 0xFFE91E63, air pekat 0xFF1976D2; darah tetap 0xFFE53935 (sudah kontras di kedua tema). Helper baru luminance() + contrastRatio(). colorFor 1 argumen tetap = varian gelap (kompatibel v4.2).
+- MainActivity: applyEffect() kini bringToFront() + setThemeBackground(getCurrent().background) + jaring pengaman cold-start (post terapkan-ulang sekali sesudah layout bila overlay belum terukur, satu post tertunda dalam satu waktu via flag effectReapplyPending); previewEffect() baru (pratinjau tanpa menyimpan, suara TIDAK diubah); showScreen() bringToFront() supaya overlay tetap paling atas saat pindah layar. Dialog Tema: tombol baru "Tes Efek" (string theme_effect_test + theme_effect_preview, id+en) — menampilkan animasi efek yang sedang dipilih SEKETIKA tanpa harus Simpan dulu; dialog ditutup supaya pratinjau terlihat penuh (dialog adalah window terpisah di atas activity) + toast penjelasan bahwa efek belum disimpan; tombol ikut tema (latar aksen + teks aksen) + PressAnim.attach. Pratinjau bersifat sementara: bila dialog ditutup tanpa Simpan, efek kembali ke yang tersimpan saat applyEffect() berikutnya. Suara efek TIDAK diubah (sudah berfungsi). Fungsi dan alur lain TIDAK berubah.
+- String baru: 2 kunci (total 583, paritas id=en). Versi: AndroidManifest.xml 35/4.4 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke 35/4.4. Tes lama yang mengecek versi/hitungan diperbarui (10 tes: EffectTest, ApkExtractorTest, BlankMessageTest, ButtonAnimTest, HomeListTest, HomeThemeTest, MenuTextPolishTest, UiPolishTest, LogCleanTest, PermSectionTest).
+
+## Verifikasi v4.4
+
+- EffectOverlayTest baru (`test/EffectOverlayTest.java`): ALL OK (76 cek) — (A) simulasi model: cold-start persis urutan onCreate/onResume (setEffect sebelum layout -> start -> layout -> HARUS VISIBLE + loop jalan + partikel turun; layout ulang/rotasi + applyEffect kedua tidak mematikan overlay); pilih efek dari dialog sesudah layout langsung VISIBLE; start() dua kali tetap jalan, model tidak dibuat ulang; stop() hentikan loop, frame terakhir tetap tampil; mati/tak dikenal/null -> GONE + loop mati; resize menjaga batas; (B) kontras: semua efek >= 3.0 di tema Terang (latar putih) dan Gelap (0xFF121212) — salju Terang 4.37, sakura Terang 4.34, darah Terang 4.2, air Terang 4.6; salju Terang bukan putih polos, Gelap tetap putih; colorFor 1 argumen = varian gelap; latar custom abu-abu tengah tetap >= 3.0; (C) statis: View delegasi ke model + setThemeBackground + isMeasured + tetap tidak menangkap sentuhan; MainActivity bringToFront >= 3x + post terapkan-ulang + previewEffect + tombol Tes Efek + PressAnim + dismiss; string 583; versi 35/4.4. Satu insiden saat pengembangan — BUKAN regresi fungsi: kompilasi awal gagal `variable cur is already defined in showThemeDialog()` (dialog tema sudah punya variabel `cur`) — variabel tombol Tes Efek diganti `curTheme`.
+- Regresi 19/19 ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek), LanguageRefreshTest (64 cek), PerScreenLogTest (128 cek), UiPolishTest (75 cek), HomeListTest (139 cek), PermSectionTest (73 cek), LogCleanTest (47 cek), BlankMessageTest (153 cek), MenuTextPolishTest (186 cek), ButtonAnimTest (73 cek), ApkExtractorTest (110 cek), EffectOverlayTest (76 cek). Runner regresi baru `build/run-regressions-v44.sh` (v43 + EffectOverlayTest). EffectTest 147 cek ALL OK (naik dari 143 — 2 kunci string baru x id+en); HomeThemeTest 38 OK, 0 FAIL.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 35/4.4, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v4.3 TIDAK ditimpa (MD5 `beed341c0e55285e249ce3748d61a4d4` tetap). Bukti dex final: mapping R8 membuktikan `EffectOverlayModel` (j.I), `EffectOverlayView` (j.J), `previewEffect` (23 referensi), `setThemeBackground` (di-inline ke applyEffect) ADA di dex final.
+- BELUM diuji di HP sungguhan: pilih Salju di Tema -> salju langsung terlihat; tutup-buka aplikasi dengan efek tersimpan -> efek tetap muncul; semua efek terlihat di tema Terang maupun Gelap; tombol Tes Efek menampilkan animasi seketika (dialog tertutup, toast pratinjau muncul).
+
+## v4.3 — APK Extractor (menu baru: daftar aplikasi terinstal + extract .apks)
+
+- Permintaan user 2026-12-11 + 3 foto referensi (daftar aplikasi `1000719885_5_9xqu.jpg`, menu titik tiga `1000719887_6_hvdj.jpg`, dialog Preferensi `1000719889_7_m3gc.jpg`): layar "Aplikasi Terinstal" ala aplikasi di foto.
+- LAYAR: menu "APK Extractor" di drawer (kelompok fitur, setelah Blank Message) + baris baru di daftar fitur Beranda; layar baru `SCREEN_APK_EXTRACTOR` (root `layoutApkExtractor` — LinearLayout, BUKAN ScrollView: ListView menggulir sendiri + kartu aksi + kartu log tetap di bawah). Top bar dalam layar: panah kembali (ke Beranda), judul "Aplikasi Terinstal", ikon cari, ikon titik tiga. Judul top bar mengikuti layar aktif.
+- DAFTAR: dua TAB — APLIKASI PENGGUNA / APLIKASI SISTEM (dibedakan `ApplicationInfo.FLAG_SYSTEM`; `FLAG_UPDATED_SYSTEM_APP` tetap sistem karena membawa FLAG_SYSTEM). Tiap baris kartu: IKON APLIKASI ASLI (PackageManager, cache per package), nama tebal, baris kedua versi + ukuran base + "SPLIT+<ukuran>" bila ada split (format foto: "1.0.9 73.66M SPLIT+25.15M"), baris ketiga nama package. Ketuk baris = PILIH (multi-select; baris terpilih: latar aksen lembut + centang "✓"). Daftar dimuat di background thread saat layar pertama dibuka (lazy; pelajaran v2.8 — hasil diposting ke UI thread). Baris ikut PressAnim v4.1 (dipasang di `getView`).
+- CARI + MENU: ikon cari menampilkan/menyembunyikan kolom cari (filter nama/package di tab aktif, live via TextWatcher). Menu titik tiga: Menyortir (Nama / Ukuran / Tanggal), Pilih Semua (semua di tab aktif), Preferensi.
+- PREFERENSI (dialog): "Jalur penyimpanan APK" (default folder "Modding Tools" — BUKAN /MT2/apks di foto — tombol Pilih Folder via SAF tree, URI disimpan di prefs `apk_save_folder_uri`); "Pola nama" default `{AN}_{AV}.apks` + keterangan {AN}=nama aplikasi, {AP}=nama paket, {AV}=nama versi, {AC}=kode versi (prefs `apk_name_pattern`); bagian Lainnya: toggle "Aktifkan verifikasi tanda tangan" (default MATI, prefs `apk_verify_signature`) + MEMBATALKAN / OKE. Pilihan folder hanya dicatat sementara — baru disimpan saat OKE; MEMBATALKAN membuangnya.
+- EXTRACT: tombol Extract (di bawah daftar; teks "Extract (N)", mati bila tidak ada yang dipilih) mengekstrak aplikasi terpilih: base.apk + split APK disalin ke satu file .apks (ZIP, nama mengikuti pola Preferensi), simpan ke jalur penyimpanan (default folder Modding Tools via `saveToModdingGames` + pending-save `KIND_EXTRACT_APK` bila folder SAF belum dipilih; folder kustom via DocumentsContract; bila folder kustom gagal, jatuh kembali ke folder Modding Tools). TANDA TANGAN: TIDAK ADA langkah Sign di layar ini — keputusan user: APK hasil extract TIDAK ditandatangani ulang, disalin apa adanya (byte ZIP entry SAMA PERSIS dengan aslinya — diverifikasi ApkExtractorTest) supaya mengikuti tanda tangan asli Play Store, sehingga .apks hasil extract BISA menimpa/update aplikasi aslinya. Toggle verifikasi (bila nyala): tiap APK dicek `verifyApkSignature()` — ZIP berisi META-INF + digest tiap entry di MANIFEST.MF cocok (OK / NO_SIGNATURE / DIGEST_MISMATCH, dilaporkan di log); bila mati, langkah dilewati dan tanda tangan dianggap valid.
+- LOG: log per layar baru `tvApkLog` + `logApk()` (LOG_APK=3, pola v3.3); dibersihkan saat job baru dimulai (pola v3.8); ikut dibersihkan `clearAllLogsOnUi` (reset).
+- Class baru `ApkExtractor.java` (Java murni, host-testable): `AppEntry`, `isSystemApp`, `formatSize` (G/M/K 2 desimal seperti foto), `rowInfoLine`, `sanitizeFileName`, `applyNamePattern`, `sortApps`, `filterApps`, `buildApks`, `verifyApkSignature` (+ Base64 murni — tanpa android.util.Base64 supaya host-testable dan jalan di semua API). Adapter `ApkAppAdapter` (inner class MainActivity) membangun baris di kode (tanpa layout XML terpisah).
+- String baru: 42 kunci (total 581, paritas id=en); semua teks statis baru masuk `refreshLanguage()`; TAB aktif diwarnai `styleApkTabs()` dari `refreshTheme()`; baris Beranda masuk `HOME_ROW_IDS` + `styleHomeViews()` + `SECONDARY_TEXT_IDS`; kartu aksi/log masuk `CARD_VIEW_IDS`; `tvApkLog` masuk `LOG_VIEW_IDS`; item drawer masuk `DRAWER_ITEM_IDS` + `DRAWER_SCREEN_ITEM_IDS`. Manifest: izin baru `QUERY_ALL_PACKAGES` (targetSdk 34). Versi: AndroidManifest.xml 34/4.3 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke 34/4.3.
+- Batas jujur: ikon dimuat per baris di `getView` (tanpa daur ulang convertView — daftar panjang tetap jalan, tapi scroll bisa kurang mulus dibanding adapter ber-daur-ulang); folder kustom yang URI-nya kedaluwarsa jatuh kembali ke folder Modding Tools (dilaporkan di log). Fungsi dan alur lain TIDAK berubah.
+
+## Verifikasi v4.3
+
+- ApkExtractorTest baru (`test/ApkExtractorTest.java`): ALL OK (110 cek) — (A) logika murni: pengelompokan sistem/pengguna (FLAG_SYSTEM), format ukuran foto (73.66M / 25.15M / 332.38K / 4.78G), baris info (MBS + WhatsApp seperti foto, tanpa split tanpa SPLIT+), sortir nama/ukuran/tanggal, cari (nama/package, case-insensitive), pola nama {AN}/{AP}/{AV}/{AC} + sanitasi + .apks, Base64 murni; (B) packaging .apks dari APK sintetis TANPA sign ulang (byte entry SAMA PERSIS dengan aslinya; nama entry ganda jadi base-2.apk; daftar kosong / APK hilang -> exception; tanpa ApkSigner); (C) verifikasi tanda tangan (APK bertanda tangan -> OK, dirusak -> DIGEST_MISMATCH, tanpa META-INF -> NO_SIGNATURE, bukan ZIP -> NOT_A_ZIP); (D) statis: layout (layar + drawer + Beranda + top bar + TAB + cari + ListView + Extract 48dp + log paling bawah + TANPA tombol Sign), MainActivity (layar/log/muat background/lazy/showScreen/retry KIND_EXTRACT_APK/Preferensi 3 prefs/TAB aktif/styleHomeViews), ThemeManager (6 array ID), paritas string 581, refreshLanguage + refreshTheme, manifest QUERY_ALL_PACKAGES + versi 34/4.3. Dua kegagalan awal saat pengembangan — BUKAN regresi: (1) `sanitizeFileName` tidak mengubah spasi jadi "_" sehingga pola nama menghasilkan "Mobile Bus Simulator_1.0.9.apks" (tes mengharapkan underscore seperti konvensi nama file mod) — diperbaiki (spasi -> "_"); (2) cek layout "tanpa background hardcode" terlalu ketat (overlay drawer #80000000 sudah ada sejak v1.7 dan diizinkan UiPolishTest) — cek dilonggarkan ke "kecuali #80000000".
+- Regresi 19/19 ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek), LanguageRefreshTest (64 cek), PerScreenLogTest (128 cek), UiPolishTest (75 cek), HomeListTest (139 cek), PermSectionTest (73 cek), HomeThemeTest (38 cek), LogCleanTest (47 cek), BlankMessageTest (153 cek), MenuTextPolishTest (186 cek), ButtonAnimTest (73 cek), EffectTest (143 cek). Runner regresi baru `build/run-regressions-v43.sh` (v42 + ApkExtractorTest; HomeThemeTest + EffectTest dijalankan setelah build karena butuh APK final). Tes lama yang mengecek versi/hitungan diperbarui untuk perubahan yang disengaja (MenuTextPolishTest: 10 item drawer + 6 layar + 8 baris Beranda; ButtonAnimTest: 40 Button + 10 EditText + 8 baris Beranda + 10 item drawer; HomeThemeTest: 24 view Beranda; BlankMessageTest: 581 string; 8 tes versi hardcode -> 34/4.3).
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 34/4.3, package `com.moddingtools.patcher`, label "Modding Tools", izin `QUERY_ALL_PACKAGES` ada; `unzip -t` OK; `zipalign -c 4` OK; v4.2 TIDAK ditimpa (MD5 `4b22127899641ae36a53155494f1a2db` tetap).
+- BELUM diuji di HP sungguhan: buka APK Extractor -> tab Pengguna tampil seperti foto (ikon + versi + ukuran + SPLIT) -> pilih MBS -> Extract -> simpan -> cek .apks di folder Modding Tools -> install via SAI (harus bisa menimpa MBS asli karena tanda tangan asli).
+
+## v4.2 — Efek Animasi + Efek Suara di Bagian Tema
+
+- Permintaan user 2026-12-11: bagian Tema ditambah efek animasi (Salju Berjatuhan, Kembang Sakura Berjatuhan, Darah Mengalir Dari Atas Ke Bawah, Air Mengalir Dari Atas Ke Bawah) + efek suaranya.
+- EFEK ANIMASI: pilihan baru di dialog Tema (bagian "Efek Animasi", RadioGroup): Mati / Salju Berjatuhan / Kembang Sakura Berjatuhan / Darah Mengalir / Air Mengalir. Tersimpan di SharedPreferences `theme_effect` (string, default "mati"); diterapkan langsung saat dialog disimpan (tanpa recreate — pelajaran v3.2). Tombol Reset tema juga mengembalikan efek + suara ke default (via `ThemeManager.resetEffect()`).
+- Class baru `EffectOverlayView.java` (View transparan di atas konten): menggambar partikel jatuh via Canvas + `postInvalidateOnAnimation` — salju = lingkaran putih kecil turun pelan + goyangan kiri-kanan; sakura = kelopak (oval) merah muda berayun; darah = garis merah vertikal turun cepat (mengalir); air = garis biru turun cepat. Partikel sedikit (salju 40, sakura 35, darah 45, air 45) supaya ringan; ukuran/kecepatan acak per partikel; yang sampai bawah didaur ulang ke atas. Overlay dipasang SEKALI di decor view (di atas semua layar — showScreen tidak perlu memindahkannya) dan TIDAK menangkap sentuhan (setClickable(false)/setFocusable(false), onTouchEvent selalu false) — semua tombol tetap bisa ditekan, termasuk yang memakai PressAnim v4.1. Logika partikel murni di class baru `EffectParticles.java` (tanpa Android — bisa diuji di host): posisi/kecepatan/goyangan/daur ulang + warna per efek.
+- Siklus hidup: `applyEffect()` baru di MainActivity (dipanggil onCreate, onResume, dan tiap dialog tema disimpan) — efek "mati" menyembunyikan overlay + menghentikan suara; efek aktif menjalankan overlay + suara loop bila toggle nyala. `onPause()` baru menghentikan animasi + menjeda suara (hemat baterai); `onDestroy()` baru melepas MediaPlayer (jangan bocor).
+- EFEK SUARA: class baru `EffectSound.java` (MediaPlayer, loop, volume rendah 0.3): salju = angin lembut, sakura = desir/breeze lembut, darah = tetesan, air = air mengalir. File WAV hasil SINTESIS di host dengan Python stdlib (noise jumlah-sinusoida + drip sine-sweep — BUKAN audio berhak cipta), masing-masing 3.0 detik, mono 16000 Hz 16-bit, ~96 KB, di `assets/effects/` (snow/sakura/blood/water.wav). Semua komponen berfrekuensi kelipatan bulat dari 1/3 Hz — sinyal persis periodik 3.0 detik, jadi loop MediaPlayer mulus tanpa klik di titik sambung (loop-gap terukur 0.0000-0.0035). Toggle "Suara Efek" (`theme_effect_sound`, boolean, default MATI supaya tidak mengejutkan) di dialog Tema yang sama; ganti efek -> ganti suara; efek Mati -> suara berhenti.
+- String baru: 7 kunci (`theme_effect_*`) masuk values DAN values-en (paritas penuh, 539 kunci); deskripsi Tema di Beranda kini menyebut efek animasi. Dialog Tema tetap mengikuti ThemeManager. Fungsi dan alur lain TIDAK berubah.
+- Versi: AndroidManifest.xml 33/4.2 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke 33/4.2; build.sh langkah [5/7] kini men-stage `assets/effects/*.wav` ke APK.
+- CATATAN PENTING (ditemukan saat verifikasi): `aapt add` MENGOMPRES .wav — padahal `AssetFileDescriptor` openFd yang dipakai EffectSound HANYA bisa membuka entry STORED (tanpa kompresi); WAV terkompresi membuat suara diam-diam tidak pernah bunyi di HP. build.sh kini menjalankan langkah Python setelah `aapt add` yang mengubah keempat WAV jadi STORED (entry lain dibiarkan apa adanya), SEBELUM zipalign + sign. EffectTest bagian (D) memeriksa ini di APK final.
+
+## Verifikasi v4.2
+
+- EffectTest baru (`test/EffectTest.java`): ALL OK (143 cek) — (A) simulasi EffectParticles: jumlah 30-60 per efek, spawn di dalam batas, tiap langkah y bertambah, daur ulang setelah 20 detik (jumlah tetap, minY kembali ke atas), darah/air >2x lebih cepat dari salju, goyangan mengubah x, efek tak dikenal -> 0 partikel, warna berbeda per efek, resize menjaga batas; (B) keempat WAV: header RIFF/WAVE PCM mono 16000 Hz 16-bit, durasi 3.0 detik, <200 KB, loop mulus; (C) statis: kunci ThemeManager + get/save/isValid/resetEffect + suara default mati, overlay tidak menangkap sentuhan + loop postInvalidateOnAnimation + start/stop + GONE saat mati, Sound mapping 4 WAV + volume 0.3 + setLooping + start/pause/stop/release, wiring MainActivity (applyEffect di onCreate/onResume/simpan dialog, onPause hentikan + jeda, onDestroy lepas, overlay di decor view, dialog tema punya bagian efek + toggle suara), paritas string id=en (539 kunci), versi 33/4.2, build.sh men-stage WAV; (D) APK final: keempat WAV ada di assets/effects/ dan STORED (tanpa kompresi — syarat openFd).
+- Regresi 18/18 ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek), LanguageRefreshTest (64 cek), PerScreenLogTest (128 cek), UiPolishTest (75 cek), HomeListTest (139 cek), PermSectionTest (73 cek), HomeThemeTest (38 cek), LogCleanTest (47 cek), BlankMessageTest (153 cek), MenuTextPolishTest (175 cek), ButtonAnimTest (71 cek). Runner regresi baru `build/run-regressions-v42.sh` (v41 + ButtonAnimTest; HomeThemeTest + EffectTest dijalankan setelah build karena butuh APK final). Delapan tes lama yang masih mengecek versi hardcode diperbarui ke 33/4.2 (pola yang sama seperti v3.5–v4.1); BlankMessageTest: ekspektasi jumlah string 532 -> 539 (7 kunci baru v4.2).
+- Dua insiden saat verifikasi — BUKAN regresi fungsi: (1) 7 tes dexlib2 sempat FAIL kompilasi `cannot find symbol theme_effect_*` — R.java di build/gen masih dari v4.1 (string baru belum di-generate); urutan benar adalah build.sh DULU (regenerasi R.java) baru runner regresi. (2) EffectTest 4 FAIL — WAV di APK terkompresi (lihat catatan `aapt add` di atas); build.sh diperbaiki (langkah Python STORED) + rebuild, lalu ALL OK.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 33/4.2, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v4.1 TIDAK ditimpa (MD5 `89ddb0a030ec082a8240e94f873afe61` tetap). Bukti dex final: mapping R8 membuktikan `EffectOverlayView` (`j.F`), `EffectParticles` (update di-inline ke onDraw), `EffectSound` (`j.I`) ADA di dex final.
+- BELUM diuji di HP sungguhan: pilih Salju di Tema -> salju jatuh di semua layar, tombol tetap bisa ditekan; nyalakan Suara Efek -> suara angin terdengar pelan; ganti ke Darah -> tetesan merah + suara tetesan; keluar aplikasi -> animasi + suara berhenti.
+
+## v4.1 — Semua Tombol Bisa Bergerak (Animasi Tekan, seperti kartu JIWA/MEMORI di Muse)
+
+- Permintaan user 2026-12-11 + foto `~/workspace/user/files/1000719883_4_z112.jpg` (sudah dibaca): kartu "JIWA" dan "MEMORI" di aplikasi Muse bergerak saat disentuh. Semua tombol di berbagai menu fitur kini beranimasi tekan yang sama. HANYA scale yang berubah; warna/latar tetap dari ThemeManager + StateListDrawable v3.4 + pil aktif drawer v4.0; fungsi dan alur TIDAK berubah.
+- Class baru `PressAnim.java` (Java murni + Android View): saat ditekan (ACTION_DOWN) view mengecil ke scale 0.95 selama ~100ms; saat dilepas (ACTION_UP / ACTION_CANCEL) kembali ke 1.0 selama ~180ms dengan sedikit pantulan (OvershootInterpolator 2) — via ViewPropertyAnimator di UI thread. Animasi yang sedang berjalan DIBATALKAN dulu (`animate().cancel()`) sebelum yang baru dimulai, supaya tekanan cepat berkali-kali tidak menumpuk. OnTouchListener mengembalikan FALSE — event sentuh tidak ditelan, klik tetap jalan normal.
+- Aturan pasang (`shouldAnimate`): YA — semua Button (39 di layout) + view lain yang bisa diketuk (7 baris kartu Beranda, 9 item drawer). TIDAK — Spinner (5; dropdown bisa rusak), EditText (9), ProgressBar (1), log, TextView biasa yang tidak bisa diketuk, dan drawerOverlay (layar gelap penuh saat drawer terbuka — mengecilkan overlay penuh layar itu salah, dan overlay memakai animasi alpha sendiri di MainActivity). Tombol dialog (RadioButton warna custom, tombol AlertDialog) berada di window dialog, bukan hierarki activity — di luar cakupan walk (bukan tombol menu fitur).
+- Helper terpusat: `PressAnim.attach(View)` (idempotent — view yang sudah terpasang ditandai tag `R.id.press_anim_attached` di `res/values/ids.xml` baru, dilewati bila dipanggil lagi), `attachAll(View root)` (walk rekursif seluruh hierarki), `resetScales(View root)` (kembalikan scale semua view terpasang ke 1.0 + batalkan animasinya). Model murni `PressModel` (tanpa Android) memegang keputusan skala — dipakai listener dan diuji langsung di host.
+- Wiring MainActivity: `refreshTheme()` memanggil `PressAnim.attachAll(findViewById(android.R.id.content))` — jalan di onCreate (setelah semua listener klik terikat, jadi isClickable sudah benar), onResume, dan tiap ganti tema; `showScreen()` memanggil `PressAnim.resetScales(...)` setelah visibilitas diubah — supaya tidak ada tombol/kartu yang tertinggal mengecil bila ditekan tepat saat layarnya disembunyikan (GONE).
+- Aplikasi ini (v4.1) TIDAK punya OnTouchListener lain — diverifikasi ButtonAnimTest; attach() memakai setOnTouchListener, jadi bila suatu saat ada view yang butuh listener sentuh sendiri, JANGAN pasang PressAnim di view itu (atau gabungkan dulu), jangan ditimpa diam-diam.
+- Versi: AndroidManifest.xml 32/4.1 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke 32/4.1.
+
+## Verifikasi v4.1
+
+- ButtonAnimTest baru (`test/ButtonAnimTest.java`): ALL OK (71 cek) — (A) statis: listener return false, tekan 0.95/100ms, lepas 1.0/180ms + overshoot, cancel sebelum start (4x), pengecualian Spinner/EditText/ProgressBar/drawerOverlay, Button selalu dianimasikan, isClickable untuk kartu/item drawer, TIDAK ADA setBackground/setTextColor/setColorFilter di PressAnim, attach idempotent + walk rekursif + resetScales; (B) simulasi PressModel: tekan -> 0.95, lepas -> 1.0, batal -> 1.0, 10x tekan cepat -> tetap 0.95 (tidak menumpuk), reset (GONE) -> 1.0; (C) statis wiring: attachAll di refreshTheme, resetScales di showScreen, TIDAK ADA setOnTouchListener lain di aplikasi, 39 Button + 7 kartu Beranda + 9 item drawer di layout, 5 Spinner + 9 EditText + 1 ProgressBar + drawerOverlay ada, versi 32/4.1.
+- Regresi 17/17 ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek), LanguageRefreshTest (64 cek), PerScreenLogTest (128 cek), UiPolishTest (75 cek), HomeListTest (139 cek), PermSectionTest (73 cek), HomeThemeTest (38 cek), LogCleanTest (47 cek), BlankMessageTest (153 cek), MenuTextPolishTest (175 cek). Tujuh tes lama yang masih mengecek versi hardcode (BlankMessageTest, HomeListTest, HomeThemeTest, LogCleanTest, MenuTextPolishTest, PermSectionTest, UiPolishTest) diperbarui ke 32/4.1 (pola yang sama seperti v3.5–v4.0); HomeThemeTest kini memeriksa APK v4.1. Runner regresi baru `build/run-regressions-v41.sh` (tiap tes dikompilasi terpisah per-file; HomeThemeTest dijalankan setelah build karena butuh APK final).
+- Dua insiden saat verifikasi — BUKAN regresi fungsi: (1) 5 tes dexlib2 (DexExport/DexObfuscator/FakeDex/Pairip/Obfuscator) sempat FAIL `NoClassDefFoundError: org/jf/dexlib2/...` — header tes hanya menulis libs di classpath kompilasi, padahal runtime juga butuh libs di `-cp java`; runner diperbaiki (libs ikut di classpath runtime) lalu ALL OK. (2) HomeThemeTest sempat FAIL `ClassNotFoundException: android.graphics.drawable.Drawable` — `~` setelah `:` di `-cp build/test-classes:~/...` TIDAK di-expand bash (hanya `~` di awal kata yang di-expand); pakai path absolut `/home/hatch/workspace/tools/android-34/android.jar` di classpath runtime. Pelajaran dicatat di header ButtonAnimTest + runner.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 32/4.1, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v4.0 TIDAK ditimpa (MD5 `2809546eab0282b85c66a677cdfd6401` tetap). Bukti dex final: mapping R8 membuktikan `PressAnim` ADA di dex final (`com.moddingtools.patcher.PressAnim -> j.E0`, `attachAll`/`shouldAnimate`/`PressModel` hadir, di-inline R8 seperti `isHomeRow` di v3.7 — normal, bukan hilang).
+- BELUM diuji di HP sungguhan: tekan tombol/kartu di tiap layar (Libil2cpp/Dex/Protector/Blank Message/Beranda + drawer) -> mengecil lalu membal kembali; klik tetap jalan normal; Spinner tetap normal (dropdown terbuka tanpa animasi).
+
+## v4.0 — Rapikan Teks Menu Bar (drawer) Supaya Enak Dipandang dan Elegan
+
+- Permintaan user 2026-12-11: rapikan menu bar — teks di menu dibuat lebih enak dipandang dan digunakan serta elegan. HANYA tampilan teks menu; fungsi dan alur TIDAK berubah; semua warna tetap mengikuti ThemeManager (tanpa hardcode).
+- (1) TIPOGRAFI: semua 9 item drawer 16sp (dulu sudah 16sp, kini diseragamkan lengkap dengan padding/margin); judul header "Menu" 18sp tebal + letterSpacing 0.03; versi aplikasi 12sp. Item aktif tebal, item biasa normal.
+- (2) JARAK DAN PERATAAN: tiap item margin 8dp samping / 2dp vertikal + padding 8dp samping / 12dp vertikal — teks semua item sejajar di 16dp dari tepi panel, sama seperti judul header (16dp) dan padding kartu Beranda (16dp).
+- (3) PEMISAH ANTAR KELOMPOK: urutan drawer DIRAPIKAN — kelompok FITUR (Beranda, Libil2cpp, Dex, Protector, Blank Message) di atas, pemisah, kelompok PENGATURAN (Bahasa, Tema, About), pemisah BARU drawerDivider3, lalu Tutup Menu. Ketiga pemisah 1dp, inset 16dp samping, jarak 4dp, ikut tema (styleView kini menangani drawerDivider3).
+- (4) PENANDA ITEM LAYAR AKTIF: `updateDrawerActiveItem()` baru di MainActivity — item layar aktif tampil menonjol: pil aksen lembut (surface + aksen 12%, sudut 8dp) + teks aksen + tebal; item lain pil transparan + teks utama (Tutup Menu tetap redup). Dipanggil dari showScreen() (pindah layar — termasuk kembali ke Beranda via reset dan pindah lewat baris Beranda) dan refreshTheme() (ganti tema). Pewarnaan di ThemeManager baru: `styleDrawerItem()` + `drawerItemColors()` (pil 12% / tekan 22%) + `drawerActiveTextColor()` — di mode Terang teks aktif digelapkan 20% supaya terbaca (aksen murni sebagai teks di Terang terlalu rendah kontrasnya: oranye ~2.2; setelah digelapkan keenam aksen >= 3.3; di mode Gelap aksen dipakai utuh). Item dialog (Bahasa/Tema/About) dan Tutup Menu ikut mendapat pil + umpan tekan yang sama, tanpa penanda aktif. Latar item kini diwarnai kode (StateListDrawable tekan), bukan lagi `selectableItemBackground` XML — konsisten dengan baris kartu Beranda (v3.5).
+- (5) TEKS BERANDA SELARAS: judul ketujuh baris kartu Beranda 17sp -> 16sp tebal (sama seperti item drawer), deskripsi tetap 13sp, padding kartu 16dp — inset teks Beranda (16dp) = inset teks drawer (8dp margin + 8dp padding). CELAH v3.9 DIPERBAIKI sekalian: `cardHomeBlankMessage` ternyata TIDAK masuk HOME_ROW_IDS maupun styleHomeViews() di v3.9, jadi baris Blank Message di Beranda tidak pernah diwarnai sebagai home row — kini ditambahkan di keduanya (plus `tvHomeBlankMessageTitle/Desc`).
+- Tidak ada string baru (paritas id=en tetap 532 kunci). Versi: AndroidManifest.xml 31/4.0 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke 31/4.0.
+
+## Verifikasi v4.0
+
+- MenuTextPolishTest baru (`test/MenuTextPolishTest.java`): ALL OK (175 cek) — (A) statis layout: urutan kelompok drawer + kompatibilitas v3.5 (Beranda paling atas) dan v3.9 (Blank Message setelah Protector, sebelum pemisah), 9 item 16sp + margin/padding seragam + tanpa latar/teks hardcode, 3 pemisah inset, header 18sp tebal + letterSpacing, tanpa warna hex di panel drawer; (B) statis kode: styleDrawerItem/drawerItemColors/drawerActiveTextColor tanpa literal warna, daftar ID drawer lengkap, styleView menangani drawerDivider3, HOME_ROW_IDS + styleHomeViews mencakup Blank Message, updateDrawerActiveItem memetakan kelima layar + dipanggil showScreen/refreshTheme, paritas string 532, versi 31/4.0; (C) simulasi kontras 4 palet + 6 aksen x Terang/Gelap: teks nonaktif >= 4.5, teks aktif >= 3.0 (terendah oranye Terang 3.4), teks redup >= 4.0, pil aktif terlihat; (D) simulasi penanda aktif: pindah Libil2cpp->Dex->Protector->Blank->Beranda selalu menunjuk layar yang benar dan tepat satu, buka dialog tidak mengubah penanda, reset kembali ke Beranda; (E) selaras Beranda: 7 judul 16sp tebal, 7 deskripsi 13sp, 7 kartu padding 16dp. Pelajaran: android.jar WAJIB di classpath runtime juga saat menjalankan tes host yang memanggil ThemeManager (verifikasi bytecode butuh android.graphics.drawable.Drawable) — sudah dicatat di header tes.
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek), LanguageRefreshTest (64 cek), PerScreenLogTest (128 cek), UiPolishTest (75 cek), HomeListTest (139 cek), PermSectionTest (73 cek), HomeThemeTest (38 cek), LogCleanTest (47 cek), BlankMessageTest (153 cek). Dua regresi sempat FAIL lalu diperbaiki — BUKAN regresi fungsi: ekspektasi 17sp di HomeListTest (6 cek judul baris) dan BlankMessageTest (1 cek judul baris Blank Message) diperbarui ke 16sp, karena perubahan 17sp -> 16sp adalah perubahan v4.0 yang disengaja (selaras drawer). Enam tes lama yang masih mengecek versi hardcode (BlankMessageTest, HomeListTest, HomeThemeTest, LogCleanTest, PermSectionTest, UiPolishTest) diperbarui ke 31/4.0 (pola yang sama seperti v3.5–v3.9); HomeThemeTest kini memeriksa APK v4.0.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 31/4.0, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v3.9 TIDAK ditimpa (MD5 `94ac8c9c8fdda2c98c6b7fe1b1ea62fd` tetap). Bukti dex final: `aapt2 dump resources` APK — `drawerDivider3` + item drawer ada; mapping R8 membuktikan `updateDrawerActiveItem()` ADA di dex final (`styleDrawerItem`/`drawerItemColors` di-inline R8 seperti `isHomeRow` di v3.7 — normal, bukan hilang).
+- BELUM diuji di HP sungguhan: buka drawer -> teks menu rapi, pemisah jelas, item layar aktif menonjol (pil aksen + tebal); pindah layar -> penanda aktif ikut pindah; Beranda selaras dengan drawer.
+
+
+## v3.9 — Menu Baru Blank Message (sesuai foto referensi)
+
+- Permintaan user 2026-12-11 + foto `~/workspace/user/files/1000719878_3_yjtx.jpg` (sudah dibaca): layar gelap dua kartu bersudut membulat bergaris biru. Menu "Blank Message" di drawer (setelah Protector) + baris kartu baru di layar Beranda (setelah About) — layar baru `SCREEN_BLANK = 4` (`scrollBlank`), judul top bar mengikuti layar aktif (pola showScreen/refreshLanguage yang sudah ada).
+- Kartu 1 — pengirim pesan kosong, SESUAI FOTO: teks "Enter how long the empty message you want, It must within 1 to 1000" (verbatim, id+en), satu input berlabel "Message length" (hint, inputType number), tombol "Send" HANYA AKTIF bila input valid 1-1000 (TextWatcher -> updateBlankButtons; nonaktif awal). Perilaku: buat teks kosong tak terlihat sepanjang yang diminta dari karakter U+2800 (BRAILLE PATTERN BLANK — tidak terlihat di WhatsApp/chat tapi dihitung sebagai karakter), lalu kirim/bagikan lewat share intent Android (ACTION_SEND text/plain + createChooser — bisa dipilih ke WhatsApp); tombol "Salin" (sekunder) menyalin teks yang sama ke clipboard sebagai cadangan (ClipboardManager + ClipData), juga hanya aktif bila input valid. Status singkat ("Dibagikan"/"Disalin") tampil di tvBlankStatus.
+- Kartu 2 — "Text Multiplier": input "Enter the Message", input "Enter the Message Count" (number), tombol "Send" HANYA AKTIF bila pesan terisi (bukan kosong/hanya spasi) dan jumlah valid 1-1000 (batas atas 1000 supaya tidak membekukan aplikasi). Perilaku: ulangi pesan sebanyak count, tiap ulangan dipisah baris baru, lalu bagikan/salin lewat share intent/clipboard yang sama.
+- Logika murni di class baru `BlankMessage.java` (Java murni, bisa diuji di host): parseLength/parseCount (null bila kosong/bukan angka/desimal/negatif/overflow/di luar 1..1000), makeBlank (tepat sepanjang diminta, semua U+2800), multiply (tepat count kali, pisah '\n'), canSendBlank/canSendMultiplier (aturan aktif/nonaktif tombol).
+- Tampilan: ikuti gaya foto (kartu bersudut membulat, teks info rata tengah) TAPI semua warna tetap mengikuti ThemeManager seperti v3.4 — TANPA hardcode: kedua kartu masuk CARD_VIEW_IDS, tvBlankEmptyInfo/tvBlankStatus/tvHomeBlankMessageDesc masuk SECONDARY_TEXT_IDS, kedua tombol Salin masuk SECONDARY_BUTTON_IDS (gaya sekunder v3.4); tombol Send utama mengikuti gaya tombol v3.4; warna tombol ikut state via ThemeManager.styleView setelah setEnabled (pola v1.8). Semua 14 string baru masuk values DAN values-en (paritas penuh, 532 kunci); semua teks/hint baru masuk refreshLanguage() (v3.2). Fungsi dan alur lain TIDAK berubah.
+- Versi: AndroidManifest.xml 30/3.9 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke 30/3.9.
+
+## Verifikasi v3.9
+
+- BlankMessageTest baru (`test/BlankMessageTest.java`): ALL OK (153 cek) — (A) logika murni: parseLength/parseCount di batas 1 dan 1000 (termasuk 0/1001/kosong/abc/desimal/negatif/overflow ditolak), makeBlank(1/5/1000) tepat panjang semua U+2800, makeBlank(0/1001) lempar IllegalArgumentException, multiply tepat count kali (termasuk 1000 baris), tombol Send aktif/nonaktif; (B) statis: layout scrollBlank + 2 kartu + input + 4 tombol + drawer + baris Beranda, 14 string baru paritas id=en (532 kunci), teks foto verbatim, SCREEN_BLANK=4 + wiring navigasi + initBlankMessage + TextWatcher + updateBlankButtons + ACTION_SEND/createChooser + ClipboardManager, refreshLanguage mencakup 11 teks/hint baru, ThemeManager mencakup kartu/teks/tombol baru, tanpa warna hardcode di layout/kode baru, versi 30/3.9; (C) simulasi: tombol mengikuti ketikan user, alur Send -> teks yang dibagikan (5 blank, "halo" x3, batas 1000).
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek), LanguageRefreshTest (64 cek), PerScreenLogTest (128 cek), UiPolishTest (75 cek), HomeListTest (139 cek), PermSectionTest (73 cek), HomeThemeTest (38 cek), LogCleanTest (47 cek). Dua regresi sempat FAIL lalu diperbaiki — BUKAN regresi fungsi: (1) UiPolishTest 3 cek — ekspektasi versi hardcode 29/3.8 di tes lama (diperbarui ke 30/3.9, pola yang sama seperti v3.5–v3.8) — TAPI penyebab sebenarnya adalah class UiPolishTest yang STALE: kompilasi massal `javac test/*.java` tidak menulis ulang UiPolishTest.class karena error kompilasi SignatureCheckTest (pre-existing: SignatureCheck hidup di stub-src, bukan di classpath tes) menghentikan emisi class untuk file alfabetis setelahnya; dikompilasi ulang eksplisit per-file lalu ALL OK. Pelajaran: kompilasi tes JANGAN massal dengan `test/*.java` — kompilasi per-file sesuai header masing-masing, atau kecualikan SignatureCheckTest; (2) HomeListTest 1 cek — cek string `mainCode.contains("scrollHome;")` gagal karena deklarasi field kini `..., scrollHome, scrollBlank;` (perubahan v3.9 yang benar); cek diperbarui ke deklarasi baru.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 30/3.9, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v3.8 TIDAK ditimpa (MD5 `c0f3845db53756c0fc95c9aa25f9cfd8` tetap). Bukti dex final: `aapt2 dump resources` APK — ke-17 ID view baru + 14 string baru ada; dekripsi offline `assets/dex.enc` (DexKey build v3.9) -> dex valid `dex\n037`, 1.593.224 byte, 1658 class_defs; mapping R8 membuktikan logika BlankMessage ADA di dex final (`BlankMessage.multiply` di-inline ke `blankMultiplierText`, `initBlankMessage` hadir, string "Blank Message" + "text/plain" hadir) — class BlankMessage sendiri tercatat `R8$$REMOVED$$CLASS$$74` karena semua method-nya di-inline R8 (normal, bukan hilang).
+- BELUM diuji di HP sungguhan: buka Blank Message dari drawer/Beranda, isi panjang 5 lalu Send — pesan kosong harus terkirim/terbagi (pilih WhatsApp); lalu Text Multiplier dengan pesan dan count 3 — pesan terulang 3x.
+
+## v3.8 — Log Libil2cpp Kembali Bersih Total (sama seperti Dex/Protector saat tidak digunakan)
+
+- Permintaan user 2026-12-11: log Libil2cpp kosong seperti log Dex/Protector saat tidak digunakan / sudah selesai digunakan — sehabis digunakan kolom log kembali bersih total.
+- (a) `resetToInitialState()` (sehabis install BERHASIL) membersihkan KETIGA log via `clearAllLogsOnUi()` baru (TextView + buffer penampung, di UI thread, null-safe). Pesan "Install BERHASIL — semua fitur direset..." sendiri HANYA ke logcat (`Log.d`, tag `ModdingTools`) + toast — bila tetap `log()`, log Libil2cpp akan berisi satu baris itu sesudah dibersihkan. Catatan jujur: baris "status install terakhir" yang ditulis onResume ke log SEBELUM reset ikut terhapus oleh reset ini — sesuai permintaan (log kembali bersih total); status install tetap terlihat di UI installer sistem + toast reset.
+- (b) Tiap layar log-nya dibersihkan saat JOB BARU dimulai di layar itu: `doCopyPicked` -> `clearLog(LOG_LIBIL2CPP)`, `doDexCopyPicked` -> `clearLog(LOG_DEX)`, `doProtCopyPicked` -> `clearLog(LOG_PROT)` — dipanggil di awal method, sebelum log pertama job baru (urutan terjaga karena clear dan log diposting ke antrean UI yang sama/FIFO). Log layar lain TIDAK ikut dibersihkan.
+- (c) Pesan startup TIDAK LAGI tampil di log Libil2cpp yang terlihat — tetap ke logcat (`Log.d`, tag `ModdingTools`): "aplikasi siap", migrasi folder publik, restore SAF tree URI, migrasi file kerja lama dari cache. Log kosong saat aplikasi baru dibuka dan belum digunakan. Blok flush `logBuffer` di onCreate dipertahankan sebagai pengaman (kini praktis tidak terpakai).
+- YANG TIDAK DIBERSIHKAN: kolom hasil/status (`tvResult`, `tvDexResult`, `tvProtResult`, `tvSignStatus`, dll.) — hanya kolom LOG. Perilaku log per layar v3.3 (`log()`/`logDex()`/`logProt()` + `logTarget`) TIDAK berubah; status install di onResume tetap masuk ke log layar asal install (lalu reset bila sukses).
+- Versi: AndroidManifest.xml 29/3.8 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke 29/3.8.
+
+## Verifikasi v3.8
+
+- LogCleanTest baru (`test/LogCleanTest.java`): ALL OK (47 cek) — (a) simulasi: buka -> ketiga log kosong (startup hanya di logcat, 4 pesan tercatat); job -> log terisi; target baru -> log layar itu kosong lagi (layar lain utuh); clear tidak menyentuh kolom hasil/status; reset setelah install berhasil -> ketiga log KOSONG TOTAL; buffer pra-view ikut dikosongkan; (b) statis: helper clearLog/clearLogOnUi/clearAllLogsOnUi ada + benar, reset memanggil clearAllLogsOnUi + pesan reset hanya logcat+toast, ketiga pemilih target clear log layarnya sendiri sebelum log pertama, pesan startup hanya Log.d (migrasi folder, restore SAF, app-ready, migrasi file kerja), routing logTo v3.3 utuh, versi 29/3.8.
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek), LanguageRefreshTest (64 cek), PerScreenLogTest (128 cek), UiPolishTest (75 cek), HomeListTest (139 cek), PermSectionTest (73 cek), HomeThemeTest (38 cek). Empat tes lama sempat FAIL lalu diperbaiki — BUKAN regresi fungsi: ekspektasi versi hardcode 28/3.7 di UiPolishTest, HomeListTest, PermSectionTest + HomeThemeTest (APK + dex.enc yang diverifikasi) diperbarui ke 29/3.8, pola yang sama seperti v3.5/v3.6/v3.7; cek reset di PerScreenLogTest diperbarui ke perilaku baru v3.8 (reset kini MEMBERSIHKAN log — perubahan yang disengaja). Setelah perbaikan, semuanya ALL OK.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 29/3.8, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v3.7 TIDAK ditimpa (MD5 `9169d19e929d70103ec469afb8d8ddec` tetap).
+- BELUM diuji di HP sungguhan: buka aplikasi -> log Libil2cpp kosong; ekstrak -> log terisi; pilih target baru -> log kosong lagi; install berhasil -> semua log kosong.
+
+## v3.7 — Perbaikan Tema Halaman Utama (Beranda)
+
+- Laporan user 2026-12-11: tema tidak berfungsi di halaman utama (Beranda), padahal berfungsi di layar lain. Tidak ada screenshot bagian mana yang salah.
+- INVESTIGASI (terbukti dari dex final, bukan tebakan): R8 TIDAK membuang styling Beranda. Bukti dari dex.enc v3.6 (byte-identik dengan assets/dex.enc APK v3.6; didekripsi offline dengan DexKey build v3.6 — dex valid `dex\n037`, 1657 class): payload fill-array-data class ThemeManager (`Lj/O0;`) berisi HOME_ROW_IDS persis 6 ID baris kartu dalam urutan source (`cardHomeLibil2cpp 0x7f010034, cardHomeDex 0x7f010031, cardHomeProtector 0x7f010035, cardHomeLanguage 0x7f010033, cardHomeTheme 0x7f010036, cardHomeAbout 0x7f010030`); CARD_VIEW_IDS berisi cardHomeHeader; SECONDARY_TEXT_IDS berisi ketujuh teks Beranda; mapping R8 mencatat isHomeRow di-inline ke styleView. Catatan jujur: dex.enc v3.5 TIDAK bisa didekripsi lagi (kunci AES acak per build, DexKey.java sudah ditimpa build v3.6) — tapi ThemeManager.java TIDAK berubah v3.5->v3.6 (v3.6 hanya menambah ID kartu izin ke daftar yang sama), jadi kode yang sama ada di dex v3.5. Di source juga tidak ditemukan penyebab runtime: walk applyTheme() dari android.R.id.content menjangkau scrollHome (anak LinearLayout di root FrameLayout), keenam baris punya click listener, refreshTheme() dipanggil di onCreate/onResume/handler dialog tema, layout Beranda tanpa warna hardcode. Penyebab runtime di HP tetap tidak bisa direproduksi di host.
+- PENGAMAN (perbaikan v3.7): `styleHomeViews()` baru di MainActivity — mewarnai SEMUA 21 view Beranda SECARA LANGSUNG via ThemeManager.styleView (cardHomeHeader, 6 baris kartu, tvHomeTitle, tvHomeSubtitle, 6 judul + 6 deskripsi), tanpa logika warna baru dan tanpa warna hardcode. Dipanggil dari refreshTheme() (setelah walk) DAN dari showScreen(SCREEN_HOME) (saat Beranda ditampilkan). Fungsi dan alur lain TIDAK berubah.
+- Versi: AndroidManifest.xml 28/3.7 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke 28/3.7.
+
+## Verifikasi v3.7
+
+- HomeThemeTest baru (`test/HomeThemeTest.java`): ALL OK (38 cek) — (a) source: styleHomeViews mencakup 21 view Beranda + memakai styleView tanpa warna hardcode, dipanggil refreshTheme() + showScreen(SCREEN_HOME); daftar ID Beranda lengkap di ThemeManager; layout tanpa warna hardcode + scrollHome terjangkau walk; (b) dex final v3.7: build/dex.enc byte-identik dengan assets/dex.enc APK, dekripsi valid, HOME_ROW_IDS utuh sebagai 6 ID berurutan + cardHomeHeader + 7 teks Beranda hadir di dex, mapping R8 mencatat HOME_ROW_IDS/isHomeRow; (c) simulasi kontras Terang + Gelap (judul vs kartu 14.8/15.3, kartu-tekan 12.7/13.6, deskripsi vs kartu 4.2/7.7 — deskripsi Terang 4.2 adalah nilai lama warna sekunder tema sejak v1.8, sudah diterima v3.5, ambang test 4.0); (d) versi 28/3.7.
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest, PairipTest, ObfuscatorTest, LanguageRefreshTest (64 cek), PerScreenLogTest, UiPolishTest (75 cek), HomeListTest (139 cek), PermSectionTest. Tiga regresi sempat FAIL lalu diperbaiki — BUKAN regresi fungsi: UiPolishTest 3 cek, HomeListTest 4 cek, PermSectionTest 2 cek (ekspektasi versi hardcode 27/3.6 di tes lama — diperbarui ke 28/3.7, pola yang sama seperti v3.5/v3.6). Setelah perbaikan, ketiganya ALL OK.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 28/3.7, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v3.6 TIDAK ditimpa (MD5 `7e3a0f9113bde6fed4e40a3083b88e3d` tetap).
+- BELUM diuji di HP sungguhan: buka aplikasi -> Beranda ikut tema Gelap/Terang/custom; ganti tema dari drawer Tema -> Beranda langsung berubah; ganti tema dari baris Tema di Beranda -> Beranda langsung berubah. Bila masih ada bagian yang tidak ikut tema, kirim screenshot bagian mana.
+
+## v3.6 — Beri Izin Akses Semua File di Dex & Protector (sama seperti Libil2cpp)
+
+- Permintaan user 2026-12-11: fitur "Beri Izin Akses Semua File" yang ada di layar Libil2cpp ditambahkan juga ke layar Dex dan Protector, supaya izin bisa diberikan langsung dari layar tersebut tanpa pindah ke Libil2cpp dulu.
+- Kartu izin baru `cardDexPerm` (di `scrollDex`, setelah header, sebelum Langkah 1) dan `cardProtPerm` (di `scrollProtector`, posisi sama) — isi YANG SAMA seperti layar Libil2cpp: tombol Beri Izin Akses Semua File (`perm_files_button`) + tombol Izinkan Install Aplikasi (`perm_install_button`, bagian izin ini satu kesatuan di Libil2cpp) + catatan (`perm_note`) + indikator status (`perm_status_placeholder`). String resource dipakai ulang — TIDAK ADA string baru (paritas id=en tidak berubah).
+- Method/intent/request code YANG SAMA: `requestAllFilesAccess()` / `requestInstallPermission()` (intent `ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION` + fallback `ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION`, `ACTION_MANAGE_UNKNOWN_APP_SOURCES`, `REQ_ALL_FILES` = 2, `REQ_PERMS` = 4) — hanya ditambah parameter `logTarget` (pola v3.3) supaya pesan log masuk ke log layar pemanggil. `updatePermStatus()` diperluas: satu teks status yang sama diterapkan ke ketiga indikator (`tvPermStatus`, `tvDexPermStatus`, `tvProtPermStatus` — null-safe seperti sebelumnya).
+- Layar pemanggil dicatat di field baru `permRequestLogTarget` (default LOG_LIBIL2CPP): pesan "kembali dari pengaturan" di `onActivityResult` REQ_ALL_FILES dan hasil dialog izin di `onRequestPermissionsResult` masuk ke log layar pemanggil. Cabang REQ_ALL_FILES kini juga memanggil `updatePermStatus()` secara eksplisit (sebelumnya hanya lewat onResume).
+- Bahasa: keenam teks baru masuk ke `refreshLanguage()` v3.2 (tombol + catatan Dex/Protector); indikator status di-refresh via `updatePermStatus()` seperti `tvPermStatus`. Tema: `cardDexPerm`/`cardProtPerm` masuk CARD_VIEW_IDS, `tvDexPermNote`/`tvDexPermStatus`/`tvProtPermNote`/`tvProtPermStatus` masuk SECONDARY_TEXT_IDS — kartu + tombol + teks mengikuti ThemeManager seperti bagian izin Libil2cpp (tidak ada warna hardcode baru). Semua alur/fungsi Libil2cpp/Dex/Protector TIDAK berubah.
+- Versi: AndroidManifest.xml 27/3.6 (sumber versi); build.sh OUT_APK + flag link aapt2 diselaraskan ke v3.6 (flag link sempat tertinggal di 26/3.5 — manifest yang menang di badging, sudah diperbaiki).
+
+## Verifikasi v3.6
+
+- PermSectionTest baru (`test/PermSectionTest.java`): ALL OK (73 cek) — (a) simulasi: satu status diterapkan ke ketiga indikator; grant/revoke izin file/install tercermin di ketiganya (izin file dan install BERBEDA, jangan dikira sama); routing log permintaan izin per layar (Dex hanya ke log Dex, dst.); (b) statis: kartu izin di Dex DAN Protector (posisi benar di dalam scroll masing-masing, string SAMA seperti Libil2cpp, tombol minHeight 48dp pola v3.4); field + wiring onCreate ketiga layar (LOG_DEX/LOG_PROT/LOG_LIBIL2CPP); updatePermStatus() ketiga indikator; method request berparameter logTarget + intent/request code sama; REQ_ALL_FILES memanggil updatePermStatus() + log layar pemanggil; refreshLanguage mencakup keenam teks baru; ThemeManager menangani kartu + teks baru; string dipakai ulang (paritas id=en); manifest 27/3.6.
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek), LanguageRefreshTest (64 cek), PerScreenLogTest (127 cek), UiPolishTest (75 cek), HomeListTest (139 cek). Tiga regresi sempat FAIL lalu diperbaiki — BUKAN regresi fungsi: LanguageRefreshTest 1 cek (allowlist dinamis belum mengenal `tvDexPermStatus`/`tvProtPermStatus` yang di-refresh via updatePermStatus() seperti `tvPermStatus` — ditambahkan ke allowlist); UiPolishTest 3 cek + HomeListTest 3 cek (ekspektasi versi hardcode 26/3.5 di tes lama — diperbarui ke 27/3.6, termasuk flag link aapt2 di build.sh). Setelah perbaikan, ketiganya ALL OK.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 27/3.6, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; v3.5 TIDAK ditimpa (MD5 `ed54d8dddf12e2861604135b606ddeb4` tetap).
+- BELUM diuji di HP sungguhan: buka Dex -> tekan Beri Izin Akses Semua File -> pengaturan sistem terbuka -> beri izin -> kembali -> indikator di Dex berubah jadi diberikan; ulangi di Protector. Itu pembuktian sesungguhnya.
+
+## v3.5 — Layar Beranda: Daftar Fitur Aplikasi (layar utama yang baru)
+
+- Permintaan user 2026-12-11: halaman utama aplikasi menampilkan daftar list yang tersedia pada aplikasi — saat aplikasi dibuka, user langsung melihat daftar fiturnya dan bisa mengetuk untuk masuk ke fitur tersebut.
+- Layar Beranda baru (`SCREEN_HOME = 3`, ScrollView `scrollHome`) sebagai layar DEFAULT saat aplikasi dibuka (dulu Libil2cpp Patches): kartu header (judul "Beranda" 22sp + subjudul) + 6 baris kartu fitur, tiap baris judul 17sp tebal + deskripsi singkat 13sp, gaya kartu v3.4 (sudut membulat 12dp, padding 16dp, jarak antar kartu 12dp, warna dari tema): (1) Libil2cpp Patches, (2) Dex Patches, (3) Protector, (4) Bahasa, (5) Tema, (6) About.
+- Ketuk baris: Libil2cpp/Dex/Protector -> `showScreen(...)` ke layar tersebut; Bahasa -> `showLanguageDialog()`; Tema -> `showThemeDialog()`; About -> `showAboutDialog()` (dialog yang sama seperti drawer). Drawer tambah item "Beranda" PALING ATAS (di atas Bahasa) yang menampilkan layar Beranda.
+- `showScreen()` kini mengatur visibility keempat ScrollView + judul top bar Beranda (`home_top_title`); `currentScreen` default = SCREEN_HOME; `scrollLibil2cpp` kini `visibility="gone"` di layout (dulu terlihat default).
+- `resetToInitialState()` (setelah install sukses) kini kembali ke Beranda, bukan lagi ke Libil2cpp Patches. Perilaku reset lainnya tidak berubah.
+- Tema: `cardHomeHeader` masuk CARD_VIEW_IDS; keenam baris kartu masuk daftar baru HOME_ROW_IDS di ThemeManager — latar kartu seperti kartu biasa (isi surface, garis tepi halus) TAPI dengan varian tekan (sedikit ke aksen) supaya ketukan terasa; deskripsi baris + subjudul Beranda masuk SECONDARY_TEXT_IDS (teks sekunder). Semua warna tetap dari ThemeManager — tidak ada warna hardcode baru.
+- Bahasa: 16 string resource baru (paritas id=en) — `drawer_item_home`, `home_top_title`, `home_title`, `home_subtitle`, dan 6x judul + deskripsi baris; semua teks baru Beranda masuk ke `refreshLanguage()` v3.2 (termasuk item drawer Beranda). Semua string isi lama TIDAK berubah; semua alur/fungsi Libil2cpp/Dex/Protector TIDAK berubah.
+- Versi: AndroidManifest.xml 26/3.5 (sumber versi); build.sh OUT_APK + flag link diselaraskan ke v3.5.
+
+## Verifikasi v3.5
+
+- HomeListTest baru (`test/HomeListTest.java`): ALL OK (139 cek) — (a) statis: ScrollView Beranda + 6 baris kartu (clickable, judul 17sp tebal + deskripsi 13sp) + drawer Beranda paling atas + string baru paritas id=en (518 kunci) + layar default Beranda + refreshLanguage mencakup semua teks baru + kartu Beranda ikut tema (varian tekan dari warna tema) + versi manifest 26/3.5; (b) simulasi navigasi: buka aplikasi -> Beranda; ketuk tiap baris -> tujuan benar; kembali via drawer Beranda; reset -> Beranda; (c) simulasi 4 palet tema: judul vs kartu 10.1–15.3 (>= 4.5), deskripsi vs kartu 4.2–9.5 (>= 3.0), varian tekan terlihat beda dan tetap terbaca (8.3–12.7).
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek), LanguageRefreshTest (64 cek), PerScreenLogTest (127 cek), UiPolishTest (75 cek).
+- Catatan jujur — 2 insiden saat verifikasi (bukan cacat aplikasi): (1) `/tmp` (tmpfs 512 MB) sempat penuh 100% oleh folder kerja FakeDexTest pertama (448 MB) sehingga FakeDexTest gagal di `ApkRebuilder.writeApk` dan kompilasi PairipTest gagal "No space left on device" — setelah `/tmp` dibersihkan dan folder kerja tes dipindah ke `build/` (disk overlay 7.5 GB), kedua tes lolos; (2) UiPolishTest sempat 3 FAIL — hanya ekspektasi versi hardcode di tes lama itu (manifest 25/3.4, OUT_APK v3.4); semua cek visual/kontras lolos, jadi ekspektasi versi di (A6) diperbarui ke 26/3.5 dan tes lolos 75/75. Pelajaran: folder kerja tes berat JANGAN di /tmp (tmpfs kecil) — pakai `build/` di disk overlay.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 26/3.5, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; dekripsi offline `assets/dex.enc` membuktikan dex asli valid (magic `dex\n037`, 1.588.196 byte, 1657 class) dan mengandung `showScreen`/`refreshLanguage`/`resetToInitialState`/`showLanguageDialog`/`showThemeDialog`/`showAboutDialog` (`isHomeRow` tidak tampak karena nama method ThemeManager di-obfuscate R8 — wajar; perilakunya dibuktikan HomeListTest terhadap ThemeManager asli); `dex.enc` tidak diawali magic dex (terenkripsi).
+- BELUM diuji di HP sungguhan: buka aplikasi -> Beranda dengan daftar 6 fitur -> ketuk Libil2cpp/Dex/Protector/Bahasa/Tema/About satu-satu -> masing-masing membuka tujuan yang benar; kembali via drawer Beranda. Itu pembuktian sesungguhnya.
+
+## v3.4 — UI Lebih Bagus & Elegan (visual saja, fungsi TIDAK berubah)
+
+- Permintaan user 2026-12-11: UI, menu, dan lainnya dibuat lebih bagus dan elegan — enak dipandang dan digunakan. Pekerjaan VISUAL saja: tidak ada perubahan alur, logika, string isi, atau urutan/perilaku tombol.
+- Layout `activity_main.xml` ditulis ulang dengan struktur yang sama persis (semua 121 ID view yang dipakai kode tetap ada — dibuktikan UiPolishTest; tidak ada ID yang hilang): tiap langkah/fitur di ketiga layar kini dibungkus kartu (`cardLibHeader`, `cardStep1`, `cardF1`/`cardF1b`/`cardF2`/`cardF3`/`cardF45`, `cardDex*`, `cardProt*`, `cardProgress`, `card*Log`) — sudut membulat 12dp, padding dalam 16dp, jarak antar kartu 12dp. Judul layar 22sp, judul seksi 17sp tebal, sub-langkah 15sp tebal, tombol 15sp + minHeight 48dp.
+- ThemeManager.styleView (v3.4): kartu diwarnai dari tema (isi = surface, garis tepi = campuran surface+teks 15%) lewat GradientDrawable yang dibuat di kode — TIDAK ADA drawable XML statis ber-warna hardcode. Tombol utama = aksen membulat 10dp (dengan varian tekan sedikit lebih gelap); tombol sekunder (Lewati, Buka Folder, Buka Installer Sistem, Export Offsets, Pakai Hasil, Preview Patch) = isi surface + garis aksen + teks aksen; tombol nonaktif tetap redup dan jelas beda. Teks sekunder (penjelasan/helper/info/status) memakai textSecondary; judul/teks utama tetap textPrimary. Pemisah drawer dan header drawer (judul + versi `tvDrawerVersion` baru) ikut tema.
+- Perbaikan bug visual v3.3: `tvDexLog`/`tvProtLog` masih memakai `android:background="#EEEEEE"` hardcode dari XML — di tema Gelap, teks terang di atas latar terang tidak terbaca (rasio kontras 1.1, dibuktikan kontrol UiPolishTest). Kini ketiga log (tvLog/tvDexLog/tvProtLog) diwarnai ThemeManager (latar = background tema, efek inset di dalam kartu log, sudut 8dp, monospace dipertahankan) — di tema Gelap rasio kontras 17.2. Latar #EEEEEE dan `@android:color/white` (drawer) sudah tidak ada lagi di layout; yang tersisa hanya overlay drawer #80000000 (sengaja, transparan gelap).
+- Spinner: kelima Spinner dibungkus wadah (`wrapSp*`, kartu 12dp) supaya tampil rapi; ThemedSpinnerAdapter tetap dipakai dan logika pilihan TIDAK berubah (posisi terpilih dipertahankan seperti v2.8/v3.2).
+- MainActivity: hanya dua tambahan kecil — `tvDrawerVersion` diisi di onCreate ("v" + BuildInfo, tanpa string bahasa) dan `tvLogHeader` baru (header "Log" layar Libil2cpp, sama seperti Dex/Protector v3.3) masuk ke `refreshLanguage()`. Semua string isi TIDAK berubah; tidak ada string resource baru (paritas id=en tetap 502 kunci).
+- Versi: AndroidManifest.xml 25/3.4 (sumber versi; flag --version-code di build.sh hanya dipakai bila manifest tidak mendefinisikan versi — pelajaran v3.3); build.sh OUT_APK + flag link diselaraskan ke v3.4.
+
+## Verifikasi v3.4
+
+- UiPolishTest baru (`test/UiPolishTest.java`): ALL OK (75 cek) — (a) statis: semua R.id.* di MainActivity/ThemeManager ada di layout (153 id), 28 kartu/wadah ada, 31 Button (kecuali btnMenu 48dp tetap) minHeight 48dp, tidak ada background hardcode kecuali overlay, styleView tanpa literal warna kecuali transparan + hitam target-gelap blend, refreshLanguage mencakup tvLogHeader, paritas string 502=502, manifest 25/3.4; (b) simulasi 4 palet (Terang, Gelap, Custom-gelap, Custom-terang): teks utama vs kartu 10.1–15.3 (>= 4.5), teks sekunder vs kartu 4.2–9.5 (>= 3.0), teks log vs latar log 11.2–17.7 (>= 4.5), teks tombol utama vs aksen 4.6–9.5, teks tombol sekunder vs surface 4.2–7.5, garis kartu/divider terlihat, tombol nonaktif jelas berbeda; kontrol membuktikan #EEEEEE lama TIDAK terbaca di tema Gelap (rasio 1.1) dan latar baru terbaca (17.2).
+- Catatan jujur — 5 cek regresi lama sempat FAIL saat pertama dijalankan dan BUKAN regresi fungsi: (1) LanguageRefreshTest 1 cek + PerScreenLogTest 1 cek memakai pencocokan substring "tvLog" yang kini ikut menangkap `tvLogHeader` baru yang sah — diperbaiki jadi pencocokan ID persis (batas kata); (2) PerScreenLogTest 3 cek menegaskan latar log #EEEEEE hardcode — ekspektasi lama itu justru bug yang diperbaiki v3.4, jadi cek diperbarui ke "tanpa background hardcode + ThemeManager menangani ketiga log". Setelah perbaikan tes: LanguageRefreshTest 64/64 ALL OK, PerScreenLogTest 127/127 ALL OK.
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek), LanguageRefreshTest (64 cek), PerScreenLogTest (127 cek).
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 25/3.4, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; dekripsi offline `assets/dex.enc` membuktikan dex asli valid (magic `dex\n037`, 1.587.092 byte) dan mengandung referensi GradientDrawable/StateListDrawable/setCornerRadius/setStroke dari ThemeManager baru.
+- BELUM diuji di HP sungguhan: penilaian "bagus/elegan" tetap di HP user (screenshot membantu) — buka aplikasi, periksa ketiga layar + drawer + tema Terang/Gelap/custom (semua harus rapi dan terbaca), lalu jalankan satu alur (mis. Protector R8) untuk memastikan fungsi tidak berubah. Itu pembuktian sesungguhnya.
+
+## v3.3 — Log PER LAYAR (Dex & Protector dapat log sendiri)
+
+- Permintaan user 2026-12-11: layar Dex dan Protector belum punya tampilan Log seperti layar Libil2cpp. Log harus PER LAYAR, BUKAN satu log yang sama: log Libil2cpp hanya menampilkan progress Libil2cpp, log Dex hanya Dex, log Protector hanya Protector.
+- Layout: bagian Log baru di bawah `scrollDex` dan `scrollProtector` — header "Log" (`tvDexLogHeader`/`tvProtLogHeader`, string baru `log_header`, paritas id=en) + TextView `tvDexLog`/`tvProtLog` dengan gaya SAMA PERSIS seperti `tvLog` (12sp, monospace, background #EEEEEE, padding 8dp).
+- MainActivity: 3 TextView log + 3 buffer penampung (`logBuffer`/`logDexBuffer`/`logProtBuffer`, pola v2.7) + 3 method (`log`/`logDex`/`logProt`) lewat satu penyalur `logTo(target, s)` (runOnUiThread + null-safe). `log()` lama kini mendelegasikan ke `logTo(LOG_LIBIL2CPP)`.
+- Routing: 63 pemanggilan `log()` dialihkan — 24 di 5 method alur Dex (`doDexCopyPicked`, `doDexScan`, `doDexExport`, `doDexCopyZip`, `doDexRebuild`, termasuk callback DexExporter/SmaliHelper) menjadi `logDex()`; 39 di 16 method alur Protector (`doProt*`, `runProt*`, `protRebuild*`, `finishProtBuild`, termasuk callback DexObfuscator) menjadi `logProt()`. Audit membuktikan TIDAK ADA lagi `log()` langsung di method Dex/Protector.
+- Method bersama diberi parameter `logTarget` (0=Libil2cpp, 1=Dex, 2=Protector) dari tombol layar pemanggil: `doSign`, `doSave`, `doInstall`, `openSystemInstaller`, `saveToModdingGames`, `recoverBundleFromPicked`, `extractBundleIfNeeded`. `PendingSave` membawa `logTarget` (konstruktor 4-arg; konstruktor lama default 0) supaya retry simpan tertunda + pesan picker SAF di `onActivityResult` masuk ke log layar asal simpan. Status install di `onResume` dirutekan via `last_install_log_target` yang disimpan `doInstall` di SharedPreferences. TIDAK memakai field global "layar aktif" (rapuh bila user pindah layar saat background task jalan).
+- Header "Log" baru masuk ke `refreshLanguage()` v3.2. `refreshTheme()` tidak perlu diubah (tvLog tidak ditangani khusus — `ThemeManager.applyTheme` menyusuri hierarki, log baru ikut ter-tema sama). `resetToInitialState()` tidak membersihkan log manapun — SAMA seperti tvLog sejak v2.1 (log adalah riwayat, bukan state alur). Pesan startup aplikasi (migrasi folder, pulihkan SAF) tetap ke log Libil2cpp. Fungsi dan alur TIDAK berubah.
+
+## Verifikasi v3.3
+
+- PerScreenLogTest baru (`test/PerScreenLogTest.java`): ALL OK (125 cek) — (a) simulasi routing logTo(): pesan Dex hanya di log Dex, Protector hanya di Protector, Libil2cpp hanya di Libil2cpp; buffer pra-view + flush ketiga buffer; method bersama dengan logTarget dari tombol Dex/Protector; retry pending-save Dex; status install onResume dari layar Dex; (b) statis: layout kedua log baru + gaya sama seperti tvLog + posisi di ScrollView yang benar; string `log_header` ada id+en dan paritas penuh; `logDex`/`logProt`/`logTo` ada; TIDAK ADA `log()` langsung di 5 method Dex + 16 method Protector; callback dialihkan; method bersama berparameter logTarget; tombol memberi target yang benar; PendingSave membawa logTarget; refreshLanguage mencakup kedua header baru; reset memperlakukan ketiga log sama seperti tvLog.
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest, FakeDexTest, PairipTest, ObfuscatorTest, LanguageRefreshTest.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 24/3.3, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK.
+- BELUM diuji di HP sungguhan: Dex -> Export/Rebuild -> pesan HANYA muncul di log Dex; Protector -> Build -> pesan HANYA muncul di log Protector; Libil2cpp -> Rebuild -> pesan HANYA muncul di log Libil2cpp. Itu pembuktian sesungguhnya.
+
+## v3.2 — Ganti Bahasa TANPA recreate() (progress tidak lagi berhenti)
+
+- Laporan HP user 2026-12-11: saat progress apapun sedang berjalan (Libil2cpp, Dex, Protector), ganti bahasa membuat progress TIBA-TIBA BERHENTI dan tampilan kembali seperti awal buka aplikasi. Penyebab PASTI (arsitektur): `setAppLanguage()` memanggil `recreate()` — Activity dihancurkan + dibuat ulang, semua field state di memori (target, hasil extract, status patch, state Protector/Dex, posisi spinner, progress) HILANG dan background thread yang sedang berjalan (runBg) kehilangan Activity-nya.
+- Perbaikan: `setAppLanguage()` kini menyimpan pilihan bahasa + `applyLocale()` ke resources Activity yang sedang jalan + `refreshLanguage()` menyetel ulang semua teks statis dari resources bahasa baru — TANPA recreate(). Activity, state, dan background thread tetap hidup. Jalur onCreate (`applySavedLanguage()` sebelum setContentView) TIDAK berubah — bahasa tersimpan tetap diterapkan saat aplikasi dibuka berikutnya.
+- `refreshLanguage()` (baru): judul top bar sesuai layar aktif (pola showScreen, tanpa scroll ulang) + judul aplikasi, 8 item drawer, semua header/label/tombol/hint ketiga layar (Libil2cpp, Dex, Protector), indikator izin (panggil `updatePermStatus()`), gerbang Fitur 2 (panggil `updateSearchGate()`), dan kelima Spinner (adapter dibuat ulang dengan string bahasa baru, posisi terpilih dipertahankan via helper `rebuildSpinnerAdapter()` — simpan posisi, ganti adapter, kembalikan posisi; `setSelection` memicu listener OnItemSelected yang menjaga field `protModePosition`, jadi doProtBuild tetap membaca mode yang dipilih user). Supaya semua teks statis bisa di-refresh, 34 TextView di layout yang tadinya tanpa ID diberi ID (`tvAppSubtitle`, `tvStep1Title`, `tvFeature1Title`, `tvDexTitle`, `tvProtTitle`, `tvDrawerTitle`, dst. — termasuk 3x `step_b_title`/`save_button` satu per layar).
+- Yang SENGAJA tidak disentuh refreshLanguage: isi EditText (hanya hint-nya yang di-refresh), isi log (tvLog), teks hasil/status DINAMIS (tvTarget, tvResult, tvSignStatus, tvStepStatus, tvProtResult, tvDexResult dkk. — itu riwayat, biarkan dalam bahasa lama sampai diperbarui alur berikutnya), ProgressBar + nilai progress, status enabled/disabled tombol, semua field state alur, background thread, dan perilaku drawer.
+- Kecil, sekalian: `refreshTheme()` kini juga `notifyDataSetChanged()` untuk `protModeAdapter`/`protSignSchemeAdapter` (sebelumnya tertinggal — tema tidak ikut ter-refresh di Spinner Protector). Helper array Spinner di-extract (`buildSignSchemes()`/`buildPatchTypes()`/`buildProtModes()`) dipakai onCreate + refreshLanguage supaya sumber stringnya sama.
+
+## Verifikasi v3.2
+
+- LanguageRefreshTest baru (`test/LanguageRefreshTest.java`): ALL OK (64 cek) — (a) simulasi rebuild adapter Spinner: posisi 0–5 Mode Protect (termasuk FakeDex=1, Pairip=2) + skema Sign default 3 dan posisi 7 bertahan; clamp bila array baru lebih pendek; (b) simulasi ganti bahasa saat progress berjalan: pola LAMA (kontrol) recreate() + state hilang, pola BARU tanpa recreate + state/progress/background thread tetap + isi EditText tetap + hanya hint berubah; (c) statis: setAppLanguage tanpa recreate() (juga tidak ada lagi recreate() di kode produksi di luar komentar), refreshLanguage ada + memanggil updatePermStatus()/updateSearchGate() + tidak menyentuh tvLog/state alur/isi EditText/recreate/setContentView/resetToInitialState, kelima Spinner dibuat ulang via rebuildSpinnerAdapter (baca posisi dulu, kembalikan setelah ganti adapter), cakupan penuh — SEMUA 86 view teks/hint statis ber-ID di layout tercakup refreshLanguage (kecuali allowlist dinamis yang memang sengaja tidak disentuh).
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek), ObfuscatorTest (50 cek).
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 23/3.2, package `com.moddingtools.patcher`, label "Modding Tools" id+en; `unzip -t` OK; `zipalign -c 4` OK; dexdump dex asli membuktikan `refreshLanguage`, `rebuildSpinnerAdapter`, `setAppLanguage` ada di APK.
+- BELUM diuji di HP sungguhan: pilih target MBS -> mulai Rebuild/Build -> saat progress berjalan, buka drawer -> Bahasa -> pilih English -> progress HARUS terus berjalan, layar TIDAK reset, teks statis berubah ke English; ulangi kembali ke Indonesia. Itu pembuktian sesungguhnya.
+- Catatan untuk v3.3 (log per layar — SUDAH direncanakan, dikerjakan setelah v3.2): header "Log" baru di layar Dex/Protector HARUS masuk ke refreshLanguage() — saat ini header itu belum ada (log Dex/Protector baru dibuat di v3.3), jadi tidak ada yang tertinggal di v3.2.
+
+## v3.1 — Mode Protect Obfuscator + Obfuscator OLLVM (bagian 4, TERAKHIR)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v3.1.apk` (v3.0 TIDAK ditimpa)
+- Package: `com.moddingtools.patcher`, versionCode 22, versionName 3.1, minSdk 24, targetSdk 34.
+- Ukuran APK final: 1.696.476 byte
+- MD5: `0b851367a541e04490a030e53c60709a`
+- SHA-256: `1e2805c4fedd12dde705882a493d0df93ef98222af27583703f3e75916499290`
+- Keystore sama — sertifikat TIDAK berubah (SHA-256 `3517D5C7...FBD0F5`).
+- **SEMUA 6 mode Protect kini dibangun:** R8 Obfuscate, FakeDex, Pairip, Semuanya, Obfuscator OLLVM, Obfuscator.
+
+- Mode Obfuscator dan Obfuscator OLLVM di layar Protector kini BENAR-BENAR mem-build APK terproteksi (sebelumnya pesan "segera hadir"). "Semuanya" kini menjalankan R8 Obfuscate -> Pairip -> Obfuscator -> OLLVM-strip -> FakeDex DALAM URUTAN ITU (semua yang mengubah dex selesai SEBELUM FakeDex mengenkripsinya; OLLVM-strip mengubah .so — .so TIDAK dienkripsi FakeDex). Mode R8, FakeDex, dan Pairip saja TIDAK berubah.
+- **Obfuscator (StringObfuscator + helper StrDec):** untuk tiap dex target, string KONSTANTA di kode method (`const-string` / `const-string/jumbo`) dienkripsi XOR (byte UTF-8 XOR kunci 4 byte per-build, lalu hex — string hasil murni `[0-9a-f]`, aman di string pool) dan tiap instruksi diganti panggilan `StrDec.d(String)`; helper `com.moddingtools.protector.obfuscator.StrDec` (template dari asset `obf-stub.dex`, dikompilasi sekali saat build aplikasi — build.sh langkah 4f) disuntikkan ke dex yang sama dengan method yang diubah, kunci per-build diganti di field `KEY` (placeholder `0x4F424653` = "OBFS"). PENGECUALIAN (tidak dienkripsi — bila ragu, dilewati): string kosong; nama class dari manifest/refleksi (dot + descriptor), nama method native, string di annotation, string di switch payload / static initializer, string milik helper sendiri. Jumlah dienkripsi vs dilewati dicatat di log. Dex tanpa const-string aman dikembalikan byte-identik (bukan gagal). Mesin tulis-ulang dex pola PairipInjector (DexBackedDexFile -> DexBuilder, tiap instruksi ditulis ulang; annotation/encoded value disalin identitas). Dua bug nyata ditemukan prototipe dan diperbaiki: (1) branch widening — `goto` 8-bit meluber setelah penyisipan panggilan dekripsi (offset 134) -> loop fixpoint yang melebarkan goto -> goto/16 -> goto/32 dan if-* -> if terbalik + goto/32; invoke-static pakai 35c (register <=15) atau 3rc/range (>15); const-string pengganti selalu 31c/jumbo; (2) d8 menyimpan `KEY` di `<clinit>` (const 31i), bukan nilai awal field — penggantian menangani keduanya (field + const di method helper saja).
+- **Obfuscator OLLVM (SoStripper) — BATAS JUJUR:** OLLVM penuh adalah tool COMPILE-TIME untuk source C/C++ dan TIDAK BISA mengubah .so yang sudah dikompilasi di HP. Yang dilakukan di HP: strip symbol table `.symtab` + section `.debug_*` dari .so target (via parser ELF yang sudah ada — `ElfParser.java`; `.dynsym`/`.dynstr` TIDAK disentuh, kode TIDAK disentuh). Bila .so sudah di-strip -> laporan "sudah bersih, tidak ada yang dihapus" dan Build tetap berhasil. Label mode di UI dan string hasil menyebut ini "Strip Simbol/Debug .so (batas OLLVM di HP)" — BUKAN OLLVM penuh. Mode OLLVM saja: tiap .so di tiap APK dalam target (base + split) di-strip; APK hasil utama = APK dengan byte .so ter-strip terbanyak; bila utama adalah split, hasil masuk alur Sign + Simpan sebagai mod split (nama `<base>-mod-split_config...apk`) dan APK .so lain yang ikut ter-strip di-sign V1+V2 dengan kunci protector yang sama lalu disalin ke folder "Modding Tools" (kegagalan salin hanya di-log, tidak menggagalkan build).
+- `doProtBuild` direstrukturisasi: jalur Obfuscator saja (`runProtObfuscatorOnly` + `runProtObfuscatorOnDexes`, satu kunci acak per Build untuk semua dex), jalur OLLVM saja (`runProtOllvmOnly` + `runProtOllvmStrip`, helper `protInnerApks()` + `protRebuildSoChain(...)` + `loadProtKeepSet()`), rantai Semuanya kini 5 langkah (file sementara baru `prot-obf-tmp.apk`). Hasil keduanya masuk ke alur Sign V1–V4 + Simpan yang sudah ada.
+- Batas: enkripsi string adalah obfuscation ringan (kunci ada di APK); strip .so hanya menghapus simbol/debug, bukan mengubah kode; cek Pairip tetap client-side. Tidak ada bypass lisensi/PairIP, anti-cheat, atau anti-tamper.
+
+## Verifikasi v3.1
+
+- ObfuscatorTest baru (`test/ObfuscatorTest.java`): ALL OK (50 cek) — (a) Obfuscator pada classes.dex MBS: 28.915 string dienkripsi, 536 dilewati, helper StrDec ada + KEY terganti kunci build, placeholder hilang, panggilan StrDec.d == encrypted (28.915), round-trip dekripsi sample hex -> "_BOUNDARY", SEMUA 8 const-string skip-set tetap polos (0 bocor sebagai hex), 85.507 target cabang + try block valid, stub dex sendiri dikembalikan byte-identik (0 dienkripsi), rebuild + sign V1+V2 OK; (b) OLLVM-strip: .so sintetik (gcc -g) kehilangan 8 section (1.780 byte: .symtab/.strtab/.debug_*) dan mengecil 16.560 -> 14.780 byte tapi tetap valid (ElfParser + readelf), .so hasil strip di dalam APK = .so hasil strip langsung, libil2cpp.so MBS sudah bersih (alreadyClean, ukuran tidak berubah); (c) rantai Semuanya (R8 -> Pairip -> Obfuscator -> OLLVM -> FakeDex): 64.900 string dienkripsi dalam rantai, blob terdekripsi byte-identik dengan dex OBFUSCATOR, dex hasil dekripsi berisi PairipCheck + hook onCreate + StrDec + 26.439 panggilan StrDec.d + class ter-obfuscate R8 (mis. `Laavc;`), sidik jari Pairip bisa dipulihkan dari string terenkripsi (dekripsi hex 128 char), manifest android:name = stub FakeDex, classes.dex hasil kecil (fake 9.936 byte), sign V1+V2 OK.
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek), FakeDexTest (39 cek), PairipTest (51 cek).
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 22/3.1, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; `assets/obf-stub.dex` ada (1.584 byte, 1 class StrDec); `assets/fd-stub.dex` (9.936 byte) dan `assets/pairip-stub.dex` (4.028 byte) tetap ada.
+- BELUM diuji di HP sungguhan: Protector -> pilih .apks MBS -> Mode Obfuscator -> Build -> Sign -> Simpan -> install hasil dari file manager -> game HARUS terbuka normal; ulangi untuk OLLVM dan Semuanya. Itu pembuktian sesungguhnya.
+
+## v3.0 — Mode Protect Pairip (bagian 3)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v3.0.apk` (v2.9 TIDAK ditimpa)
+- Package: `com.moddingtools.patcher`, versionCode 21, versionName 3.0, minSdk 24, targetSdk 34.
+- Ukuran APK final: 1.671.835 byte
+- MD5: `85a744678c1b4027c5357e43d9988372`
+- SHA-256: `1dad8d67cbb1b62b28f789ef028f651318db79dc5fb4f1cf5ad398fc99e68ee2`
+- Keystore sama — sertifikat TIDAK berubah (SHA-256 `3517D5C7...FBD0F5`).
+
+## v3.0 — Mode Protect Pairip (bagian 3)
+
+- Mode Pairip di layar Protector kini BENAR-BENAR mem-build APK terproteksi (sebelumnya pesan "segera hadir"). "Semuanya" kini menjalankan R8 Obfuscate -> Pairip -> FakeDex DALAM URUTAN ITU (Pairip menyuntik ke dex SEBELUM FakeDex mengenkripsinya; R8 dulu supaya class cek tidak ikut di-rename). Mode R8 dan FakeDex saja TIDAK berubah. Obfuscator OLLVM / Obfuscator (bagian 4) TETAP "segera hadir".
+- **BUKAN PairIP asli — pernyataan jujur:** PairIP adalah pembungkus Google Play yang hanya dipasangkan Play saat aplikasi diterbitkan di Play Store; target Protector disebar sebagai APK sideload, jadi tidak ada SDK/kunci PairIP yang bisa dipasang. Yang dibangun di sini adalah padanannya yang bisa dibuat sendiri: cek signature runtime yang disuntikkan ke APK target (logika mengikuti SignatureCheck v2.5 aplikasi ini).
+- Cara kerja: (1) `AxmlEditor.getLauncherActivity()` (baru) membaca Activity launcher (MAIN/LAUNCHER) dari manifest target — MBS: `com.unity3d.player.UnityPlayerActivity`; activity-alias didukung (yang di-hook targetActivity-nya). (2) `PairipInjector` (baru) menambahkan class `com.moddingtools.protector.pairip.PairipCheck` (template dari asset `pairip-stub.dex`, dikompilasi sekali saat build aplikasi — build.sh langkah 4e) ke dex yang berisi Activity launcher, dengan placeholder sidik jari diganti sidik jari SHA-256 sertifikat kunci signing protector (kunci di `getFilesDir()/signing` — kunci YANG SAMA dipakai langkah Sign, jadi APK hasil hanya mau jalan bila ditandatangani kunci itu). (3) Panggilan `PairipCheck.check(this)` disuntikkan sebagai instruksi PERTAMA `onCreate(Bundle)` Activity launcher — tanpa edit manifest. Saat target dibuka: signature cocok -> lanjut; signature terbukti beda -> Toast + RuntimeException (target berhenti); signature tidak bisa dibaca -> fail-open (log + lanjut), sama seperti v2.5.
+- Mesin tulis-ulang dex (PairipInjector): pola DexObfuscator (DexBackedDexFile -> DexBuilder) dengan pemetaan IDENTITAS (tidak ada rename). Instruksi TIDAK bisa disalin mentah — prototipe membuktikan salinan mentah gagal `ClassCastException: DexBackedMethodReference` saat DexWriter menulis, jadi tiap instruksi ditulis ulang seperti DexObfuscator. Hook: invoke-static 35c (3 code unit) di awal onCreate; try block digeser +3 code unit (start + handler); branch aman karena offset relatif; debug info dibuang (seperti DexObfuscator/R8); register count tidak berubah (p0 dipakai ulang). Placeholder diganti di 2 tempat (const-string di `matches()` + nilai awal field `EXPECTED_SHA256`); bila penggantian 0x -> build DIBATALKAN (bukan diam-diam). Launcher tidak ditemukan / onCreate abstract/native/tanpa implementasi -> build DIBATALKAN dengan pesan jelas.
+- `doProtBuild` direstrukturisasi: jalur Pairip saja (`runProtPairipOnly` + `runProtPairipOnDexes`), rantai Semuanya kini R8 -> Pairip -> FakeDex (file sementara baru `prot-pairip-tmp.apk`), `protRebuildDexChain` kini menerima APK dasar sebagai parameter. Hasil Pairip masuk ke alur Sign V1–V4 + Simpan yang sudah ada.
+- Batas: Pairip butuh .dex dan manifest di APK yang SAMA (seperti FakeDex) — bila .dex ada di split sementara manifest di base, build DITOLAK dengan pesan jelas (kasus MBS lolos: dex di base.apk; UnityPlayerActivity ada di classes3.dex). Cek client-side bisa dihapus analis serius — menghambat bungkus-ulang kasual, BUKAN perlindungan mutlak. Sidik jari sertifikat BUKAN rahasia (bersifat publik).
+
+## Verifikasi v3.0
+
+- PairipTest baru (`test/PairipTest.java`): ALL OK (51 cek) — (a) getLauncherActivity(manifest MBS) = com.unity3d.player.UnityPlayerActivity (ground truth aapt2); (b) Pairip build pada base.apk MBS: dex launcher = classes3.dex (index 2), class PairipCheck ada di dex hasil (7088 class = asli + 1), onCreate diawali invoke-static PairipCheck.check(Context), instruksi kedua = instruksi asli pertama (CONST_4), register count tidak berubah, placeholder HILANG dari string pool, sidik jari ada di string pool, field EXPECTED_SHA256 = sidik jari kunci signing, matches() memuat const-string sidik jari; (c) logika cek murni (pola SignatureCheckTest): matches lolos bila cocok, gagal bila beda/kosong/null, sha256Hex nilai standar; (d) rebuild + sign V1+V2 OK (verifySchemes v1+v2 true); (e) rantai Semuanya (R8 -> Pairip -> FakeDex): blob terdekripsi byte-identik dengan dex PAIRIP, dex hasil dekripsi berisi PairipCheck + hook onCreate, 7066 class ter-obfuscate (descriptor berubah), manifest android:name = stub FakeDex, classes.dex hasil kecil (fake 9.936 byte).
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest, FakeDexTest.
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 21/3.0, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; `assets/pairip-stub.dex` ada (4.028 byte, 1 class PairipCheck).
+- BELUM diuji di HP sungguhan: Protector -> pilih .apks MBS -> Mode Pairip -> Build -> Sign -> Simpan -> install hasil dari file manager -> game HARUS terbuka normal; uji negatif — APK hasil di-sign ulang kunci lain HARUS menolak jalan. Itu pembuktian sesungguhnya.
+
+## v2.9 — Mode Protect FakeDex (bagian 2)
+
+- Mode FakeDex di layar Protector kini BENAR-BENAR mem-build APK terproteksi (sebelumnya pesan "segera hadir"). "Semuanya" kini menjalankan R8 Obfuscate DULU lalu FakeDex pada hasilnya. Mode R8 saja TIDAK berubah. Pairip (bagian 3) dan Obfuscator OLLVM / Obfuscator (bagian 4) TETAP "segera hadir".
+- Cara kerja (mengikuti pola fake dex aplikasi ini sendiri sejak v2.4, tapi untuk APK TARGET): semua .dex target dienkripsi AES-256-CBC (kunci + IV acak per build) menjadi `assets/fakedex/dexN.enc` (format sama seperti dex.enc v2.4: 16 byte pertama = IV); `classes.dex` diganti fake dex kecil (9.936 byte, 3 class: `FdApplication`, `FdBootstrap`, `FdInjector`, package `com.moddingtools.protector.fakedex`); `AndroidManifest.xml` diubah supaya `android:name` application menjadi `FdApplication`; `assets/fakedex/config.txt` berisi kunci (hex, di-XOR 0x5A seperti DexKey v2.4) + nama Application asli + jumlah dex. Saat game dibuka, stub mendekripsi semua dex ke folder privat, menyuntikkannya ke PathClassLoader via refleksi DexPathList (teknik sama seperti DexInjector v2.4), lalu mendelegasikan ke Application asli bila ada (attach + onCreate + forward lifecycle — BEST-EFFORT; instance terdaftar di sistem tetap stub).
+- File baru: `AxmlEditor.java` (editor binary AndroidManifest murni Java — string pool UTF-8/UTF-16, ganti atribut bila sudah ada, TAMBAH atribut bila belum ada; kasus MBS: application TIDAK punya android:name jadi atribut ditambah), `FakeDexBuilder.java` (enkripsi + rakit APK hasil), `prot-stub-src/com/moddingtools/protector/fakedex/` (`FdApplication`, `FdBootstrap`, `FdInjector`). Stub dikompilasi SEKALI saat build aplikasi (build.sh langkah 4d, javac + d8) dan disimpan sebagai asset `assets/fd-stub.dex` — TIDAK ada compiler di HP, jadi data per-target (kunci + nama Application asli) dibaca stub saat runtime dari `config.txt`, BUKAN dibakar sebagai konstanta dex (perilaku runtime sama; keputusan desain ini dicatat jujur di sini).
+- `doProtBuild` direstrukturisasi: jalur FakeDex saja (`runProtFakeDexOnly`), rantai R8 (`protRebuildDexChain`, dipakai mode R8 dan Semuanya), dan penutup bersama (`finishProtBuild` — isi field Sign/Save yang sama). Hasil FakeDex masuk ke alur Sign V1–V4 + Simpan yang sudah ada.
+- Batas: FakeDex butuh .dex dan manifest di APK yang SAMA — bila .dex ada di split sementara manifest di base, build DITOLAK dengan pesan jelas (kasus MBS lolos: dex di base.apk). Injeksi DexPathList tergantung versi Android (caveat sama seperti bootstrap v2.4). Kunci AES ada di dalam APK hasil (XOR ringan) — hanya menghambat dekompilasi kasual.
+- Bug yang ketemu saat uji: `AxmlEditor` versi pertama menghasilkan string pool yang ukurannya bukan kelipatan 4 — aapt2 menolak ("not on an integer boundary"). Penyebab: pool asli punya 2 byte padding di ujung data yang tidak ikut saat rebuild. Perbaikan: pad ujung data pool dengan nol sampai ukuran chunk kelipatan 4. APK v2.9 final sudah di-build ULANG dengan perbaikan ini (MD5 di atas adalah MD5 build ulang).
+
+## Verifikasi v2.9
+
+- FakeDexTest baru (`test/FakeDexTest.java`): ALL OK (39 cek) — (a) AXML editor pada manifest base.apk MBS asli: atribut android:name DITAMBAH (hadName=false), aapt2 dump xmltree mengonfirmasi nama stub + entry lain utuh (10 activity, UnityPlayerActivity ada); kasus GANTI (edit kedua) original = stub pertama; (b) FakeDex build: classes.dex hasil 9.936 byte, blob dex0-2.enc + config.txt ada, TIDAK ada dex asli tersisa, manifest android:name = stub, dekripsi offline tiap blob byte-identik dengan dex asli; (c) dexdump + DexInfo.parse: fake dex HANYA 3 class stub, tidak ada nama class target bocor; (d) sign V1+V2 OK (verifySchemes v1+v2 true); (e) rantai Semuanya (R8 -> FakeDex): blob terdekripsi byte-identik dengan dex OBFUSCATE, manifest tetap stub.
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest, ProtectorThreadTest (28 cek).
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 20/2.9, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; dexdump `assets/fd-stub.dex` = 3 class stub.
+- BELUM diuji di HP sungguhan: Protector -> pilih .apks MBS -> Mode FakeDex -> Build -> Sign -> Simpan -> install hasil dari file manager -> game HARUS terbuka normal. Itu pembuktian sesungguhnya — delegasi Application + injeksi DexPathList hanya bisa dibuktikan di perangkat.
+
+## v2.8 — Perbaikan 2 bug layar Protector (thread UI)
+
+- Laporan HP user (screenshot v2.7): (1) tekan "PILIH TARGET" langsung muncul Toast "Gagal: Only the original thread that created a view hierarchy can touch its views." dan target tidak pernah ter-scan; (2) Mode Protect tidak bisa diubah dari R8 ke FakeDex — selalu kembali jadi R8.
+- Penyebab PASTI: `onActivityResult` menjalankan `doProtCopyPicked()` lewat `runBg` (background thread). Di dalamnya ada SATU sentuhan View langsung yang tidak dibungkus: `spProtMode.setSelection(0)` — semua sentuhan View lain di method itu sudah memakai helper aman (`setEnabledOnUi` / `setText`). `Spinner.setSelection` dari background thread melempar `CalledFromWrongThreadException` SETELAH sempat mengubah `mSelectedPosition` jadi 0 — jadi (a) exception ditangkap catch -> Toast "Gagal: ..." dan method berhenti SEBELUM `doProtScan()` dipanggil (bug 1), dan (b) pilihan FakeDex user diam-diam kembali ke R8 (bug 2).
+- Perbaikan: (1) helper baru `setSelectionOnUi(Spinner, int)` (pola sama seperti `setEnabledOnUi`: `runOnUiThread` + null check) — `doProtCopyPicked` kini memakai helper itu; (2) `OnItemSelectedListener` baru di `spProtMode` (onCreate) menjaga field `protModePosition` — `doProtBuild` tidak lagi membaca Spinner langsung dari background thread, hanya baca field; (3) audit seluruh alur Protector + Dex + Libil2cpp yang jalan di background thread (`doProtCopyPicked`, `doProtScan`, `doProtBuild`, `doDexCopyPicked`, `doDexCopyZip`, `doCopyPicked`, `doRebuild`, `doSign`, `doSave`, `resetToInitialState`): sentuhan View langsung yang ditemukan HANYA baris di atas — yang lain sudah lewat helper `*OnUi` / `runOnUiThread` (termasuk `resetToInitialState`, `doSave`, `showScreen`, dan `etOffset.setText` di `doSearch` yang sudah dibungkus `runOnUiThread`).
+- Reset mode ke R8 saat target baru dipilih itu MEMANG disengaja (desain) dan DIPERTAHANKAN — hanya cara eksekusinya yang diperbaiki (lewat UI thread). Jadi: pilih target dulu (mode kembali ke R8), BARU pilih mode (mis. FakeDex), lalu Build.
+- Mode FakeDex/Pairip/OLLVM/Obfuscator TETAP "segera hadir" di bagian 2/3/4 — TIDAK diimplementasikan di v2.8.
+
+## Verifikasi v2.8
+
+- ProtectorThreadTest baru (`test/ProtectorThreadTest.java`): ALL OK (28 cek) — simulasi pola LAMA melempar + merusak posisi + menggagalkan scan; pola BARU tidak melempar + scan jalan + mode FakeDex bertahan sampai Build + reset ke R8 untuk target baru tetap terjadi; cek statis: helper ada, doProtCopyPicked memakai helper tanpa setSelection langsung, doProtBuild tidak baca Spinner, listener menjaga field, audit 3 method Protector bebas sentuhan View langsung.
+- Regresi: ALL OK — ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest.
+- APK final (statis): `apksigner verify` v2/v3 true; `aapt2 dump badging` 19/2.8, package `com.moddingtools.patcher`, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; dexdump membuktikan method yang diubah ada di APK.
+- BELUM diuji di HP sungguhan: pilih target Protector tanpa Toast error + daftar .dex muncul + ganti mode ke FakeDex bertahan + Build FakeDex menampilkan pesan "segera hadir" — itu tugas uji HP v2.8.
+
+## v2.7 — Rename package di dalam file dex: com.moddinggames.patcher -> com.moddingtools.patcher
+
+- Permintaan user: rename "moddinggames" jadi "moddingtools" di dalam file dex.
+- Yang di-rename: direktori `src/com/moddinggames/patcher/` -> `src/com/moddingtools/patcher/` (24 file) dan `stub-src/com/moddinggames/patcher/` -> `stub-src/com/moddingtools/patcher/` (9 file: StubApplication, DexBootstrap, DexInjector, DexKey, SignatureCheck + 4 class umpan); SEMUA deklarasi `package` + import + string `com.moddinggames.patcher` (InstallReceiver action `...INSTALL_STATUS`, ModFileProvider authority `...files`, DexBootstrap `Class.forName("...MainActivity")`, komentar di DexInfo/DexExporter/ModFileProvider, header perintah compile di test); 17 file test/ (import); AndroidManifest.xml (atribut `package`, action InstallReceiver, authorities provider); build.sh (path BuildInfo.java/R.java/R8/DexKey, OUT_APK, `--version-code 18 --version-name 2.7`); proguard-rules.pro (3 keep rule komponen manifest).
+- Password keystore ikut diganti `moddinggames` -> `moddingtools` (keytool `-storepasswd`; keystore PKCS12 jadi key password ikut jadi password baru — `-keypasswd` tidak didukung PKCS12, tidak diperlukan). Password BUKAN bagian sertifikat: sidik jari SHA-256 sertifikat TIDAK BERUBAH (terverifikasi `apksigner verify --print-certs` di APK final). Password baru juga dipakai di SignatureCheckTest.java:84. Sertifikat DN tetap `CN=Modding Games, O=Modding Games, C=ID` (terpatri di sertifikat saat dibuat — menggantinya butuh kunci baru dan akan mengubah sidik jari, jadi TIDAK diubah).
+- Migrasi folder v2.6 (OLD_PUBLIC_FOLDER "Modding Games") TETAP dipertahankan — tidak disentuh. Folder eksternal "Modding Tools" tetap sama.
+- Verifikasi: grep `moddinggames` di src/ + stub-src/ + test/ + AndroidManifest.xml + res/ + build.sh + proguard-rules.pro = 0; `aapt2 dump badging` 18/2.7 package `com.moddingtools.patcher` label "Modding Tools"; `apksigner verify` OK v2/v3 true; dexdump fake dex = 9 class `Lcom/moddingtools/patcher/*` (StubApplication, SignatureCheck, DexBootstrap, DexInjector, DexKey + 4 umpan), 0 string `moddinggames`; dex asli hasil dekripsi dex.enc (magic `dex\n037`) berisi class `Lcom/moddingtools/patcher/*` (MainActivity/InstallReceiver/ModFileProvider), 0 `moddinggames`.
+- Regresi: ParserTest ALL OK, RvaResolverTest ALL OK (get_Money RVA `0x241FB38` tetap cocok), DexExportTest ALL OK, DexObfuscatorTest ALL OK.
+- Bagian HISTORIS PATCH_NOTES (v1.0–v2.6) sengaja tetap menyebut package lama — itu catatan sejarah, bukan kode.
+
+### KONSEKUENSI (sudah dijelaskan ke user)
+- Package baru = Android menganggapnya aplikasi BERBEDA: v2.7 TIDAK menimpa v2.6, terinstall berdampingan; user harus uninstall aplikasi lama manual.
+- Keystore SAMA -> sertifikat SAMA -> cek signature v2.5 tetap lulus.
+- Data aplikasi TIDAK pindah (data dir baru `/data/data/com.moddingtools.patcher`): tema/bahasa kembali default, SAF tree URI harus dipilih ulang, kunci signing mod dibuat baru (mod lama harus di-uninstall dulu sebelum mod baru bisa menimpanya).
+- Folder eksternal "Modding Tools" TETAP SAMA (penyimpanan luar) — file di sana aman.
+
+### PERBAIKAN CRASH STARTUP v2.6 (di-build ulang ke v2.7 ini, sebelum dikirim)
+- Laporan HP: v2.6 crash/force close sehabis dibuka, padahal v2.4 & v2.5 BISA dibuka — jadi bootstrap fake dex + cek signature TIDAK bersalah.
+- Penyebab PASTI (review kode): `MainActivity.onCreate` memanggil `migratePublicFolder()` SEBELUM `tvLog = findViewById(R.id.tvLog)`; migrasi memanggil `log()` bila folder lama "Modding Games" ada (di HP user ADA, pemakai sejak v1.0) dan/atau SAF tree URI lama tersimpan; `log()` memakai `runOnUiThread` + `tvLog.append(...)` TANPA null check — `runOnUiThread` mengeksekusi Runnable SECARA LANGSUNG bila sudah di UI thread (onCreate jalan di UI thread) — jadi `tvLog.append` kena NullPointerException saat tvLog masih null; catch di migrasi memanggil `log(...)` lagi tanpa pelindung — NPE kedua TIDAK tertangkap -> force close di onCreate. `restoreSafTreeUri()` (v1.9) punya pola yang sama tapi catch-nya menelan exception, itu kenapa v2.5 selamat.
+- Perbaikan (3 lapis):
+  1. `log()` null-safe: di dalam Runnable, cek `if (tvLog != null)` sebelum `tvLog.append(...)`; bila tvLog null, pesan ditampung ke buffer `logBuffer` (field `StringBuilder` baru) supaya tidak hilang; saat tvLog pertama kali di-assign di onCreate, isi buffer di-flush ke tvLog. Ini melindungi SEMUA pemanggilan log() sebelum tvLog siap, bukan hanya migrasi.
+  2. `migratePublicFolder()` + `restoreSafTreeUri()` di onCreate dipindah ke SETELAH semua findViewById view utama (setelah `tvLog = findViewById(R.id.tvLog)` + flush buffer).
+  3. Isi catch di `migratePublicFolder()` dibungkus try/catch juga — tidak ada lagi log() tanpa pelindung di dalam catch. Audit: `applySavedLanguage()` (satu-satunya pemanggilan lain sebelum tvLog) TIDAK memanggil log().
+- Verifikasi: `StartupCrashTest` baru ALL OK (21/21 cek — simulasi urutan onCreate + cek statis file produksi); ParserTest, RvaResolverTest (get_Money RVA `0x241FB38` tetap cocok), DexExportTest, DexObfuscatorTest ALL OK.
+- Pelajaran: JANGAN panggil `log()` sebelum tvLog siap; semua `log()` harus null-safe.
+
+## v2.6 bagian 1 — Layar Protector (bagian 1A + 1B + 1C)
+
+### Layar Protector (bagian 1B)
+- Layar ketiga di drawer (`SCREEN_PROTECTOR=2`, `scrollProtector`): Pilih target APK/APKS/APKM/XAPK (`doProtBuild`/`doProtScan`/`doProtCopyPicked`/`pickProtApk`) → Pilih Mode Protect (`spProtMode`, 6 pilihan: R8 Obfuscate / FakeDex / Pairip / Semuanya / Obfuscator OLLVM / Obfuscator) → Build → Sign (`spProtSignScheme`, V1–V4) → Simpan (`btnProtSave`, ke folder "Modding Tools") → install APK hasil dari file manager. TIDAK ada tombol Install di layar ini.
+- Hanya mode **R8 Obfuscate** yang bisa di-build di bagian ini (memakai `DexObfuscator` bagian 1A). Mode FakeDex / Pairip / Obfuscator / Obfuscator OLLVM menampilkan pesan "segera hadir di update berikutnya (bagian 2/3/4)"; mode Semuanya saat ini hanya menjalankan R8 Obfuscate (dicatat di log + string `prot_mode_semua_r8_saja`).
+- String Protector: 49 key `prot_*` baru (id+en); semua referensi folder di dalamnya sudah "Modding Tools" (diperiksa satu per satu di bagian 1C). Parity strings id=en 474=474, 0 hilang.
+
+### DexObfuscator — hasil bagian 1A (DexObfuscatorTest, host, base.apk MBS 1.0.9 asli)
+- `DexObfuscatorTest` ALL OK (33 cek): keep dari manifest 30 class (termasuk UnityPlayerActivity) TIDAK berubah nama; 10204/10204 class non-keep di-rename (classes.dex: 10224 class, 21715 method + 46100 field di-rename; multi-dex 3 dex semua lolos, cross-dex reference tetap konsisten — contoh `Lcom/google/android/gms/ads/AdError;` tidak lagi didefinisikan/direferensi dengan descriptor lama); dex hasil versi tetap 037, jumlah class/method/field SAMA dengan asli; rebuild + sign V1+V2 OK (`verifySchemes` v1+v2 true).
+- BATAS JUJUR: ini BUKAN R8 asli — rename nama via dexlib2, tanpa shrinking/optimizing; refleksi (`Class.forName`, `getMethod` dengan nama string) dan serialisasi yang memakai nama class/method asli BISA RUSAK di game yang memakainya; debug info dibuang; dex versi 038+ (API 28+) belum teruji — baru 037 yang diuji di sini.
+
+### Rename folder "Modding Games" -> "Modding Tools" + migrasi (bagian 1C)
+- Konstanta folder publik TUNGGAL baru di `SaveLocation.java`: `PUBLIC_FOLDER = "Modding Tools"`, `OLD_PUBLIC_FOLDER = "Modding Games"` (hanya untuk migrasi). Dipakai di SEMUA tempat yang selama ini hardcode folder tujuan: `SaveLocation` (saveToModdingGames + parsing nama folder dari tree doc id — logikanya generik, tetap jalan untuk nama baru), `FolderAccess` (folder publik hasil akses), `ModFileProvider` (fallback dir), `MainActivity` (SAF `EXTRA_INITIAL_URI` "primary:Modding Tools", docId "primary:Modding Tools/<nama>", semua pesan). Di luar kode migrasi, TIDAK ADA lagi hardcode "Modding Games" sebagai folder tujuan (grep src/ + res/ = 0 kecuali konstanta + logika migrasi + log-nya).
+- Semua string user-visible yang menyebut folder -> "Modding Tools" (id + en, nilai saja — NAMA key tidak diubah): `save_button`, `menyimpan_ke_folder_modding_games`, `feature1b_desc`, `dex_step2_desc`, `peringatan_base_re_signed`, `pilih_folder_modding_games`, `target_ini_bundle_split`, `tidak_bisa_membuka_file_manager`, `app_subtitle`, `prot_instructions`, dan sejenisnya.
+- `ApkSigner.java`: CN/Org sertifikat self-signed "Modding Games" -> "Modding Tools" (termasuk header `Created-By`); `build.sh` keystore dname ikut diperbarui. CATATAN: ini hanya berpengaruh bila kunci signing dibuat BARU (keystore belum ada); kunci yang sudah ada di HP user / `patcher.keystore` yang sudah ada TIDAK berubah.
+- Header/komentar (Il2CppMetadataParser, DexExporter manifest, MainActivity, InstallConfirm, InstallReset, WorkFileRecovery, FolderAccess, AndroidManifest) diperbarui ke "Modding Tools". Package `com.moddinggames.patcher` TETAP.
+- MIGRASI FOLDER (WAJIB) di `MainActivity.onCreate` (`migratePublicFolder()`, sekali per jalankan, setelah workDir dibuat, sebelum `restoreSafTreeUri()`): bila folder lama "Modding Games" ada DAN folder baru "Modding Tools" BELUM ada -> rename folder lama ke baru (`File.renameTo`), log "Folder lama dipindah ke Modding Tools". Bila KEDUA folder ada -> JANGAN gabung/hapus apa pun, hanya dicatat di log. Bila rename gagal -> dicatat di log, aplikasi lanjut memakai folder baru, file lama tetap di folder lama (TIDAK dihapus). SAF tree URI tersimpan (`saf_tree_uri`) yang mengandung "Modding Games" (termasuk bentuk ter-encode "Modding%20Games") DIHAPUS supaya picker folder muncul lagi sekali dan user memilih folder "Modding Tools" yang baru (alur auto-retry save yang sudah ada akan melanjutkan simpan).
+- KEPUTUSAN CATATAN: bagian HISTORIS PATCH_NOTES (v1.0–v2.2) BOLEH tetap menyebut "Modding Games" karena itu catatan sejarah; bagian ATAS (v2.3 ke atas + header file) diperbarui — bullet v2.3 yang dulu menyatakan folder sengaja tidak berubah kini dianotasi bahwa keputusan itu berubah di v2.6.
+
+### Rencana bagian 4 (dicatat jujur — JANGAN klaim lebih)
+- "Obfuscator" = enkripsi string dex via dexlib2: ganti `const-string` dengan pemanggilan helper dekripsi yang disuntikkan ke dex (string baru didekripsi saat runtime, bukan lagi plaintext di dex).
+- "Obfuscator OLLVM" = JUJUR dicatat bahwa OLLVM adalah tool compile-time LLVM untuk kode native dan TIDAK BISA mengubah .so yang sudah dikompilasi di HP. Yang feasible on-device untuk .so hanya sebatas penghapusan simbol/debug bila ada. Bagian 4 akan menilai + mengimplementasikan yang aman saja dengan label jujur; JANGAN klaim OLLVM penuh bisa jalan di HP.
+
+## Verifikasi v2.6
+
+- `DexObfuscatorTest` ALL OK (33 cek — lihat atas); `ParserTest` ALL OK; `RvaResolverTest` ALL OK (get_Money RVA `0x241FB38` tetap cocok); `DexExportTest` ALL OK (export + rebuild + sign V1+V2).
+- Parity strings id=en 474=474, 0 hilang (hanya nilai string yang diubah, nama key tetap).
+- APK final (statis): `aapt2 dump badging` 17/2.6, label "Modding Tools"; `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `unzip -t` OK; `zipalign -c 4` OK; `dexdump` membuktikan `DexObfuscator` + method `prot` + kode migrasi (`migratePublicFolder`) ada di APK.
+- grep "Modding Games" di src/ + res/ = 0, KECUALI kode migrasi (konstanta `OLD_PUBLIC_FOLDER` + `migratePublicFolder()` + log-nya).
+- BELUM diuji di HP sungguhan — itu tugas uji HP v2.6 (lihat bawah).
+
+## Uji HP v2.6
+
+1. Install v2.6 menimpa v2.5 (tanpa uninstall) — aplikasi HARUS terbuka normal.
+2. Cek folder "Modding Tools" muncul di penyimpanan internal dan file lama ikut pindah dari folder "Modding Games" (bila folder lama ada sebelum install).
+3. Protector → pilih .apks MBS → mode R8 Obfuscate → Build → Sign → Simpan → install APK hasil dari file manager → game HARUS tetap terbuka.
+4. Bila crash, laporkan class yang bermasalah (logcat `DexObfuscator` / nama class yang gagal dimuat — kemungkinan refleksi yang memakai nama asli).
+5. TIDAK ada bypass lisensi/PairIP, anti-cheat, atau anti-tamper di versi ini.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v2.5 (SELESAI — Cek Signature Runtime)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v2.5.apk` (v2.4 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher` (TETAP — supaya bisa menimpa v2.4), versionCode 16, versionName 2.5, minSdk 24, targetSdk 34.
+- Ukuran APK final: 1,6M byte (isi: fake classes.dex 12.168 byte + assets/dex.enc 1.513.648 byte + resources)
+- MD5: `38f02be69e57fe33cb434e3a69736f1c`
+- SHA-256: `245bd459e3f8732b56760ecf1bd6afedc1c8e72a464c54b237c14bcb53dca7d4`
+- Keystore sama — sertifikat tidak berubah. BuildInfo: 11 Desember 2026 04:00 WIB v2.5 (16).
+
+## v2.5 — Cek signature runtime (proteksi sendiri gaya PairIP)
+
+- Permintaan user (disetujui): proteksi sendiri gaya PairIP — cek signature runtime, tolak jalan bila signature tidak cocok dengan keystore patcher. PairIP ASLI TIDAK dipakai: itu pembungkus Google Play yang hanya dipasangkan Play saat aplikasi diterbitkan di Play Store (sudah diklarifikasi ke user di v2.4) — aplikasi ini disebar sebagai APK sideload, jadi tidak ada SDK/kunci PairIP yang bisa dipasang.
+- `stub-src/.../SignatureCheck.java` baru (di fake dex, TIDAK lewat R8 — nama class tetap terbaca di dex final): `EXPECTED_SHA256` = sidik jari lengkap keystore patcher `3517D5C723363640D6A17A00355981F03A9A53CFC378A7042966355204FBD0F5` (dari `keytool -list -v`, BUKAN rahasia — sidik jari sertifikat bersifat publik, hanya pembanding) + logika murni `normalize` (buang ":", spasi, "-"; huruf besar) / `matches` / `matchesAny` (multi-signer: cocok bila SALAH SATU signer cocok) / `sha256Hex` + `verify(Context)` + `showBlocked(Context)`.
+- `verify()`: API 28+ pakai `GET_SIGNING_CERTIFICATES` + `SigningInfo.getApkContentsSigners()` (fallback `getSigningCertificateHistory()`); API 24-27 pakai `GET_SIGNATURES`. Tiap sertifikat signer di-SHA-256 lalu dibandingkan dengan sidik jari keystore.
+- Dipasang SEAWAL MUNGKIN: `StubApplication.attachBaseContext` memanggil `SignatureCheck.verify()` SEBELUM `DexBootstrap.init()` — aplikasi hasil bungkus-ulang berhenti sebelum dex asli sempat didekripsi/dimuat. Bila MISMATCH: Toast "Aplikasi ini sudah dimodifikasi / signature tidak dikenal — install ulang dari sumber resmi." lalu `RuntimeException` dari attachBaseContext (aplikasi crash terkendali, tidak lanjut ke MainActivity). Bila OK: bootstrap normal.
+- Keputusan fail-open / fail-closed: signature yang TERBUKTI beda -> fail-closed (tolak). Signature yang TIDAK BISA DIBACA (PackageManager melempar / signingInfo kosong / tidak ada signer) -> fail-open: catat di log, lanjutkan bootstrap. Alasan: error baca adalah kondisi langka di perangkat sah, dan menolak jalan atas dasar error baca akan mengunci user yang sah keluar dari aplikasinya.
+- BATAS JUJUR: cek client-side bisa dihapus analis serius yang membongkar fake dex (konstanta sidik jari + logika cek ada di dalam APK). Ini menghambat bungkus-ulang kasual, BUKAN perlindungan mutlak. Toast penolakan bersifat best-effort (bisa hanya berkedip sebentar sebelum dialog crash) — pesan penolakan yang pasti tercatat di logcat.
+
+## Verifikasi v2.5
+
+- `SignatureCheckTest` baru (`test/SignatureCheckTest.java`): ALL OK (21/21 cek) — sidik jari keystore patcher asli dibaca LANGSUNG dari `patcher.keystore` (bukan dari string hardcode) -> matches() LULUS dan nilainya SAMA dengan konstanta `EXPECTED_SHA256`; keystore beda (sekali-pakai, dibuat keytool) -> GAGAL; kosong/null/rusak/63/65 hex -> GAGAL; normalisasi ":" / huruf kecil / spasi / "-" -> LULUS; `sha256Hex([])` = nilai standar; `matchesAny` multi-signer LULUS bila salah satu cocok.
+- Regresi: ParserTest ALL OK, RvaResolverTest ALL OK (get_Money RVA `0x241FB38` tetap cocok), DexExportTest ALL OK (rebuild + sign V1+V2 tetap OK).
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 16/2.5, label "Modding Tools"; `unzip -t` OK; `zipalign -c 4` OK; `dexdump` membuktikan `SignatureCheck` ada di fake dex (9 class total: StubApplication + DexBootstrap + DexInjector + DexKey + SignatureCheck + 4 umpan).
+- String terlarang di fake dex: `get_Money`/`MoneyManager`/`libil2cpp`/`org/jf`/`smali`/`baksmali`/`InstallReceiver`/`ModFileProvider` = 0 (cek signature TIDAK membocorkan string logika asli). SATU pengecualian jujur: `MainActivity` muncul 1x — itu dari `DexBootstrap` v2.4 baris 59 (`Class.forName("com.moddinggames.patcher.MainActivity")`, bukti injeksi), SUDAH ADA sebelum v2.5; `SignatureCheck.java` sendiri 0 kemunculan. `assets/dex.enc` 4 byte pertama `9c 04 08 10` (bukan magic `dex\n`) — tetap tidak bisa di-parse sebagai dex.
+- BELUM diuji di HP sungguhan: cek signature di HP (install sah harus lulus; APK yang ditandatangani ulang key lain harus ditolak) — itu tugas uji HP v2.5.
+
+## v2.4 — R8 obfuscation + fake dex (dex asli terenkripsi AES)
+
+### Klarifikasi "Flurry" (penting)
+- TIDAK ADA alat enkripsi dex bernama "Flurry". Flurry adalah SDK analytics (Yahoo/Verizon) — yang muncul di hasil pencarian hanya "FlurryKey" (API key analytics) di artikel DexGuard. Jadi "Flurry" di permintaan user bukan alat enkripsi.
+- Yang dibangun adalah proteksi dex BERLAPIS dengan alat yang NYATA: R8 (obfuscation + shrinking) + enkripsi dex AES runtime + fake dex (decoy). SDK Flurry Analytics TIDAK ditambahkan (tidak ada gunanya untuk enkripsi, hanya menambah pelacakan).
+
+### Lapis 1 — R8 (build.sh langkah [4/7], proguard-rules.pro)
+- R8 8.3.37 (diunduh dari Google Maven ke `~/workspace/tools/r8/r8.jar`; dipanggil sebagai `com.android.tools.r8.R8` karena Main-Class di MANIFEST jar-nya sudah usang) menggantikan d8: mode release (shrink + obfuscate + optimize), `--lib android.jar`, `--min-api 24`, mapping disimpan di `build/mapping.txt`.
+- Keep rules: komponen manifest (`MainActivity`, `InstallReceiver`, `ModFileProvider` — diinstansiasi sistem dari nama class) + SELURUH `org.jf.**` (smali/baksmali/dexlib2 — jangan diobfuscate supaya Dex Patches tidak rusak) + atribut annotation/signature + enum. Obfuscate + shrink hanya `com.moddinggames.patcher.**` dan library kecil lainnya.
+- Hasil: dex asli hasil R8 = 1.513.628 byte, 1.633 class (dari 3.567 class di v2.2 — kode tak terpakai guava dkk. terbuang); APK mengecil dari 1,7 MB (v2.3) ke 1,6 MB. Nama class aplikasi jadi `a.a`, `a.b`, ... — hanya 3 class `com.moddinggames.patcher.*` yang tersisa dengan nama asli (3 komponen manifest yang di-keep).
+
+### Lapis 2 — Fake dex + dex asli terenkripsi (build.sh langkah [4b]/[4c]/[5])
+- Dex asli hasil R8 dienkripsi AES-256-CBC dengan kunci + IV acak PER-BUILD (openssl); hasil `build/dex.enc` = IV (16 byte) + ciphertext, disimpan di APK sebagai `assets/dex.enc` — BUKAN entry .dex, dan magic-nya bukan `dex\n` (tidak bisa di-parse sebagai dex).
+- Kunci AES 32 byte di-obfuscate ringan (tiap byte di-XOR 0x5A) di `stub-src/.../DexKey.java` yang digenerate tiap build. JUJUR: ini hanya menghambat dekompilasi kasual — analis serius bisa mengambil kunci dari stub.
+- `classes.dex` yang terlihat di APK adalah FAKE DEX (9.168 byte, dibuat d8 dari `stub-src/`): hanya berisi `StubApplication` + `DexBootstrap` + `DexInjector` + `DexKey` + 4 class umpan (`FakePatcher`, `FakeLicenseChecker`, `FakeGameDatabase`, `FakeSignatureHelper` — isi fiktif, mis. game "ExampleGame", offset palsu). TIDAK berisi satu pun class/logika asli.
+- Saat aplikasi dibuka: `StubApplication.attachBaseContext` (didaftarkan `android:name` di manifest) → `DexBootstrap` baca `dex.enc`, dekripsi AES di memori, validasi magic `dex\n`, tulis ke file privat `getDir("dex")/real.dex`, lalu `DexInjector` suntikkan file itu ke PathClassLoader aplikasi via refleksi `DexPathList.makeDexElements` (teknik yang sama seperti MultiDex; dicoba 4 tanda tangan dari API terbaru ke lama: API 26+ 4-arg, API 24-25 3-arg) — SEBELUM sistem menginstansiasi MainActivity/receiver/provider. Dex asli ditaruh PALING DEPAN supaya menang bila ada nama class yang sama.
+- Komponen manifest TIDAK ADA di fake dex — semuanya tinggal di dex asli dan dimuat sistem seperti biasa setelah injeksi (diverifikasi di bootstrap dengan `Class.forName("com.moddinggames.patcher.MainActivity")`).
+
+### Batas yang jujur
+- Dex terdekripsi TETAP ditulis ke file privat (bukan murni in-memory): komponen manifest hanya bisa dimuat sistem lewat PathClassLoader, sedangkan `InMemoryDexClassLoader` (API 26+) membuat classloader terpisah yang tidak dipakai sistem untuk komponen. File itu ada di penyimpanan privat aplikasi (tidak bisa dibaca aplikasi lain tanpa root) dan ditulis ulang tiap kali aplikasi dibuka.
+- Kunci AES ada di dalam APK (di-obfuscate ringan) — proteksi ini menghambat dekompilasi kasual, BUKAN analis serius. Jangan klaim "tidak bisa dibobol".
+- Injeksi `DexPathList` lewat refleksi adalah API tersembunyi Android (teknik MultiDex, dikenal bekerja sampai API 29+), tapi tidak bisa diuji di host (tidak ada emulator/device di VM) — HANYA bisa dibuktikan di HP. Bila di HP aplikasi crash saat dibuka / MainActivity tidak ketemu, itu berarti injeksi gagal di perangkat tersebut — laporkan logcat `DexBootstrap`/`DexInjector`.
+- Startup pertama sedikit lebih lambat (dekripsi 1,5 MB + dexopt).
+- Tidak ada perubahan fitur apa pun (drawer, bahasa, tema, Libil2cpp/Dex Patches, smali, reset v2.1, sign V1-V4). minSdk TETAP 24 (fallback DexClassLoader-ke-file dipakai untuk semua API, jadi tidak ada kenaikan minSdk).
+
+## Verifikasi v2.4
+- `aapt2 dump badging`: 15/2.4, label "Modding Tools"; `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `unzip -t` OK; `zipalign -c 4` OK.
+- Fake dex (`dexdump` classes.dex final): tepat 8 class (StubApplication, DexBootstrap, DexInjector, DexKey, 4 Fake*); grep string terlarang = 0 semua: `get_Money`, `MoneyManager`, `libil2cpp`, `global-metadata`, `org/jf`, `smali`, `baksmali`, `MainActivity`, `InstallReceiver`, `ModFileProvider`.
+- Dex asli hasil R8 (`dexdump` build/dex-real/classes.dex): 1.633 class; hanya 3 class `com.moddinggames.patcher.*` bernama asli (3 komponen manifest); sisanya `a.a`, `a.b`, ... (obfuscated).
+- `assets/dex.enc`: 1.513.648 byte, 4 byte pertama acak (magic `dex\n` GAGAL). Uji round-trip host: dekripsi dex.enc dengan kunci dari DexKey.java (openssl AES-256-CBC) → hasil BYTE-IDENTIK dengan dex R8 (1.513.628 byte, magic `dex\n`).
+- Regresi host (dijalankan di class pra-R8, seperti biasa — test tidak bisa jalan di dex hasil R8): ParserTest ALL OK; RvaResolverTest ALL OK (get_Money RVA 0x241FB38 tetap cocok); DexExportTest ALL OK (export + rebuild + sign V1+V2).
+- BELUM diuji di HP sungguhan: startup fake dex (aplikasi HARUS terbuka normal — ini satu-satunya yang membuktikan injeksi DexPathList bekerja di realme XT API 29), lalu satu alur pendek Ekstrak MBS. Bila crash saat dibuka, v2.4 harus dikembalikan ke R8-only.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v2.3 (SELESAI — Ganti Nama Aplikasi)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v2.3.apk` (v2.2 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher` (TETAP — supaya bisa menimpa v2.2), versionCode 14, versionName 2.3, minSdk 24, targetSdk 34.
+- Ukuran APK final: 1.724.891 byte (sama dengan v2.2 — hanya string nama yang berubah)
+- MD5: `bcbf8de254bf8c22d067e31314e0800a`
+- SHA-256: `14a781f353b52c24c329013d5f55df8c3c4588311e19515903bb98ab0e9e4ae4`
+- Keystore sama — sertifikat tidak berubah. BuildInfo: 11 Desember 2026 03:43 WIB v2.3 (14).
+
+## v2.3 — Ganti nama aplikasi "Modding Games" jadi "Modding Tools"
+
+- Permintaan user: ubah nama aplikasi Modding Games jadi Modding Tools.
+- Yang berubah (nama APLIKASI saja): `app_name` → "Modding Tools" (label launcher), `AndroidManifest android:label` → "Modding Tools", judul top bar kedua layar ("Modding Tools — Libil2cpp Patches" / "Modding Tools — Dex Patches"), judul About ("Tentang Modding Tools"), `app_title`, `app_ready_pick_target`, dan 2 string izin yang menyebut nama aplikasi di halaman Pengaturan.
+- Yang SENGAJA TIDAK berubah: package `com.moddinggames.patcher` (supaya menimpa v2.2 tanpa uninstall); folder penyimpanan "Modding Games" di penyimpanan internal (semua string + path `Environment.getExternalStorageDirectory()/Modding Games`, SAF tree URI yang tersimpan, dan file mod lama di folder itu tetap ketemu — ganti folder akan membuat file lama yatim); nama signer sertifikat mod di ApkSigner; komentar/header dump internal. — KEPUTUSAN FOLDER INI BERUBAH di v2.6: folder pindah ke "Modding Tools" dengan migrasi otomatis sekali jalan (lihat § v2.6).
+- Verifikasi: `aapt2 dump badging` 14/2.3, application-label "Modding Tools" (id+en); `apksigner verify` v2/v3 true; parity strings id/en 425=425.
+
+## v2.2 bagian 2 — Smali lengkap (dex -> smali + rakit balik smali -> dex)
+
+- Library (Maven Central, hanya classpath compile + input d8 — BUKAN file di APK, di folder project `libs/`): org.smali:baksmali:2.5.2, org.smali:smali:2.5.2, org.smali:dexlib2:2.5.2, org.smali:util:2.5.2, com.google.guava:guava:27.1-android, com.google.code.findbugs:jsr305:3.0.2, org.antlr:antlr-runtime:3.5.2, org.antlr:stringtemplate:3.2.1, com.beust:jcommander:1.64 (versi sesuai POM tiap artifact; smali 2.5.2 memakai ANTLR 3, bukan ANTLR 4). API diverifikasi dengan javap (bukan dikarang): `Baksmali.disassembleDexFile(DexFile, File, int jobs, BaksmaliOptions)`, `Smali.assemble(SmaliOptions, String...)`, `DexFileFactory.loadDexFile(File, Opcodes)`, `Opcodes.forApi(int)`, `ClassDefinition(options, classDef).writeTo(BaksmaliWriter)`, `ClassFileNameHandler(outDir, ".smali").getUniqueFilenameForClass(type)`.
+- `SmaliHelper.java` baru (Java murni, bisa diuji host): `apiLevelForDexVersion` (035->24, 037->26, 038->28, 039->33), `dexVersion`, `smaliPrefix` (`smali/<nama-dex>/`), `disassembleDex` (coba `disassembleDexFile` 2 thread dulu; bila gagal/false/tanpa file → fallback per-class lewat `ClassDefinition`, class gagal dicatat di log + dihitung, sisanya tetap diekspor), `assembleSmaliDir` (`Smali.assemble`, jobs=2, melempar bila return false), `hasSmaliInZip` / `listSmaliPathsInZip` / `extractSmaliToDir` (struktur paket dipertahankan, tolak `..`), `countSmaliFiles`, `deleteRecursively`.
+- Export (`DexExporter.exportDexZip`): tiap .dex kini juga di-disassemble ke folder `smali/<nama>/` di ZIP (struktur paket, mis. `smali/classes/com/example/Foo.smali`) + `ExportResult.totalSmaliFiles` + ringkasan smali di `manifest.txt`. Gagal smali untuk satu .dex TIDAK menggagalkan export (log PERINGATAN, ZIP tetap valid tanpa folder smali itu). Teks manifest + `DexInfo.describe()` diperbarui: edit .smali lalu Rebuild dari ZIP.
+- Rebuild (`MainActivity.doDexRebuild`): bila ZIP berisi folder `smali/<nama-dex>/`, file .smali diekstrak ke `workDir/smali-rebuild-<nama>` lalu dirakit balik (`assembleSmaliDir`, api level dari .dex utuh di ZIP bila ada, default 28) → `.dex` hasil divalidasi `DexInfo.requireDex` → dipakai mengganti entry .dex (log "Dirakit dari smali: N file .smali -> X byte"). Bila ZIP tidak berisi folder smali (ZIP lama), dipakai file .dex UTUH seperti bagian 1. Teks petunjuk layar Dex (`dex_instructions`, `dex_step2_desc`, `dex_step3_desc`, `dex_limits`, id+en) diperbarui menyebut smali + cara edit.
+- build.sh: `javac -cp` + `d8` kini mencakup `libs/*.jar`; d8 `--min-api 24`; langkah `aapt add` kini menambahkan SEMUA `classes*.dex` (multidex bila perlu — hasil akhir tetap 1 dex, `classes.dex` 4.384.292 byte); `aapt2 link` --version-code 13 --version-name 2.2; OUT_APK default v2.2.
+- String baru 5 kunci (id+en); parity id/en 425=425, 0 hilang.
+- BATAS JUJUR: round-trip smali TIDAK byte-identik dengan .dex asli (normal — baksmali/smali menulis ulang dex); yang dijamin SAMA adalah jumlah class/method + isi yang diedit. Library smali tidak memakai `java/nio/file` (dicek di class file — aman untuk API 24). Export smali classes.dex 10 MB butuh waktu puluhan detik di HP (disassemble ~10 ribu class) + ruang ZIP membesar. File .txt/.bin hasil pecah tetap hanya INFO.
+
+## Verifikasi v2.2 bagian 2
+
+- SmaliRoundTripTest baru (`test/SmaliRoundTripTest.java`): ALL OK (memakai classes.dex MBS 1.0.9 asli): (a) export ZIP berisi folder `smali/classes/` — 10.224 file .smali, contoh berisi ".class" + ".method"; (b) rakit balik TANPA edit: .dex hasil parse OK, jumlah class (10.224) + method (65.304) SAMA PERSIS dengan asli, ukuran 10.199.872 byte (asli 10.059.284 — tidak byte-identik, normal); assemble 10.224 file = 26.922 ms (host); (c) rakit balik DENGAN edit: dex kecil rakitan tangan (const/4 v0, 0x2) → disassemble → ubah jadi 0x7 di .smali → rakit → disassemble lagi → nilai baru 0x7 ada di hasil.
+- DexExportTest (lama, kini mengekspor smali juga): ALL OK — export 3 .dex: ZIP 115.285.327 byte / 202.586 entry, Smali: 25.219 file .smali; rebuild + sign V1+V2 tetap OK.
+- Regresi: ParserTest ALL OK, RvaResolverTest ALL OK (get_Money RVA 0x241FB38 tetap cocok).
+- APK final (statis): `apksigner verify` v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); `aapt2 dump badging` 13/2.2; `unzip -l` hanya `classes.dex` (4.384.292 byte, single-dex); `zipalign -c 4` OK; `unzip -t` OK; `dexdump` membuktikan `SmaliHelper` + `org.jf.smali.Smali` + `org.jf.baksmali.Baksmali` + `org.jf.dexlib2.DexFileFactory` ada di classes.dex (3.567 class total).
+- BELUM diuji di HP sungguhan: alur Dex lengkap di HP (pilih target → export smali → edit .smali → rebuild dari ZIP → sign → simpan → install) — itu tugas uji HP v2.2.
+
+
+## v2.2 bagian 1 — Menu drawer "Libil2cpp Patches" + "Dex Patches" (layar baru, tanpa smali)
+
+- Permintaan user: 2 menu baru di drawer kiri — "Libil2cpp Patches" (alur utama yang sudah ada: edit apks/apkm/dst. seperti libil2cpp dan global-metadata) dan "Dex Patches" (edit apks/apkm/dst.: export/extract .dex ke .zip, dex ke smali lengkap di BAGIAN 2, lalu rebuild sama seperti Libil2cpp Patches).
+- Satu Activity, dua konten: konten utama yang ada menjadi layar "Libil2cpp Patches" (`scrollLibil2cpp`); konten kedua layar "Dex Patches" (`scrollDex`, visible/gone) + field `currentScreen` (`SCREEN_LIBIL2CPP=0`, `SCREEN_DEX=1`) + `showScreen(int)` (ganti visibilitas + judul top bar "Modding Games — Libil2cpp Patches" / "Modding Games — Dex Patches" + scroll ke atas). Item drawer menutup drawer lalu ganti layar. Tombol kembali tetap menutup drawer dulu; TIDAK ada back antar-layar.
+- `pbStep`/`tvStepStatus` dipindah dari dalam ScrollView libil2cpp ke antara top bar dan kedua ScrollView — progres langkah dipakai BERSAMA kedua layar (id tidak berubah, helper lama tetap jalan).
+- Layar Dex — state TERPISAH dari alur libil2cpp (field dex sendiri, tidak merusak field libil2cpp): `dexPickedFile`, `dexTargetApkFile`, `dexTargetBaseName`, `dexSourceApk`, `dexEntryName`, `dexIsSplit`/`dexLoneSplit`, `dexBundleBaseApk`, `dexSplitApkName`, `dexList` (`List<DexExporter.DexEntry>`), `dexSelectedIndex` (-1 = semua), `dexExportZipFile`, `dexZipFile`.
+  - Langkah 1 — Pilih Target: SAF `ACTION_OPEN_DOCUMENT` (`REQ_PICK_DEX_APK=5`) → salin ke workDir (`dex-picked-<nama>`) → `doDexScan()` otomatis. Scan cari .dex di SEMUA inner APK bila bundle (.apks/.apkm/.xapk) via `WorkFileRecovery.extractInnerApks` ke folder TERPISAH `workDir/dex-bundle` (bukan `workDir/bundle` milik libil2cpp); daftar tampil di `tvDexList` (nomor + path + APK sumber + ukuran + SHA-256 singkat). Target utama = base.apk bila ada.
+  - Langkah 2 — Export .dex ke ZIP: `doDexExport()` — nomor di `etDexIndex` (kosong = semua .dex) → `DexExporter.exportDexZip()` → ZIP `<nama>-dex.zip` di folder Modding Games (via `saveToModdingGames`, kind baru `SaveLocation.PendingSave.KIND_EXPORT_DEX` — lanjut otomatis bila SAF meminta pilih folder). Isi ZIP dipecah seperti SO Extractor v1.1: file .dex UTUH + `extracted/<base>/tables/<nama>.bin` per tabel dex + `classes/<Nama>.txt` per class (field + method) + `dex-info/*.dex-info.txt` (info header) + `*.strings.txt` + `tables.txt` + `strings-list.txt` + per-method `.code.bin` + `manifest.txt`.
+  - Langkah 3 — Rebuild dari ZIP: `pickDexZip()` (SAF, `REQ_PICK_DEX_ZIP=6`) → `doDexCopyZip()` → `doDexRebuild()` — ambil file .dex UTUH dari ZIP (`DexExporter.readDexFromZip`, dicocokkan path dengan daftar scan) → ganti entry .dex di APK target via `ApkRebuilder.rebuildApk` (satu panggilan per .dex, dirangkai bila ZIP berisi beberapa .dex; `DexInfo.requireDex` memvalidasi tiap .dex sebelum diganti).
+  - Sign/Simpan/Install MEMAKAI ULANG alur yang sama: `doDexRebuild()` mengisi field bersama dari state Dex (`unsignedApkFile`, `targetBaseName`, `targetIsSplitSo`, `soSourceApk`, `bundleBaseApk`, `splitApkName`, `targetIsLoneSplit`), lalu tombol Sign/Simpan/Install Dex memanggil `doSign()`/`doSave()`/`doInstall()` yang sama. `doSign()` membaca skema dari Spinner layar AKTIF via `currentSignSchemePosition()`; layar Dex punya Spinner sendiri `spDexSignScheme` (8 skema yang sama, `ThemedSpinnerAdapter`, default V1+V2) + `tvDexSignStatus`/`tvDexResult`. Bila target split, bundle base re-signed dipakai seperti biasa (pola libil2cpp).
+  - Teks petunjuk di layar Dex (`dex_instructions` + `dex_limits`) menjelaskan alur: Pilih target → Export ZIP → edit file di luar aplikasi → Rebuild dari ZIP → Sign → Simpan → Install.
+- `DexInfo.java` (514 baris, parser DEX lengkap: header, semua id table, class_data, map_list; `isDex`/`requireDex`/`parse`/`tables`/`describe`) dan `DexExporter.java` (export ZIP pecah + `listDexEntries`/`readDexFromZip`/`listDexPathsInZip`/`extractStrings`) — adaptasi pola SO Extractor v1.1 ke package `com.moddinggames.patcher` (bukan copy-paste buta).
+- `resetSteps()` dan `resetToInitialState()` ikut mereset state + tampilan Dex, dan reset kembali ke layar Libil2cpp Patches. `retryPendingSave()` menangani `KIND_EXPORT_DEX` → `doDexExport()`.
+- String baru 54 kunci (id + en); parity id/en 420=420 (dua kunci yang dikira baru ternyata sudah ada: `byte_lanjut_pilih_skema_tekan_sign_langkah_b`, `belum_ditandatangani_lanjut_ke_sign_langkah_b` — dipakai ulang, duplikat dihapus).
+- BATAS (bagian 1, ditulis JELAS di layar Dex + di sini): hanya file .dex UTUH dari ZIP yang dipakai rebuild — edit file .txt/.bin hasil pecah TIDAK dirakit balik menjadi .dex. Smali lengkap (dex → smali + rakit balik) adalah BAGIAN 2. Batas lain: `pickedTargetFile` (libil2cpp) TIDAK dicerminkan dari state Dex — pemulihan bundle di `doInstall` memakai file libil2cpp bila ada, dan bisa gagal secara wajar untuk target split Dex; rebuild `base.apk` besar membaca semua entry ke memori (sama seperti rebuild libil2cpp).
+
+## Verifikasi v2.2 bagian 1
+
+- build.sh sukses ke `/tmp/patcher-v22-part1.apk`; apksigner verify v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); aapt2 dump badging 12/2.1 (versi TETAP); aapt2 dump resources membuktikan `drawerItemLibil2cpp`/`drawerItemDex`, `scrollLibil2cpp`/`scrollDex`, `btnDexPick`/`btnDexExport`/`btnDexRebuild`, `spDexSignScheme`, `dex_top_title`/`drawer_item_libil2cpp`/`drawer_item_dex`/`screen_title_libil2cpp` ada; dexdump membuktikan `DexExporter`/`DexInfo` + method `showScreen`/`doDexCopyPicked`/`doDexCopyZip`/`doDexScan`/`doDexExport`/`doDexRebuild`/`pickDexApk`/`pickDexZip`/`currentSignSchemePosition` ada di classes.dex.
+- DexExportTest baru (`test/DexExportTest.java`): ALL OK (23/23 cek, memakai base.apk MBS 1.0.9 asli): `DexInfo.parse` classes.dex (10.059.284 byte, 10224 class, 62900 string, 65304 method); `listDexEntries` menemukan 3 .dex; export ZIP 82.211.800 byte / 177.367 entry berisi .dex utuh + tables/*.bin + classes/*.txt (25.221 file) + dex-info/*.dex-info.txt; `.dex` dibaca balik dari ZIP SHA-256 SAMA dengan asli + `requireDex` lolos; rebuild dari ZIP → APK hasil berisi classes.dex SHA-256 SAMA + sign V1+V2 (`verifySchemes` v1+v2 true).
+- Regresi: ParserTest ALL OK, RvaResolverTest ALL OK (get_Money RVA 0x241FB38 tetap cocok).
+- BELUM diuji di HP sungguhan: tampilan/ganti layar drawer, alur Dex lengkap di HP (pilih target → export → rebuild → sign → simpan → install) — itu tugas uji HP setelah APK final v2.2 (bagian 2).
+
+# PATCH NOTES — Modding Games: IL2CPP Patcher v2.1 (SELESAI — Reset Otomatis Setelah Install Berhasil)
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v2.1.apk` (v2.0 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher`, versionCode 12, versionName 2.1, minSdk 24, targetSdk 34
+- Ukuran: 156.123 byte (153K)
+- MD5: `544265db42baadb44ffcadb988201d4b`
+- SHA-256: `f29d49e70b1c3c8cd04d58932f6fa4d6fe33995755b6875502163f91f87adebb`
+- Keystore sama — sertifikat SHA-256 `3517d5c7...fbd0f5` IDENTIK dengan v2.0, menimpa v2.0 tanpa uninstall. BuildInfo: 11 Desember 2026 02:28 WIB v2.1 (12).
+
+## v2.1 — Semua fitur kembali seperti semula setelah Install APK Mod BERHASIL
+
+- Permintaan user: setelah install APK mod selesai, semua fitur kembali ke keadaan awal seperti aplikasi baru dibuka, siap untuk target baru.
+- Pemicu OTOMATIS: onResume() membaca status install baru dari InstallReceiver; HANYA bila status == STATUS_SUCCESS, memanggil resetToInitialState(). Keputusan: bila install GAGAL (FAILURE_* / ABORTED / CONFLICT / dll.), state DIPERTAHANKAN supaya user bisa tekan Install lagi tanpa mengulang Ekstrak -> Patch -> Rebuild -> Sign -> Simpan (file mod tetap tersimpan).
+- InstallReset.java baru (Java murni, bisa diuji host): shouldReset(status) true hanya untuk STATUS_SUCCESS=0 (== PackageInstaller); clearWorkDir(workDir) menghapus ISI workDir (file + subfolder bundle/) dan mengembalikan jumlah yang terhapus — workDir sendiri tetap ada.
+- resetToInitialState() di MainActivity: null-kan semua field state modding (target, pickedTargetFile, soSourceApk, bundleBaseApk, splitApkName, targetIsSplitSo/LoneSplit, soEntryName, metadataEntryName, soFile, metadataFile, dump*, exportZipFile, patchedSoFile, outputApkFile, parseResult, elfInfo, rvaResult, lastResults, pendingPatch, targetBaseName="game", pendingSaveStore); resetSteps() + resetFolderAccess() (langkah bertahap + gerbang Fitur 2); hapus last_mod_path + last_mod_is_bundle dari SharedPreferences install_status; hapus isi workDir di background (file perantara saja — file mod HASIL di folder Modding Games TIDAK dihapus, kunci signing TIDAK dihapus); UI kembali ke awal (tvTarget "Belum ada target dipilih.", semua info/preview/hasil dikosongkan, tvResult "Siap — pilih APK target.", EditText dikosongkan, spPatchType posisi 0, spSignScheme default V1+V2, ProgressBar hilang + progress 0, tvStepStatus + tvSignStatus kosong, Ekstrak/Export/Export Offset nonaktif, drawer ditutup bila terbuka, refreshTheme() mewarnai ulang tombol); log + toast "Install BERHASIL — semua fitur direset ke keadaan awal, siap untuk target baru."
+- Supaya alur bisa diulang setelah reset: doCopyPicked() mengaktifkan lagi btnExtract saat target baru dipilih; doExtract() berhasil mengaktifkan lagi btnExport + btnExportOffsets. Yang TIDAK direset: tema, bahasa, status izin, log (riwayat), lastInstallStatusShown.
+- String baru 2 kunci (reset_after_install_success, reset_ready); parity id/en 366=366.
+
+## Verifikasi v2.1
+
+- build.sh sukses; apksigner verify v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); aapt2 dump badging 12/2.1; unzip -t OK; zipalign -c 4 OK; dexdump: resetToInitialState + InstallReset ada di APK; grep: onResume memanggil reset hanya lewat InstallReset.shouldReset(st) (satu call site).
+- ResetAfterInstallTest baru: ALL OK (20/20 cek: decider hanya SUCCESS=true — PENDING/FAILURE/BLOCKED/ABORTED/INVALID/CONFLICT/STORAGE/INCOMPATIBLE/TIMEOUT/tak dikenal=false; clearWorkDir menghapus 8 (7 file + subfolder bundle), workDir kosong, kunci signing + file mod hasil di luar workDir tetap ada; clearWorkDir(null/tak ada/file biasa/kosong)=0).
+- Regresi: ParserTest ALL OK, RvaResolverTest ALL OK (get_Money RVA 0x241FB38 tetap cocok).
+- Batas: reset otomatis + tampilan tombol di HP hanya bisa dibuktikan di HP (di host hanya logika decider + pembersih workDir yang teruji).
+
+
+# PATCH NOTES — Modding Games: IL2CPP Patcher v2.0 (SELESAI — Spinner Bertema + Status Sign)
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v2.0.apk` (v1.9 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher`, versionCode 11, versionName 2.0, minSdk 24, targetSdk 34
+- Ukuran: 152.027 byte (149K)
+- MD5: `4320722c33c27e911050490e11514244`
+- SHA-256: `496199120043557808f7e7b4f9c8a49fe817393e3115c8f9421a895658c40613`
+- Keystore sama — sertifikat SHA-256 `3517d5c7...fbd0f5` IDENTIK dengan v1.9, menimpa v1.9 tanpa uninstall. BuildInfo: 11 Desember 2026 02:06 WIB v2.0 (11).
+
+## v2.0 — Perbaikan teks Spinner tidak terbaca setelah pakai Tema + status Sign
+
+- PENYEBAB (laporan user v1.9, HP realme XT, tema Gelap): di bawah header "B) Sign APK" Spinner skema menampilkan "V1+V2+V3" dengan teks GELAP di atas latar GELAP — hampir tidak terbaca, user menganggap teksnya tidak muncul. Akar masalah: kedua Spinner (spSignScheme, spPatchType) memakai layout sistem Android untuk dropdown — warna teksnya mengikuti textColorPrimary SISTEM (gelap), bukan tema custom aplikasi; ThemeManager.applyTheme() hanya mewarnai view hierarki statis, bukan TextView yang dibuat adapter Spinner. Popup dropdown pun tetap putih sistem.
+- ThemedSpinnerAdapter.java baru (extends ArrayAdapter<String>, Java murni): getView() (tampilan terpilih) memakai teks = textPrimary tema + latar transparan; getDropDownView() (popup) memakai teks = textPrimary tema + latar = surface tema. Warna dibaca dari ThemeManager.getCurrent() SETIAP kali getView/getDropDownView dipanggil, dan refreshTheme() memanggil notifyDataSetChanged() pada kedua adapter — ganti tema langsung mengubah Spinner tanpa restart. Logika warna di method static murni (selectedColors, dropdownColors, luminance, contrastRatio, readable) supaya bisa diuji di host.
+- tvSignStatus baru: TextView tepat di bawah tombol "B) SIGN APK" (layout, dalam bagian B). doSign() mengisinya dengan ringkasan hasil ("SIGN SELESAI (V1+V2+V3) — signed.apk, 26370687 byte, v1/v2/v3 terdeteksi" + " + .idsig" bila V4) atau pesan gagal yang jelas bila Sign gagal / belum ada hasil Rebuild. Warna teks = textSecondary tema (diatur refreshTheme(), tetap terbaca di Terang/Gelap/Custom). tvResult lama di bawah tetap ada (detail lengkap) — ini tambahan, bukan pengganti.
+- Tidak ada string baru (status memakai string lama sign_selesai / byte_2 / sign_gagal); parity id/en tetap 364=364. Komentar ThemeManager tentang popup Spinner sistem diperbarui (kini diwarnai adapter).
+
+## Verifikasi v2.0
+
+- build.sh sukses; apksigner verify v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); aapt2 dump badging 11/2.0; unzip -t OK; zipalign -c 4 OK; dexdump: ThemedSpinnerAdapter (142 class total) + tvSignStatus ada di APK; grep: 0 pemakaian layout sistem simple_spinner di src/res.
+- SpinnerThemeTest baru: ALL OK (30/30 cek: warna terpilih + popup mengikuti tema Gelap/Terang/Custom-gelap/Custom-terang; rasio kontras 10.1–17.7, semua >= 3.0; kontrol membuktikan teks sistem lama 0xFF212121 TIDAK terbaca di latar gelap (rasio 1.2); ganti tema mengubah warna; contrastRatio hitam-putih = 21.0). Regresi: ParserTest ALL OK, RvaResolverTest ALL OK (get_Money RVA 0x241FB38 tetap cocok).
+- Batas: tampilan Spinner + status Sign di HP hanya bisa dibuktikan di HP (di host hanya logika warna yang teruji); panah dropdown Spinner tetap drawable sistem (hanya teks + latar baris yang diwarnai).
+
+
+# PATCH NOTES — Modding Games: IL2CPP Patcher v1.9 (SELESAI — Simpan Jujur + Lanjut Otomatis SAF)
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v1.9.apk` (v1.8 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher`, versionCode 10, versionName 1.9, minSdk 24, targetSdk 34
+- Ukuran: 152.027 byte
+- MD5: `28dfae3577cfd73478ee5565976418ba`
+- SHA-256: `9f614b9775175223a035b88346e0a5104c3868d9bf9ed7df60e163b750e5f703`
+- Keystore sama — sertifikat SHA-256 `3517d5c7...fbd0f5` IDENTIK dengan v1.8, menimpa v1.8 tanpa uninstall. BuildInfo: 11 Desember 2026 01:56 WIB v1.9 (10).
+
+## v1.9 — Perbaikan bug Simpan (lokasi palsu SAF)
+
+- PENYEBAB (laporan user v1.8, HP realme XT): file hasil Rebuild + Sign tidak ada di folder "Modding Games" padahal tombol Simpan ditekan. Akar masalah di saveToModdingGames(): jalur SAF mengembalikan `new File(dir, displayName)` — path PALSU ke folder "Modding Games", padahal file asli ditulis via DocumentsContract ke folder LAIN yang dipilih user di SAF picker. doSave() menampilkan path palsu itu sebagai "APK MOD SELESAI: /storage/emulated/0/Modding Games/<nama>.apk". Selain itu: bila tulis langsung gagal dan folder SAF belum dipilih, aplikasi membuka picker lalu MEMBATALKAN simpan ("tekan tombol lagi") tanpa melanjutkan; createDocument() dipanggil dengan tree URI mentah (bukan document URI); outputTreeUri hanya di memori (hilang saat restart); doSave() tidak pernah memverifikasi file hasil.
+- SaveLocation.java baru (Java murni, bisa diuji host): class SavedFile (File asli jalur langsung + URI dokumen + locationText lokasi ASLI, TIDAK PERNAH File palsu), saveDirect() (salin + verifikasi ada + ukuran == sumber), forSaf() (verifikasi ukuran query SIZE; 0 byte / tidak cocok -> throw menyebut NAMA file), folderNameFromTreeUri()/folderNameFromTreeDocumentId() ("primary:Modding Games" -> "Modding Games"), PendingSave + PendingSaveStore (set/take sekali pakai/peek/clear).
+- saveToModdingGames() kini mengembalikan SavedFile: jalur langsung = File asli terverifikasi; jalur SAF = URI dokumen + locationText "<nama folder asli>/<nama file>" (bila user memilih folder lain, teks hasil menyebut folder itu, bukan mengklaim Modding Games). Parent createDocument diperbaiki ke buildDocumentUriUsingTree(treeUri, getTreeDocumentId(treeUri)) — sama juga di findOrCreateSafSubfolder() (dipakai copyAllViaSaf).
+- LANJUT OTOMATIS: pending-save dicatat sebelum picker dibuka (kind: save_mod / export_zip / export_offsets / folder_access / save_base); onActivityResult REQ_TREE kini menangani pembatalan secara eksplisit ("Simpan dibatalkan — pilih folder dulu") dan, bila folder dipilih, menjalankan ulang simpan yang tertunda otomatis di background (retryPendingSave: doSave/doExport/doExportOffsets/doTakeFolderAccess/ulang simpan base). Picker dibuka dengan EXTRA_INITIAL_URI ke folder "Modding Games". URI folder disimpan ke SharedPreferences "app_prefs" (saf_tree_uri) dan dipulihkan di onCreate bila izin persistable masih dipegang.
+- doSave(): outputApkFile kini menunjuk ke signedApkFile di workDir yang PASTI ada (bukan path hasil simpan); last_mod_path juga menyimpan path kerja itu (dipakai fallback InstallReceiver/ModFileProvider); info hasil memakai saved.locationText; bila picker sedang dibuka, catch TIDAK lagi menampilkan "Gagal simpan" (log/toast netral + progres menunggu). Perlakuan yang sama di catch doExport/doExportOffsets/doTakeFolderAccess.
+- doExport/doExportOffsets/doInstall (base re-signed): memakai SavedFile + locationText asli. doTakeFolderAccess: pending folder_access + folder yang ditampilkan bila lewat SAF adalah "<nama folder SAF>/<target>-il2cpp" (bukan path destDir).
+- String baru: 6 kunci, parity id/en 364=364 (cek script, 0 hilang); 2 kunci usang yang menyesatkan dihapus dari kedua file (pilih_folder_output_dulu... "tekan tombol lagi", pilih_folder_modding_games_di_penyimpanan_internal). Helper copyFile() MainActivity yang tidak terpakai lagi dihapus (salin langsung kini lewat SaveLocation.saveDirect).
+
+## Verifikasi v1.9
+
+- build.sh sukses; apksigner verify v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); aapt2 dump badging 10/1.9; aapt2 dump strings: string baru ada di APK; dexdump: SaveLocation + SavedFile/PendingSave/PendingSaveStore + saveDirect/forSaf/folderNameFromTreeUri/retryPendingSave/restoreSafTreeUri ada; grep: TIDAK ADA lagi `return new File(dir, displayName)` di jalur SAF; unzip -t OK; zipalign -c 4 OK.
+- SaveLocationTest baru: ALL OK (27 cek: simpan langsung ada + ukuran sama + locationText path absolut asli; SAF "Modding Games/<nama>" dan folder lain "Download/<nama>"; ukuran beda/0 byte -> throw menyebut nama file; pending set/take sekali pakai/clear). Regresi: ParserTest ALL OK, RvaResolverTest ALL OK (get_Money RVA 0x241FB38 tetap cocok), FolderAccessTest ALL OK.
+- Batas: alur picker SAF + lanjut otomatis + izin persistable di HP hanya bisa dibuktikan di HP (di host hanya logika murni yang teruji). Bila provider SAF tidak melaporkan SIZE (-1), verifikasi ukuran dilewati (0 byte tetap ditolak).
+
+
+# PATCH NOTES — Modding Games: IL2CPP Patcher v1.8 (SELESAI — Tema + Custom Color Picker)
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v1.8.apk` (v1.7 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher`, versionCode 9, versionName 1.8, minSdk 24, targetSdk 34
+- Ukuran: 147.931 byte
+- MD5: `5164e477af5cc16ec17009a53206c35a`
+- SHA-256: `dc3ba09733a5b4acee46e2d5271ab9200546fef59074fe48f9c5d887596fcfe9`
+- Keystore sama — menimpa v1.7 tanpa uninstall. BuildInfo: 11 Desember 2026 01:47 WIB v1.8 (9).
+
+## Bagian 2 — Custom color picker + finalisasi v1.8
+
+- ThemeManager: mode CUSTOM baru — bila aktif, keenam warna (latar, permukaan, teks utama, teks sekunder, aksen/tombol, teks tombol) dibaca dari kunci theme_custom_* (ARGB bebas), bukan preset. saveCustom(ctx, 6 warna) + getCustomColors() + isCustomEnabled() + disableCustom(); save() preset MEMATIKAN mode custom; warna tombol nonaktif diturunkan dari permukaan/latar (blend). Helper Java murni: parseHex("#RRGGBB"/"#AARRGGBB"), toHex(), blend().
+- Dialog tema diperluas: ringkasan warna custom (6 kotak swatch + teks "Warna custom sedang aktif"/"Warna custom saat ini:"), tombol "Atur Warna Custom" -> showCustomColorDialog() (6 baris elemen + preview + "Ubah" per elemen; OK menyimpan ke pending, Batal membuang), tombol "Pakai Warna Custom" -> saveCustom + refreshTheme() langsung (tanpa restart) + toast. Editor satu warna showColorEditDialog(): 3 slider RGB (0-255 + angka), field HEX (bisa diketik, invalid -> toast + dialog tidak tertutup), 12 swatch cepat, preview besar live.
+- String baru: 20 kunci, parity id/en 360=360 (cek script, 0 hilang).
+- Batas: dialog sistem (termasuk dialog tema/editor) memakai tema sistem dan tidak diwarnai — warna custom terlihat di layar utama setelah diterapkan; picker selalu opaque (alpha diabaikan).
+
+## Verifikasi bagian 2
+
+- build.sh sukses; apksigner verify v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); aapt2 dump badging 9/1.8; aapt2 dump resources: 21 entri theme_custom/theme_color di APK; dexdump: saveCustom/getCustomColors/showCustomColorDialog/showColorEditDialog/parseHex/toHex/blend ada (137 class); unzip -t OK; zipalign -c 4 OK.
+- CustomColorTest baru: 26/26 ALL OK (parseHex/toHex round-trip, blend, default custom). Regresi: ParserTest ALL OK, RvaResolverTest ALL OK (get_Money RVA 0x241FB38 tetap cocok), FolderAccessTest ALL OK.
+- Batas: dialog picker + penerapan tema custom runtime hanya bisa dibuktikan penuh di HP.
+
+## Bagian 1 — Mesin tema + preset
+
+- ThemeManager.java baru: model mode (Terang/Gelap) x 6 aksen (Biru, Hijau, Merah, Ungu, Oranye, Pink) = 12 kombinasi; warna yang dikelola: latar, permukaan (top bar/drawer/area log), teks utama, teks sekunder/hint, tombol aksen + teks tombol, tombol nonaktif (redup). Tersimpan di SharedPreferences "app_prefs" (theme_mode, theme_accent). applyTheme() rekursif per jenis view; dipanggil di onCreate (akhir) + onResume; setEnabledOnUi() + doSave() mewarnai ulang tombol yang state-nya berubah (tombol disabled tetap redup).
+- Item drawer "Tema" (drawerItemTheme) -> showThemeDialog(): dialog preset mode + aksen + Simpan / Reset ke Default / Batal, petunjuk "Warna custom menyusul di bawah." Custom color picker BELUM ada — bagian 2.
+- String baru: 15 kunci, parity id/en 340=340 (cek script, 0 hilang).
+- Batas: dialog sistem (termasuk dialog tema) + popup dropdown Spinner memakai tema sistem, tidak diwarnai; divider 1dp tidak diwarnai.
+
+# PATCH NOTES — Modding Games: IL2CPP Patcher v1.7 (SELESAI — Bahasa + About + Drawer)
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v1.7.apk` (v1.6 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher`, versionCode 8, versionName 1.7, minSdk 24, targetSdk 34
+- Ukuran: 135.643 byte
+- MD5: `fe87ad57a565f524ae26e7588e2c2c9a`
+- SHA-256: `5ef0c0b0a78d31eb8bd12ef4a331d0e03cbe5b6137c778e422cc92d41e416760`
+- Keystore sama — menimpa v1.6 tanpa uninstall.
+
+## Bagian 2 — Drawer kiri + finalisasi v1.7
+
+- Top bar tetap (di luar ScrollView): tombol hamburger "☰" (btnMenu) + judul aplikasi + versi kecil ("v1.7").
+- Drawer custom TANPA androidx/library: panel kiri 280dp, meluncur masuk/keluar ~250ms (ViewPropertyAnimator) + overlay gelap semi-transparan (ketuk = tutup). Gesture di dispatchTouchEvent: geser dari tepi kiri (~24dp) ke kanan = buka; geser ke kiri saat terbuka = tutup; hanya gerakan dominan horizontal yang ditangkap (scroll vertikal ScrollView tidak terganggu). Tombol kembali menutup drawer dulu bila terbuka (onBackPressed).
+- Isi drawer: "Bahasa" -> showLanguageDialog() lalu tutup; "About" -> showAboutDialog() lalu tutup; "Tutup Menu" -> tutup. Dua tombol sementara btnLangTemp/btnAboutTemp DIHAPUS dari layout (string temp_lang/temp_about dipakai ulang untuk item drawer; 2 kunci baru drawer_title/drawer_close_menu di id+en, parity 325=325).
+- Versi naik: AndroidManifest + build.sh ke versionCode 8 / versionName 1.7. BuildInfo di-generate dari manifest: 11 Desember 2026 01:34 WIB v1.7 (8).
+
+## Verifikasi bagian 2
+
+- build.sh sukses; apksigner verify v2/v3 true (v1 false = quirk apksigner 0.9 yang sama); aapt2 dump badging 8/1.7; aapt2 dump resources + xmltree membuktikan btnMenu + drawerPanel/drawerOverlay + item Bahasa/About/Tutup ada di APK final, btnLangTemp/btnAboutTemp TIDAK ada; unzip -t OK; zipalign -c 4 OK; dexdump membuktikan openDrawer/closeDrawer/toggleDrawer/dispatchTouchEvent/onBackPressed ada.
+- Regresi: ParserTest ALL OK, RvaResolverTest ALL OK (get_Money RVA 0x241FB38 tetap cocok), FolderAccessTest ALL OK.
+- Batas: drawer + dialog bahasa/About + recreate hanya bisa dibuktikan penuh di HP (animasi, gesture tepi, pergantian bahasa runtime).
+
+## Bagian 1 — Bahasa + About
+
+- i18n: SEMUA string user-visible diekstrak dari activity_main.xml +
+  MainActivity.java ke res/values/strings.xml (id, 323 kunci) dan
+  res/values-en/strings.xml (en, 323 kunci, parity 100% — tidak ada kunci
+  hilang). Pemakaian di kode diganti getString(R.string.*) via script
+  (326 penggantian). Tetap hardcoded (teknis): URI "primary:Modding Games/",
+  cek exception "No such file"/"tidak ditemukan", pola format tanggal.
+  Kunci "byte" di-rename "byte_str" (kata kunci Java, tidak boleh jadi R.string).
+- Bahasa runtime: pilihan disimpan SharedPreferences "app_prefs" /
+  "app_language" ("id"/"en", default "id"); diterapkan di onCreate SEBELUM
+  setContentView (update Configuration). setAppLanguage(code) menyimpan +
+  recreate(). showLanguageDialog() = AlertDialog pilihan tunggal
+  (Bahasa Indonesia / English).
+- About: build.sh men-generate src/.../BuildInfo.java setiap build
+  (BUILD_DATE "11 Desember 2026", BUILD_TIME "01:31 WIB" zona Asia/Jakarta,
+  BUILD_VERSION_NAME/CODE dibaca dari manifest). showAboutDialog()
+  menampilkan nama aplikasi, "Pembuat: XFunX", "Versi: <versionName>
+  (build <versionCode>)" dari PackageInfo, tanggal + waktu build
+  (fallback PackageInfo.lastUpdateTime bila konstanta kosong).
+- Sementara di bagian 1: dua tombol kecil di baris paling atas layout —
+  btnLangTemp ("Bahasa") -> showLanguageDialog(), btnAboutTemp ("About") ->
+  showAboutDialog(). Bagian 2 sudah memindahkan fungsinya ke drawer dan
+  menghapus kedua tombol itu. Judul aplikasi di layout kini diisi dari
+  kode (tvAppTitle + getString app_title + versi build).
+
+## Verifikasi bagian 1
+
+- build.sh sukses; APK uji /tmp/patcher-v17-part1.apk (129 KB), apksigner
+  verify v2/v3 true (v1 false = quirk apksigner 0.9 yang sama), aapt2 dump
+  badging 7/1.6, konfigurasi "en" ada di APK, string Inggris terverifikasi
+  di dalam APK ("Choose Language", "Creator: XFunX").
+- Parity id/en: 323 = 323, 0 hilang / 0 lebih (script).
+- Regresi: ParserTest ALL OK, RvaResolverTest ALL OK (get_Money RVA
+  0x241FB38 tetap cocok).
+- Batas: bahasa + About belum bisa diuji penuh tanpa HP (dialog + recreate
+  hanya terbukti lewat build); drawer sudah ada (bagian 2).
+
+# PATCH NOTES — Modding Games: IL2CPP Patcher v1.6
+
+## v1.6 — Fitur 1b "Akses Folder Hasil Ekstrak" + gerbang Fitur 2
+
+Permintaan user (HP realme XT Android 10, 2026-12-11 01:13 WIB): "Buatkan
+Fitur Untuk Ambil Akses Hasil Export / Extract File libil2cpp dan
+global-metadata (semua file). Jika sudah berhasil ambil akses ke folder
+tersebut lalu lanjut ke fitur 2 dan seterusnyaa."
+
+### Artifact final v1.6
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v1.6.apk` (v1.5 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher`, versionCode 7, versionName 1.6, minSdk 24, targetSdk 34
+- Ukuran: 78.299 byte
+- MD5: `d25f40688c6cd33fb8e8d0387c5278de`
+- SHA-256: `9577c48be014fb2c5d8c41b3b441678fe915a966921aeae6e0c2d97c0d6bf769`
+- Keystore SAMA dengan v1.0–v1.5 — sertifikat penanda tangan diverifikasi IDENTIK
+  dengan v1.5 (SHA-256 cert `35:17:D5:C7:...:FB:D0:F5`) — v1.6 BISA menimpa
+  install v1.5 tanpa uninstall.
+- Project: `~/workspace/il2cpp-patcher-app/` (source + build.sh + catatan ini)
+
+### Masalah yang diselesaikan
+
+Sejak v1.4 file hasil Ekstrak tinggal di workDir privat aplikasi
+(`getFilesDir()/il2cpp-work`): libil2cpp.so, global-metadata.dat, dump.txt,
+dump.cs, offsets.txt, strings.txt. File-file itu TIDAK BISA dibuka user dari
+file manager / aplikasi lain — hanya ZIP export yang disalin ke folder publik
+"Modding Games". User mau mengakses SEMUA file hasil extract itu satu per
+satu, bukan hanya di dalam ZIP.
+
+### Yang diubah — Fitur 1b (MainActivity + layout + FolderAccess.java baru)
+
+- **Bagian baru "FITUR 1b — Akses Folder Hasil Ekstrak" di layout**, di antara
+  Fitur 1 (Export) dan Fitur 2 (Cari): tombol besar "Ambil Akses Folder Hasil
+  Ekstrak" (aktif setelah Ekstrak berhasil; nonaktif sebelumnya), tombol
+  "Buka Folder di File Manager" (aktif setelah akses berhasil), TextView
+  hasil (daftar file + ukuran + path folder), tombol "Lewati (lanjut tanpa
+  akses folder)".
+- **doTakeFolderAccess() baru**: jalan di background thread, pakai ProgressBar
+  + teks status tahap v1.5 ("Menyalin libil2cpp.so... (1/6)" dst.).
+  Guard: parseResult null -> "Ekstrak dulu (Langkah 1)."; file .so/metadata
+  hilang -> pesan "Ekstrak lagi" (bukan path mentah). Membuat folder tujuan
+  publik "Modding Games/<targetBaseName>-il2cpp/" (mis. MBS:
+  "Modding Games/Mobile Bus Simulator_1.0.9-il2cpp/") lalu menyalin SEMUA
+  file hasil: libil2cpp.so, global-metadata.dat, dump.txt, dump.cs,
+  offsets.txt, strings.txt (+ ZIP export sebagai file ke-7 bila sudah
+  dibuat lewat Fitur 1). Tiap salinan diverifikasi (ada + ukuran SAMA dengan
+  aslinya); bila satu gagal, salinan sebagian file itu dihapus dan pesan
+  menyebut NAMA file itu dengan jelas — tidak ada klaim sukses sebagian.
+  Bila tulis langsung gagal (mis. izin file belum diberikan): fallback SAF
+  yang sudah ada (outputTreeUri + DocumentsContract.createDocument per file,
+  subfolder dibuat/dicari di dalam folder SAF, ukuran diverifikasi lewat
+  query SIZE); bila belum ada folder SAF yang dipilih, buka folder picker
+  lalu minta tekan tombol lagi.
+- **ensureDumpFiles()** — pembuatan dump.txt/dump.cs/offsets.txt/strings.txt
+  dipindahkan dari doExport() ke method bersama ini, dipakai doExport()
+  MAUPUN doTakeFolderAccess() (tidak ada duplikasi kode; isi dump selalu
+  sama). doTakeFolderAccess() memanggilnya supaya dump selalu ada walau user
+  belum pernah Export ZIP.
+- **Tombol "Buka Folder di File Manager"** (openResultFolder, best-effort):
+  Intent ACTION_OPEN_DOCUMENT_TREE dengan EXTRA_INITIAL_URI ke
+  "primary:Modding Games/<target>-il2cpp" lewat DocumentsContract; bila
+  file manager tidak mendukung, toast jelas "buka manual folder ...",
+  tidak crash.
+- **FolderAccess.java baru (Java murni, tanpa dependensi Android)** — logika
+  yang bisa diuji host: resultDir(), copyAll() + copyOne() (verifikasi
+  ukuran tiap salinan, hapus salinan sebagian bila gagal), verifyCopy(),
+  missingSourceMessage() (nama file saja), Gate (gerbang Fitur 2:
+  grant/skip/reset/isSearchEnabled).
+- **Gerbang Fitur 2**: btnSearch + etSearch + etNewValue + etSelectedIndex +
+  btnUseResult NONAKTIF sampai folderAccessGate dibuka (akses folder
+  berhasil ATAU tombol "Lewati"). Teks petunjuk kecil tvSearchGate di bagian
+  Cari: "Selesaikan 'Ambil Akses Folder' dulu untuk lanjut ke Fitur 2."
+  doSearch() juga memeriksa gerbang (pertahanan lapis kedua). Pilih target
+  baru (doCopyPicked) menutup gerbang lagi + menonaktifkan tombol Fitur 1b;
+  Ekstrak ulang yang berhasil mengaktifkan kembali tombol Fitur 1b.
+  Fitur 1 (Ekstrak/Export/Export Offset) TIDAK ikut dibatasi.
+
+### Verifikasi — FolderAccessTest baru: ALL OK (31 cek)
+
+- (a) Simulasi hasil extract (6 file + ZIP sebagai file ke-7): SEMUA file
+  tersalin dengan ukuran + SHA-256 SAMA seperti aslinya; progres per file
+  dilaporkan 7x ("1/7:libil2cpp.so" ... "7/7:...-il2cpp-dump.zip").
+  Sub-cek file besar: libil2cpp.so ASLI MBS 1.0.9 (57 MB, dari split APK
+  asli) tersalin dengan SHA-256 sama
+  (`63e58bb3fb4af2161d996dc69063e674a1f70f6e860990ca7aeada73a109a28f`).
+- (b) Gerbang: awal tertutup (Cari nonaktif); grant() -> aktif; reset() ->
+  tertutup lagi; skip() -> aktif.
+- (c) Satu file sumber hilang (dump.cs dihapus): copyAll MELEMPAR, pesan
+  "File dump.cs tidak ditemukan — tekan Ekstrak lagi." (menyebut nama file,
+  tanpa path mentah /data/user/0/... atau /tmp/...).
+- (d) resultDir: "Modding Games/Mobile Bus Simulator_1.0.9-il2cpp"
+  (target kosong -> "game-il2cpp").
+- Regresi — 8 suite lama ALL OK: ParserTest, RvaResolverTest (get_Money RVA
+  0x241FB38 tetap cocok), SignerTest, InstallLogicTest, InstallConfirmTest,
+  RebuildRecoveryTest, InstallRecoveryTest, SignSchemesTest (kedelapan skema
+  V1-V4).
+- APK final (statis): `apksigner verify` v2 true, v3 true (v1 false = quirk
+  apksigner 0.9 yang sama seperti v1.0–v1.5; `jarsigner -verify`:
+  "jar verified"); `aapt2 dump badging` versionCode 7 / 1.6; `aapt2 dump
+  resources` membuktikan id `btnFolderAccess`, `btnOpenFolder`,
+  `btnSkipFolderAccess`, `tvFolderAccessInfo`, `tvSearchGate`; `aapt2 dump
+  xmltree` layout membuktikan bagian "FITUR 1b — Akses Folder Hasil
+  Ekstrak" + teks petunjuk gerbang ada di APK final; `dexdump` membuktikan
+  method `doTakeFolderAccess`, `ensureDumpFiles`, `openResultFolder`,
+  `skipFolderAccess`, `updateSearchGate`, `resetFolderAccess`,
+  `copyAllViaSaf`, `findOrCreateSafSubfolder` + class `FolderAccess`,
+  `FolderAccess$Gate`, `FolderAccess$Listener` (103 class total);
+  `zipalign -c 4` OK; `unzip -t` OK; sertifikat identik v1.5.
+
+### Cara uji di HP
+
+1. Install v1.6 menimpa v1.5. Pilih `.apks` MBS, Ekstrak seperti biasa.
+2. Setelah Ekstrak OK: tombol "Ambil Akses Folder Hasil Ekstrak" harus
+   AKTIF, sedangkan Fitur 2 (kolom Cari + tombol "Cari di Dump") harus
+   NONAKTIF dengan petunjuk "Selesaikan 'Ambil Akses Folder' dulu...".
+3. Tekan "Ambil Akses Folder Hasil Ekstrak" — ProgressBar harus bergerak
+   per file ("Menyalin libil2cpp.so... (1/6)" ... "(6/6)"), berakhir
+   "Akses folder selesai — 6 file tersalin. Lanjut: Fitur 2 (Cari)."
+   (7 file bila ZIP export sudah dibuat sebelumnya.)
+4. Buka file manager, cek folder "Modding Games/Mobile Bus
+   Simulator_1.0.9-il2cpp/" — harus berisi libil2cpp.so (~57 MB),
+   global-metadata.dat, dump.txt, dump.cs, offsets.txt, strings.txt
+   (file-file bisa dibuka dari file manager / aplikasi lain).
+   Tombol "Buka Folder di File Manager" harus membuka file manager di
+   folder itu (bila tidak didukung Files sistem, muncul toast petunjuk
+   buka manual).
+5. Fitur 2 harus AKTIF — Cari "Money" -> Preview -> Patch -> A) Rebuild
+   -> B) Sign -> C) Simpan -> Install seperti biasa.
+6. Uji tombol "Lewati" (di target baru): Fitur 2 langsung aktif tanpa
+   salinan folder.
+
+### Batas jujur
+
+- libil2cpp.so ~57 MB disalin utuh — butuh ruang kosong ~57 MB di
+  penyimpanan internal + waktu beberapa detik; progres bergerak per file
+  (bukan per byte) supaya bar tidak diam di file besar.
+- Folder tujuan bersifat PUBLIK — file hasil bisa dibuka/dibaca aplikasi
+  lain; itu memang tujuan fitur ini (akses), bukan penyimpanan privat.
+- Tombol "Buka Folder di File Manager" bergantung pada dukungan aplikasi
+  Files sistem di HP (ACTION_OPEN_DOCUMENT_TREE + EXTRA_INITIAL_URI);
+  bila tidak didukung, user tetap bisa membuka folder secara manual.
+- Alur install + konfirmasi OEM + status izin di HP hanya bisa dibuktikan
+  di HP. Yang terbukti di host: salinan + verifikasi 6-7 file (termasuk
+  .so asli 57 MB), gerbang Fitur 2, pesan gagal, dan semua regresi.
+- Tidak ada bypass lisensi/PairIP, anti-cheat, atau anti-tamper.
+
+## v1.5 — Alur bertahap Rebuild/Sign/Simpan + tampilan progres + sign V1-V4
+
+Permintaan user (HP realme XT Android 10, 2026-12-11 00:56 WIB) pada fitur
+"Rebuild + Sign + Simpan": (1) tampilkan PROGRES saat sedang bekerja
+(bukan hanya log); (2) setelah Rebuild selesai, buatkan fitur Sign dengan
+pilihan V1-V4; bila Sign sudah selesai, baru lanjut ke Simpan (alur
+bertahap, bukan sekali jalan).
+
+### Artifact final v1.5
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v1.5.apk` (v1.4 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher`, versionCode 6, versionName 1.5, minSdk 24, targetSdk 34
+- Ukuran: 74.203 byte
+- MD5: `b87080733d785654b04514dd1e56a6c6`
+- SHA-256: `a2ad7d5de8929d3f2beb4f3b75affe9a469bfe3014018ed88676a5d114e8d446`
+- Keystore SAMA dengan v1.0–v1.4 — sertifikat penanda tangan diverifikasi IDENTIK
+  dengan v1.4 (SHA-256 cert `35:17:D5:C7:...:FB:D0:F5`) — v1.5 BISA menimpa
+  install v1.4 tanpa uninstall.
+- Project: `~/workspace/il2cpp-patcher-app/` (source + build.sh + catatan ini)
+
+### Yang diubah — alur bertahap (MainActivity + layout)
+
+Satu tombol besar "Rebuild + Sign + Simpan ke folder Modding Games" diganti
+3 langkah berurutan di bagian "FITUR 4 & 5":
+- **Langkah A — tombol "A) Rebuild APK (ganti libil2cpp.so)"**: hanya rebuild
+  (ganti libil2cpp.so -> `unsigned.apk`). Aktif setelah Patch. doRebuild()
+  lama dipecah: pemulihan bundle v1.4 tetap jalan bila soSourceApk hilang;
+  hasil Sign/Simpan lama direset bila Rebuild diulang.
+- **Langkah B — Spinner skema + tombol "B) Sign APK"**: 8 pilihan, SAMA
+  seperti Split Converter: "V1 saja", "V2 saja", "V3 saja", "V1+V2
+  (default)", "V2+V3", "V1+V2+V3", "V1+V2+V3+V4", "V4 saja (otomatis V2 +
+  .idsig)". Default = "V1+V2" (sama seperti v1.0–v1.4). Spinner + tombol
+  NONAKTIF sampai Rebuild selesai; aktif setelah Rebuild. doSign() baru:
+  sign `unsigned.apk` -> `signed.apk` (+ `signed.apk.idsig` bila V4),
+  verifikasi skema hasil sign, lalu aktifkan Langkah C.
+- **Langkah C — tombol "C) Simpan ke Folder Modding Games"**: NONAKTIF
+  sampai Sign selesai; aktif setelah Sign. doSave() baru: simpan
+  `signed.apk` (+ `.idsig` dengan nama `<nama-mod>.apk.idsig` bila V4)
+  ke folder "Modding Games", simpan `last_mod_path`/`last_mod_is_bundle`
+  ke SharedPreferences (untuk fallback InstallReceiver), tampilkan info
+  "APK MOD SELESAI" (path, ukuran, SHA-256, skema terdeteksi), aktifkan
+  tombol Install (+ "Buka Installer Sistem" untuk APK tunggal).
+- Tombol INSTALL APK MOD tetap nonaktif sampai Simpan selesai (seperti
+  v1.4). doInstall() TIDAK berubah perilakunya (tetap install bundle
+  base re-signed + split mod; tetap memakai `outputApkFile` yang diset
+  doSave(); fallback `workDir/signed.apk` tetap berlaku).
+- Pilih target baru me-reset keadaan langkah (doCopyPicked: patch +
+  hasil Rebuild/Sign/Simpan lama dibatalkan, semua tombol langkah
+  nonaktif) — patch dari game lama tidak boleh dipakai untuk target baru.
+
+### Yang diubah — tampilan progres (ProgressBar + teks status tahap)
+
+Di atas tombol-tombol langkah: ProgressBar horizontal (`pbStep`) +
+TextView status tahap (`tvStepStatus`). Semua update UI dari background
+thread lewat `runOnUiThread` (pola yang sudah ada).
+- **Rebuild — determinate per entry APK**: total = 2 x jumlah entry —
+  separuh pertama membaca APK asli, separuh kedua menulis unsigned.apk
+  (listener di `ApkRebuilder.rebuildApk`, overload baru; `readAllEntries`
+  + `writeApk` kini punya overload dengan listener; signature lama
+  tetap ada dan dipakai test lama). Jujur: entry `.so` 57 MB membuat bar
+  bisa "berhenti" sebentar di tengah — itu normal, bukan macet.
+- **Sign — determinate per skema**: tiap skema yang dijalankan = 1 tahap
+  (V1+V2+V3+V4 -> 4 tahap; "V4 saja" -> 2 tahap [V2, V4]); teks
+  "Menandatangani V2... (2/4)".
+- **Simpan — determinate per byte** saat menyalin langsung (listener di
+  `saveToModdingGames`/`copyFile` overload baru); indeterminate bila
+  lewat jalur SAF.
+- Setelah langkah selesai: bar 100% + teks "Rebuild selesai..." /
+  "Sign V1+V2 selesai — v1/v2 terdeteksi..." / "Tersimpan: <nama file>",
+  tombol langkah berikutnya aktif. Bila langkah GAGAL: bar disembunyikan,
+  teks gagal yang jelas tetap terlihat (pesan "Ekstrak lagi" v1.4 bila
+  file hilang, bukan path mentah), tombol langkah itu tetap aktif supaya
+  bisa dicoba lagi.
+
+### Yang diubah — sign V1-V4 (ApkSigner, port dari Split Converter)
+
+- `signApkV3` + `signApkV4` (.idsig) + `signApkWithOptions` (opsi
+  V1/V2/V3/V4 + callback progres per tahap) + `extractDigest` +
+  `verifyV3Block` + `verifyV4` + `verifySchemes` (laporan "v1/v2/v3
+  terdeteksi"). Mesin blok generik (`parseSections`/`insertPair`/
+  `buildSigningBlock`) supaya pair v3 disisipkan ke blok yang sudah ada
+  (pair v2 dipertahankan). Kunci SAMA dengan patcher (`getFilesDir()/signing`,
+  RSA 2048 — sertifikat "Modding Games", bukan kunci Split Converter).
+- v3: blok ID `0xf05368c0` sebagai `long` (bug int-negatif Split Converter
+  v1.0 tidak diulangi), signed-data v2 + minSDK/maxSDK 24/0x7fffffff,
+  min/max DIULANG sekali lagi di signer setelah signed-data (tanpa itu
+  apksigner membaca panjang signatures sebagai minSDK).
+- v4: file `.idsig` versi 2, Merkle tree fs-verity SHA-256 blok 4096
+  (tanpa salt), apk_digest dari blok v3 bila ada, bila tidak dari v2.
+  Aturan: "V4 saja" -> V2 diaktifkan otomatis + `.idsig` ditulis.
+- `signApk` lama (v1+v2) TETAP ADA dan tetap dipakai doInstall() untuk
+  re-sign base.apk bundle. `verifySigningBlock` (v2) tidak diubah.
+- `verifySchemes`: v1 dideteksi dari keberadaan entry META-INF
+  (MANIFEST.MF + CERT.SF + CERT.RSA), v2/v3 dari digest blok yang
+  terverifikasi, v4 dari file .idsig + verifyV4.
+
+### Uji host — SignSchemesTest (`test/SignSchemesTest.java`) — ALL OK
+
+Sumber uji: split MBS 1.0.9 asli (`~/workspace/mbs-work/orig/`), rebuild
+dengan .so asli -> unsigned.apk, satu keyDir untuk semua skema:
+
+| Skema | apksigner v1 | apksigner v2 | apksigner v3 | .idsig | verifyV4 |
+|---|---|---|---|---|---|
+| V1 saja | true | false | false | tidak ada | - |
+| V2 saja | false | true | false | tidak ada | - |
+| V3 saja | false | false | true | tidak ada | - |
+| V1+V2 (default) | false* | true | false | tidak ada | - |
+| V2+V3 | false | true | true | tidak ada | - |
+| V1+V2+V3 | false* | true | true | tidak ada | - |
+| V1+V2+V3+V4 | false* | true | true | ADA | OK |
+| V4 saja | false | true (otomatis) | false | ADA | OK |
+
+\* Quirk apksigner 0.9 (build-tools r34) yang SUDAH didokumentasikan:
+v1=false begitu ada blok v2/v3 — padahal `verifySchemes` internal
+menyatakan v1 TERDETEKSI (entry META-INF ada) dan `jarsigner -verify`
+menyatakan "jar verified". Bukan cacat signer. Demikian pula v4=false di
+apksigner 0.9 bahkan untuk .idsig buatannya sendiri — v4 di sini
+diverifikasi manual (`verifyV4`: root hash + tree + apk_digest +
+signature RSA cocok).
+- Tahap sign: urutan + jumlah tahap cocok untuk semua skema
+  (V1+V2+V3+V4 -> "V1,V2,V3,V4"; V4 saja -> "V2,V4").
+- Progres rebuild: nilai naik monoton dan berakhir 100%.
+- Alur bertahap (logika): rebuild saja -> unsigned ADA + signed BELUM
+  ADA; sign -> signed ADA; save (salin) -> file ADA di folder tujuan
+  dengan SHA-256 sama dengan signed.
+- Regresi: ParserTest, RvaResolverTest (get_Money RVA 0x241FB38 tetap
+  cocok), SignerTest, InstallLogicTest, InstallConfirmTest,
+  RebuildRecoveryTest, InstallRecoveryTest — ALL OK, tidak ada regresi.
+
+### Verifikasi APK final v1.5 (statis)
+
+- `apksigner verify`: v2 true, v3 true, exit 0; v1 false (quirk apksigner 0.9
+  yang sama seperti v1.0–v1.4 — `jarsigner -verify`: "jar verified").
+- `aapt2 dump badging`: `com.moddinggames.patcher`, versionCode 6,
+  versionName 1.5, sdkVersion 24, targetSdkVersion 34, label "Modding Games".
+- `aapt2 dump resources`: id `pbStep`, `tvStepStatus`, `spSignScheme`,
+  `btnSign`, `btnSave`, `btnRebuild` ADA. `aapt2 dump xmltree` layout:
+  ProgressBar + Spinner + tombol-tombol langkah ADA di APK final.
+- `dexdump`: class `ApkSigner$SignOptions/SignResult/SchemeReport/
+  SignProgressListener/VerityResult/Pair/Sections` + method `signApkV3`,
+  `signApkV4`, `signApkWithOptions`, `verifyV3Block`, `verifyV4`,
+  `verifySchemes`, `buildVerityTree`, `extractDigest`, `doSign`, `doSave`,
+  `doRebuild`, `onStage`, `onProgress` ADA di classes.dex final.
+- `zipalign -c 4`: OK. `unzip -t`: no errors.
+- Sertifikat v1.5 = v1.4 (SHA-256 cert `35:17:D5:C7:...:FB:D0:F5`) — bisa menimpa.
+- Grep kode final: TIDAK ADA lagi tombol tunggal "Rebuild + Sign + Simpan"
+  (hanya tersisa di komentar penjelasan perubahan); `signApk` lama tetap
+  dipakai doInstall (base re-sign v1+v2).
+
+### Cara uji di HP
+
+1. Install v1.5 menimpa v1.4 (tanpa uninstall).
+2. Pilih `.apks` MBS, Ekstrak, Cari `Money`, Preview, Patch seperti biasa.
+3. Tekan **"A) Rebuild APK"** — HARUS muncul ProgressBar bergerak
+   ("Rebuild: membaca APK asli... %" lalu "menulis unsigned.apk... %")
+   dan berakhir "Rebuild selesai — unsigned.apk (... byte)"; tombol
+   Sign + Spinner skema HARUS menjadi aktif. Tombol Simpan + Install
+   HARUS tetap nonaktif.
+4. Pilih skema di Spinner (coba "V1+V2 (default)" dulu), tekan
+   **"B) Sign APK"** — HARUS muncul progres per tahap ("Menandatangani
+   V1... (1/2)", "Menandatangani V2... (2/2)") dan berakhir
+   "Sign V1+V2 selesai — v1/v2 terdeteksi..."; tombol Simpan HARUS aktif.
+5. Tekan **"C) Simpan ke Folder Modding Games"** — HARUS muncul progres
+   "Menyimpan ... %" dan berakhir "Tersimpan: <nama>-mod-....apk";
+   tombol Install HARUS aktif. Cek file di folder "Modding Games".
+6. Coba skema **"V1+V2+V3+V4"** sekali (Rebuild ulang -> Sign -> Simpan)
+   — HARUS tersimpan JUGA file `<nama>-mod-....apk.idsig` di folder
+   yang sama.
+7. Tekan **Install APK Mod** — HARUS muncul dialog konfirmasi, lalu
+   "Install BERHASIL (com.Locos.MBS)".
+8. Bila langkah GAGAL, HARUS muncul pesan jelas (bukan diam, bukan path
+   mentah) dan tombol langkah itu tetap bisa ditekan lagi. Laporkan isi
+   toast + teks status tahap + log bila gagal.
+
+### Batas jujur
+
+- Progres Rebuild dihitung per entry APK: entry `.so` 57 MB membuat bar
+  bisa "berhenti" sebentar di tengah (saat membaca/menulis entry besar
+  itu) — itu normal, bukan macet. Progres Sign dihitung per skema
+  (bukan per byte) — tahap V1 (baca+tulis ulang seluruh APK) paling lama.
+- v4 (.idsig) TIDAK bisa diverifikasi penuh oleh apksigner 0.9
+  (melaporkan v4=false bahkan untuk .idsig buatannya sendiri) — di
+  aplikasi ini v4 diverifikasi manual (root hash + tree + apk_digest +
+  signature RSA). Perangkat Android memverifikasi v4 dengan verifier-nya
+  sendiri saat install; yang terbukti di host adalah .idsig yang
+  terbentuk benar + terverifikasi manual.
+- Alur install + konfirmasi OEM + status izin di HP hanya bisa
+  dibuktikan di HP. Yang terbukti di host: kedelapan skema sign
+  (apksigner + verify internal), alur bertahap (logika), progres
+  rebuild/sign, dan semua regresi parser/RVA/signer/pemulihan.
+- Install bundle split mengharuskan game asli di-uninstall dulu
+  (signature self-signed); bila masih terpasang, status yang muncul
+  adalah FAILURE_CONFLICT dengan saran uninstall.
+- Tidak ada bypass lisensi/PairIP, anti-cheat, atau anti-tamper.
+
+# PATCH NOTES — Modding Games: IL2CPP Patcher v1.4
+
+## v1.4 — Perbaikan Rebuild "No such file", guard Install yang salah, saran SAI yang salah, dan izin yang membingungkan
+
+Tiga laporan user (HP realme XT Android 10, 2026-12-11) diperbaiki dalam satu versi ini:
+
+1. **Rebuild gagal (00:28 WIB, v1.3):** Ekstrak + Cari Money + Preview Patch BERHASIL
+   (offset 0x241FB38, file offset 0x241BB38, byte asli 010C01F85E4DC517FE4FBFA9),
+   tapi "REBUILD + SIGN + SIMPAN" gagal dengan toast
+   "Gagal: /data/user/0/com.moddinggames.patcher/cache/il2cpp-work/bundle/split_config.arm64_v8a.apk
+   (No such file or directory)".
+2. **Install gagal padahal Rebuild berhasil (00:33 WIB, v1.3):** "APK MOD SELESAI:
+   /storage/emulated/0/Modding Games/Mobile Bus Simulator_1.0.9-mod-split_config.arm64_v8a.apk,
+   26369253 byte, SHA-256 5ad817804ca3b589213f10f8978bc36558695746713c41fe6cc8241a7786ce1f",
+   tapi tekan INSTALL APK MOD muncul toast "Target adalah SPLIT tapi base.apk bundle
+   tidak tersimpan — pilih file .apks lengkap, lalu Ekstrak + Rebuild lagi."
+3. **Izin install membingungkan (00:35 WIB, v1.3):** "saat pencet install apk mod malah
+   disuruh berikan izin untuk akses semua file, padahal dari fitur awal sudah di berikan izin."
+
+### Artifact final v1.4
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v1.4.apk` (v1.3 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher`, versionCode 5, versionName 1.4, minSdk 24, targetSdk 34
+- Ukuran: 61.915 byte
+- MD5: `6dd59ca1616c5d5b8b51e60d36c63568`
+- SHA-256: `2523e8d9a62dead8ef42bae819616c8d9d5519d8f4ae67979ca50de5ac9dee06`
+- Keystore SAMA dengan v1.0–v1.3 — sertifikat penanda tangan diverifikasi IDENTIK
+  dengan v1.3 (SHA-256 cert `35:17:D5:C7:...:FB:D0:F5`) — v1.4 BISA menimpa
+  install v1.3 tanpa uninstall.
+- Project: `~/workspace/il2cpp-patcher-app/` (source + build.sh + catatan ini)
+
+### Penyebab 1+2 (ditelusuri dari kode): file kerja di cache bisa dihapus sistem
+
+File kerja v1.0–v1.3 disimpan di `getCacheDir()/il2cpp-work`. Sistem Android BOLEH
+menghapus isi `getCacheDir()` kapan saja (cache eviction saat storage menipis /
+aplikasi di-background / update) — sementara field in-memory MainActivity
+(`soSourceApk`, `bundleBaseApk`, `patchedSoFile`, ...) tetap menunjuk ke path yang
+sudah tidak ada. Tidak ada kode aplikasi yang sengaja menghapus file itu (grep:
+tidak ada `delete()` pada bundle). Akibatnya Ekstrak + Preview bisa sukses, lalu
+Rebuild gagal dengan `FileNotFoundException` mentah (bug 1). Dan karena
+`bundleBaseApk` di-set oleh method Ekstrak yang sama dengan `soSourceApk`, file
+`bundle/base.apk` yang hilang antara Ekstrak dan Install memicu guard doInstall
+yang sama (bug 2) — padahal file mod sudah selesai dan tersimpan; pesan guard itu
+menyesatkan karena menyuruh user mengulang Ekstrak + Rebuild dari nol.
+
+### Yang diubah — Rebuild + Install (WorkFileRecovery.java, baru)
+
+- `workDir` PINDAH dari `getCacheDir()` ke `getFilesDir()/il2cpp-work` — files dir
+  tidak pernah dihapus otomatis sistem. Saat onCreate, file kerja lama dari cache
+  (bila masih ada) DIPINDAHKAN sekali ke lokasi baru + dicatat di log.
+  `ModFileProvider` kini melayani files dir dulu, lalu cache lama sebagai fallback.
+- Pemeriksaan keberadaan file (`isUsable()`: tidak null + benar-benar file +
+  length > 0) di SEMUA aksi yang memakai file kerja: doRebuild, doInstall,
+  doPreviewPatch, doApplyPatch, doExport. Pesan gagal yang JELAS (nama file +
+  langkah yang harus diulang), bukan path mentah `/data/user/0/...`.
+- Pemulihan otomatis: bila `soSourceApk` (Rebuild) atau `bundleBaseApk` (Install)
+  hilang tapi file `.apks`/`.apk` asli yang dipilih masih ada, ekstraksi bundle
+  dijalankan ulang otomatis (`extractBundleIfNeeded()` + `resolveBundleLayout()`,
+  satu-satunya tempat ekstraksi bundle) dan proses DILANJUTKAN — Install memakai
+  file mod yang sudah tersimpan, JANGAN paksa Rebuild ulang. Pesan "pilih file
+  .apks lengkap, lalu Ekstrak + Rebuild lagi" HANYA bila file asli juga hilang.
+  File `.apks` asli dipertahankan di field baru `pickedTargetFile` (doExtract
+  mengarahkan `targetApkFile` ke inner base.apk, jadi tanpa field ini pemulihan
+  tidak mungkin).
+- doExtract: setiap inner APK yang ditulis diverifikasi ada + berisi, ukurannya
+  dicatat di log; hasil ekstrak `.so`/metadata juga diverifikasi.
+- doInstall: memeriksa keberadaan file APK mod sebelum membuat session —
+  bila hilang, pesan "File APK mod tidak ditemukan — tekan Rebuild lagi."
+- onResume: status install terakhir HANYA ditulis ke log, tidak lagi menimpa
+  tvResult (hasil Rebuild/Preview sempat tertutup status lama di screenshot v1.3).
+
+### Yang diubah — saran SAI yang salah (fakta signature)
+
+Saran lama "install bundle via SAI (base.apk asli + file mod ini)" SALAH:
+base.apk ASLI (Play-signed) dan split mod (self-signed) TIDAK SATU signature,
+sehingga PackageInstaller/SAI menolak bundle dengan signature beda. Yang benar:
+- doInstall() kini MENYIMPAN JUGA salinan base yang sudah di-sign ulang ke folder
+  Modding Games saat tombol Install ditekan, nama `<target>-base-resigned.apk`
+  (contoh MBS: `Mobile Bus Simulator_1.0.9-base-resigned.apk`) — file inilah yang
+  dipakai SAI bersama file mod, bukan base.apk asli. Kegagalan menyimpan salinan
+  ini tidak menggagalkan Install (hanya log PERINGATAN).
+- Teks di doRebuild, pesan bundle doInstall, pesan fallback SAI InstallReceiver,
+  dan toast installer sistem diperbarui sesuai fakta ini.
+
+### Yang diubah — izin install vs izin file (keluhan 00:35 WIB)
+
+Ada DUA izin yang BERBEDA dan aplikasi v1.3 tidak pernah membedakannya di UI:
+(1) izin akses file/penyimpanan (tombol awal "Izinkan Akses Semua File"; di
+Android 10/API 29 ini meminta READ/WRITE_EXTERNAL_STORAGE, bukan
+MANAGE_EXTERNAL_STORAGE) dan (2) izin "Install unknown apps"
+(`canRequestPackageInstalls()`), yang baru diperiksa doInstall() dan langsung
+melempar user ke halaman pengaturan tanpa penjelasan. Bila user update dengan
+UNINSTALL dulu lalu install baru, semua izin ikut ter-reset — izin file diberikan
+lagi di awal, izin install belum pernah diberikan di instalasi baru itu.
+- Indikator status izin baru (tvPermStatus) di layar utama, diperbarui di onCreate
+  DAN onResume DAN onRequestPermissionsResult: "Akses file: SUDAH/BELUM" dan
+  "Install aplikasi (unknown sources): SUDAH/BELUM". Status akses file: API >= 30
+  pakai `Environment.isExternalStorageManager()`; API < 30 pakai
+  checkSelfPermission READ+WRITE_EXTERNAL_STORAGE. Status install:
+  `canRequestPackageInstalls()`.
+- Tombol baru "Izinkan Install Aplikasi" — membuka
+  `Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES` (startActivity, status diperbarui
+  saat kembali via onResume) + keterangan bahwa ini izin BERBEDA dari izin akses file.
+- doInstall(): bila izin install belum diberikan, toast + log menjelaskan bahwa
+  izin ini BERBEDA dari izin akses file yang sudah diberikan di awal, lalu tetap
+  membuka halaman pengaturan seperti sebelumnya.
+- onRequestPermissionsResult (REQ_PERMS) kini memperbarui tvPermStatus langsung
+  setelah dialog runtime permission.
+
+### Verifikasi — semua test host ALL OK
+
+- `RebuildRecoveryTest` (baru, 39 cek): (a) simulasikan split "dihapus sistem"
+  setelah Patch -> pemulihan ekstrak ulang dari .apks asli + rebuild BERHASIL,
+  byte patch terverifikasi di APK hasil rebuild pada file offset get_Money
+  (0x241BB38; byte asli 010C01F85E4DC517FE4FBFA9 cocok dengan screenshot user);
+  (b) target asli juga hilang -> pesan mengandung "Ekstrak lagi", tanpa path
+  mentah; (c) migrasi cache lama -> file (termasuk subfolder) pindah, folder
+  lama kosong. Catatan: /tmp VM hanya 512 MB — test membersihkan folder
+  kerjanya sendiri setelah selesai.
+- `InstallRecoveryTest` (baru): (a) simulasikan bundleBaseApk hilang tapi
+  .apks ada -> pemulihan + install-plan terbentuk benar (entry "base.apk" +
+  "split_config.arm64_v8a.apk", file base hasil pemulihan + file mod yang sudah
+  ada dipakai tanpa Rebuild ulang); (b) target juga hilang -> pesan "pilih file
+  .apks lengkap"; (c) penamaan base re-signed
+  `Mobile Bus Simulator_1.0.9-base-resigned.apk` + simulasi penyimpanannya ke
+  folder Modding Games; (d) pesan mod hilang "File APK mod tidak ditemukan —
+  tekan Rebuild lagi."
+- `InstallConfirmTest` (diperbarui): pesan fallback SAI kini menyebut
+  "base-resigned" dan "JANGAN pakai base.apk asli".
+- Regresi: ParserTest, RvaResolverTest (get_Money RVA 0x241FB38 tetap cocok),
+  SignerTest, InstallLogicTest — ALL OK, tidak ada regresi.
+- APK final (statis): `apksigner verify` v2 true, v3 true (v1 false = quirk
+  apksigner 0.9 yang sama seperti v1.0–v1.3; `jarsigner -verify`: "jar verified");
+  `aapt2 dump badging` versionCode 5 / 1.4; `aapt2 dump resources` membuktikan
+  `btnInstallPerm` + `tvPermStatus` ada; `dexdump` membuktikan class
+  `WorkFileRecovery` + `MainActivity` + `ModFileProvider` + method baru
+  (`extractBundleIfNeeded`, `recoverBundleFromPicked`, `missingBundleBaseMessage`,
+  `missingModApkMessage`, `resignedBaseFileName`, `updatePermStatus`,
+  `requestInstallPermission`); `zipalign -c 4` OK; `unzip -t` OK; grep kode final:
+  workDir utama = `getFilesDir()` (getCacheDir hanya sebagai sumber migrasi +
+  fallback lama), TIDAK ADA lagi toast mentah di doRebuild, pesan doInstall
+  mengandung "BERBEDA dengan izin akses file".
+
+### Cara uji di HP
+
+1. Install v1.4 menimpa v1.3 (tanpa uninstall). Periksa indikator di atas:
+   "Akses file" dan "Install aplikasi" harus SUDAH sebelum Install — bila
+   "Install aplikasi" masih BELUM, tekan tombol "Izinkan Install Aplikasi"
+   dan aktifkan "Izinkan dari sumber ini" (ini izin BERBEDA dari izin file).
+2. Pilih `.apks` MBS, Ekstrak, Cari `Money`, Preview, Patch, lalu
+   "REBUILD + SIGN + SIMPAN" — HARUS selesai dan file mod muncul di folder
+   Modding Games. Bila Rebuild masih gagal, HARUS muncul pesan "Ekstrak lagi"
+   yang jelas, bukan path mentah `/data/user/0/...`.
+3. Tekan "INSTALL APK MOD" — HARUS muncul dialog konfirmasi installer, lalu
+   Toast "Install BERHASIL (com.Locos.MBS)". File
+   `Mobile Bus Simulator_1.0.9-base-resigned.apk` juga harus muncul di folder
+   Modding Games (untuk SAI bila tombol Install gagal). Bila install dari
+   aplikasi tetap gagal, install bundle lewat SAI memakai file base-resigned
+   itu + file mod — JANGAN pakai base.apk asli.
+4. Bila masih gagal, laporkan: isi toast persis, isi log ("File bundle hilang,
+   mengekstrak ulang..." / "base.apk bundle hilang..." bila muncul), isi
+   indikator izin, dan apakah UI installer sempat muncul.
+
+### Batas jujur
+
+- Alur commit PackageInstaller + broadcast status + konfirmasi OEM + status izin
+  di HP hanya bisa dibuktikan di HP. Yang terbukti di host: ekstraksi/pemulihan
+  bundle, install-plan, penamaan + penyimpanan base re-signed, pesan-pesan
+  baru, dan semua regresi parser/RVA/signer.
+- Status izin storage API < 30 (`checkSelfPermission`) dan
+  `canRequestPackageInstalls()` tidak bisa diuji penuh tanpa HP — indikator
+  status di layar hanya bisa dibuktikan di HP.
+- Install bundle split mengharuskan game asli di-uninstall dulu (signature
+  self-signed); bila masih terpasang, status yang muncul adalah
+  FAILURE_CONFLICT dengan saran uninstall.
+- Tidak ada bypass lisensi/PairIP, anti-cheat, atau anti-tamper.
+
+## v1.3 — Perbaikan toast "Installer meminta konfirmasi tapi intent-nya kosong"
+
+User melaporkan (screenshot, HP realme XT Android 10, 2026-12-11 00:18 WIB):
+Ekstrak + RVA resolver BERHASIL (arrayBase=0x33A8D20, runLength=75076,
+70684 exec + 1 null), Rebuild + Sign selesai, lalu saat tekan
+"Install APK Mod" untuk bundle MBS (base.apk re-signed +
+split_config.arm64_v8a.apk mod), yang muncul HANYA toast
+"Installer meminta konfirmasi tapi intent-nya kosong" — TIDAK ADA UI
+konfirmasi installer sistem sama sekali, install macet.
+
+### Artifact final v1.3
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v1.3.apk` (v1.2 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher`, versionCode 4, versionName 1.3, minSdk 24, targetSdk 34
+- Ukuran: 57.819 byte
+- MD5: `b07aca4d179dd31cf95cb3a557905b1b`
+- SHA-256: `1f7bb7f1dc1c3b0e81519de554b082a3efa33928860263b9dc29434f02cae2d3`
+- Keystore SAMA dengan v1.0/v1.1/v1.2 — sertifikat penanda tangan v1.3
+  diverifikasi IDENTIK dengan v1.2 (SHA-256 cert `35:17:D5:C7:...:FB:D0:F5`)
+  — v1.3 BISA menimpa install v1.2 tanpa uninstall.
+- Project: `~/workspace/il2cpp-patcher-app/` (source + build.sh + catatan ini)
+
+### Penyebab (ditelusuri dari kode v1.2)
+
+`InstallReceiver.onReceive()` menangani `STATUS_PENDING_USER_ACTION` dengan
+HANYA mencoba satu kunci: `intent.getParcelableExtra("android.content.pm.extra.INTENT")`.
+Di HP user kunci itu mengembalikan null. Penyebab pastinya belum terbukti
+di HP — bisa jadi OEM (realme/ColorOS) memakai kunci lain, atau extra
+berbentuk PendingIntent, atau sistem tidak menyertakannya di perangkat
+ini. Yang PASTI salah dari sisi aplikasi: (1) hanya mencoba satu kunci,
+(2) bila null langsung menampilkan toast ERROR dan berhenti — tidak ada
+fallback, tidak ada informasi diagnosis, install dibiarkan menggantung.
+
+### Yang diubah
+
+1. **`InstallConfirm.java` (baru, Java murni — bisa diuji di host)** —
+   cari confirmation Intent dari SEMUA sumber, berurutan: kunci
+   `"android.content.pm.extra.INTENT"` (PackageInstaller.EXTRA_INTENT,
+   @hide), kunci `"android.intent.extra.INTENT"` (Intent.EXTRA_INTENT),
+   lalu scan semua extra untuk nilai Intent / PendingIntent apa pun.
+   Juga berisi keputusan fallback (`fallbackFor`: APK tunggal -> buka
+   installer sistem; bundle -> pesan SAI) dan `describeKeys()` untuk
+   diagnosis (daftar nama key extra yang benar-benar diterima).
+2. **`InstallReceiver.java` (ditulis ulang)** — pakai `InstallConfirm.find()`
+   atas peta tag yang dibangun dari Bundle status (`instanceof Intent` /
+   `instanceof PendingIntent` / lain). Bila yang ditemukan berupa
+   PendingIntent, panggil `.send()`. Bila berhasil dapat Intent:
+   `FLAG_ACTIVITY_NEW_TASK` + startActivity + toast "Menunggu konfirmasi
+   install...". Bila SEMUA gagal: simpan daftar key extra ke
+   SharedPreferences `install_status` (key `extra_keys`, juga ditampilkan
+   di log oleh `MainActivity.onResume()`), lalu FALLBACK — APK tunggal
+   dibuka lewat installer sistem (ACTION_VIEW + `ModFileProvider`);
+   BUNDLE (split) TIDAK dibuka lewat ACTION_VIEW (akan menginstall base
+   tanpa mod) — tampilkan pesan "Konfirmasi installer tidak bisa dibuka
+   otomatis di HP ini. Tekan Install lagi, atau install bundle lewat SAI
+   (file ada di folder Modding Games)." + kunci extra yang diterima.
+   TIDAK ADA LAGI toast "intent-nya kosong" sebagai penanganan
+   (grep kode final: frasa itu hanya tersisa di komentar).
+3. **`ModFileProvider.java` (baru, ContentProvider minimal buatan sendiri,
+   TANPA androidx)** — hanya melayani `openFile()` read-only untuk file
+   `*.apk` bernama polos (tanpa `/` / `..`) dari cache `il2cpp-work` dan
+   folder "Modding Games". `getType()` =
+   `application/vnd.android.package-archive`; query/insert/delete/update
+   tidak didukung. Didaftarkan di AndroidManifest dengan authority
+   `com.moddinggames.patcher.files` (exported=false, grantUriPermissions).
+4. **`MainActivity.doInstall()`** — flag status PendingIntent di API 31+
+   diganti `FLAG_IMMUTABLE` -> `FLAG_MUTABLE` supaya sistem bisa mengisi
+   extra status (termasuk confirmation Intent) ke PendingIntent itu;
+   di API <31 tetap `FLAG_UPDATE_CURRENT`. Path file mod terakhir +
+   jenis target disimpan ke SharedPreferences `install_status`
+   (`last_mod_path`, `last_mod_is_bundle`) saat Rebuild dan saat Install,
+   supaya receiver bisa menjalankan fallback.
+5. **Tombol baru "Buka Installer Sistem (APK tunggal)"** di layout
+   (di bawah "Install APK Mod") — memakai `ModFileProvider` yang sama,
+   aktif setelah Rebuild HANYA untuk APK tunggal; untuk bundle tetap
+   nonaktif (ACTION_VIEW satu file akan menginstall base tanpa mod).
+6. **Perbaikan build.sh (sampingan, ditemukan saat build v1.3):**
+   `/usr/bin/java` / `/usr/bin/javac` tidak ada di VM ini — build.sh kini
+   fallback ke JDK Temurin di `~/workspace/tools/jdk17/...` dan menambahkan
+   folder bin-nya ke PATH (d8/apksigner memanggil `java` dari PATH).
+7. Semua fitur v1.1/v1.2 dipertahankan (RVA resolver, export offsets.txt,
+   patch, sign, bundle install). Keystore dan package tidak berubah.
+
+### Uji host — InstallConfirmTest (`test/InstallConfirmTest.java`) — ALL OK (31 cek)
+
+- (a) extra di kunci `"android.content.pm.extra.INTENT"` -> KIND_INTENT, kunci itu.
+- (b) extra di kunci `"android.intent.extra.INTENT"` -> KIND_INTENT, kunci itu.
+- (c) extra berupa PendingIntent (di kunci PM maupun kunci acak)
+  -> KIND_PENDING, kunci itu; kunci acak berisi Intent ditemukan lewat scan.
+- Prioritas: KEY_PM menang atas KEY_GENERIC; KEY_PM berisi "other"
+  dilewati; saat scan, intent menang atas pending.
+- (d) extra kosong / null / hanya nilai "other" -> KIND_NONE; fallback:
+  tunggal+file -> VIEW, bundle -> SAI (juga tanpa file), tunggal tanpa
+  file -> NONE. Pesan VIEW berisi "installer sistem", pesan SAI berisi
+  "SAI"; TIDAK ADA pesan "intent-nya kosong" di pesan fallback mana pun.
+- `describeKeys()`: kosong/null -> "(tidak ada extra)"; berisi kunci
+  STATUS + kunci OEM.
+- InstallLogicTest + ParserTest + RvaResolverTest + SignerTest dijalankan
+  ulang: ALL OK (tidak ada regresi; get_Money RVA 0x241FB38 tetap cocok).
+
+### Verifikasi APK final v1.3 (statis)
+
+- `apksigner verify`: v2 true, v3 true, exit 0; v1 false (quirk apksigner 0.9
+  yang sama seperti v1.0–v1.2 — `jarsigner -verify`: "jar verified").
+- `aapt2 dump badging`: `com.moddinggames.patcher`, versionCode 4,
+  versionName 1.3, sdkVersion 24, targetSdkVersion 34, label "Modding Games",
+  izin `REQUEST_INSTALL_PACKAGES` ada.
+- `aapt2 dump xmltree` manifest: receiver `.InstallReceiver`
+  (exported=false) + action `INSTALL_STATUS`; provider `.ModFileProvider`
+  (exported=false, authorities `com.moddinggames.patcher.files`,
+  grantUriPermissions=true) — TERBUKTI di APK final.
+- `zipalign -c 4`: OK. `unzip -t`: no errors.
+- `dexdump`: 62 class, termasuk `InstallReceiver`, `ModFileProvider`,
+  `InstallConfirm`, `InstallSessionPlan`, `MainActivity`.
+- Grep kode final: TIDAK ADA `Toast` berisi "intent-nya kosong";
+  `FLAG_MUTABLE` dipakai di doInstall (API 31+), `FLAG_IMMUTABLE` tidak
+  lagi dipakai di sana; status memakai `getBroadcast`.
+- Sertifikat v1.3 = v1.2 (SHA-256 cert identik) — bisa menimpa.
+
+### Uji HP yang harus dilakukan user (PackageInstaller + konfirmasi OEM TIDAK BISA diuji penuh di host)
+
+1. Install v1.3 menimpa v1.2 (tanpa uninstall — harus berhasil karena keystore sama).
+2. Pilih `.apks` MBS, Ekstrak, Cari `Money`, Patch, Rebuild + Sign seperti
+   biasa. Pastikan game MBS asli SUDAH di-uninstall dulu.
+3. Tekan "Install APK Mod" — yang HARUS terjadi sekarang (salah satu):
+   (a) UI installer Android (dialog konfirmasi) muncul, lalu setelah
+   konfirmasi Toast "Install BERHASIL (com.Locos.MBS)"; atau
+   (b) bila konfirmasi OEM tetap tidak menyertakan intent, HARUS muncul
+   toast fallback yang JELAS (bukan "intent-nya kosong") — untuk bundle:
+   pesan SAI; dan log menampilkan "Extra yang diterima installer: ...".
+4. Bila MASIH gagal, laporkan: isi toast persis-persis, isi log
+   "Extra yang diterima installer: ..." persis-persis, apakah UI installer
+   sempat muncul, dan apakah targetnya split (.apks MBS) atau APK tunggal.
+   Daftar key extra itu yang menentukan perbaikan berikutnya (kunci OEM apa
+   yang dipakai realme).
+5. Untuk APK TUNGGAL (bukan split): setelah Rebuild, tombol baru
+   "Buka Installer Sistem" harus aktif dan membuka UI installer sistem
+   secara langsung.
+
+### Batas yang jujur (tersisa di v1.3)
+
+- Alur commit PackageInstaller + broadcast status + konfirmasi OEM hanya
+  bisa dibuktikan di HP. Yang terbukti di host: ekstraksi multi-kunci,
+  keputusan fallback, receiver + provider terdaftar di manifest, tanpa
+  regresi parser/RVA/signer.
+- Bila OEM realme tidak menyertakan confirmation Intent SAMA SEKALI dan
+  juga tidak menampilkan UI-nya sendiri, fallback untuk bundle tetap
+  mengharuskan install lewat SAI (file bundle ada di folder Modding Games)
+  — itu batas perangkat, bukan bug aplikasi.
+- Install bundle split mengharuskan game asli di-uninstall dulu
+  (signature self-signed); bila masih terpasang, status yang muncul adalah
+  FAILURE_CONFLICT dengan saran uninstall.
+- Tidak ada bypass lisensi/PairIP, anti-cheat, atau anti-tamper.
+
+# PATCH NOTES — Modding Games: IL2CPP Patcher v1.2
+
+## v1.2 — Perbaikan tombol Install (klik diam)
+
+User melaporkan: tombol "Install APK Mod" diklik tapi TIDAK melakukan
+apa-apa — tidak ada UI installer, tidak ada error, tidak ada toast.
+
+### Artifact final v1.2
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v1.2.apk` (v1.1 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher`, versionCode 3, versionName 1.2, minSdk 24, targetSdk 34
+- Ukuran: 53.723 byte (kebetulan sama dengan v1.1 — MD5 berbeda, isi terbukti beda)
+- MD5: `cbbaa27f2f1f9502d1e7cea829213e81`
+- SHA-256: `2aeae45712cf6c779d99aa97e037338ae265e2aa669b0360f058104702fccfcc`
+- Keystore SAMA dengan v1.0/v1.1 — sertifikat penanda tangan v1.2
+  diverifikasi IDENTIK dengan v1.1 (SHA-256 cert `3517d5c7...`) — v1.2
+  BISA menimpa install v1.1 tanpa uninstall.
+- Project: `~/workspace/il2cpp-patcher-app/` (source + build.sh + catatan ini)
+
+### Penyebab bug (ditelusuri dari kode, bukan tebakan)
+
+1. **Tidak ada penerima status install.** `doInstall()` lama memakai
+   `PendingIntent.getActivity(MainActivity)` sebagai IntentSender untuk
+   `session.commit()`, dan MainActivity tidak pernah menangani
+   `PackageInstaller.EXTRA_STATUS` — hasil commit (sukses/gagal + pesan
+   error) tidak pernah ditampilkan. Klik terasa diam.
+2. **Nama entry session salah.** `session.openWrite("mod", ...)` — tanpa
+   akhiran `.apk`. Banyak perangkat menolak / tidak mengenali entry itu.
+3. **Split diinstall sendirian.** Target utama user (MBS) adalah SPLIT
+   (`config.arm64_v8a.apk`), dan `doRebuild()` sendiri menulis "Jangan
+   install file ini sendirian" — tapi tombol Install tetap mencoba
+   menginstall split itu sendirian via `MODE_FULL_INSTALL`. PackageInstaller
+   menolak split tanpa base, status gagal dikirim ke PendingIntent yang
+   tidak ditangani (poin 1) — user hanya melihat diam.
+4. **`doInstall()` jalan di background thread tapi memanggil
+   `startActivity()` pengaturan unknown-sources dari thread itu** —
+   dipindah ke UI thread.
+5. **Bonus (ditemukan saat uji): base + split HARUS satu signature.**
+   Satu session PackageInstaller menolak bila base.apk masih memakai
+   signature asli Play Store sementara split mod memakai kunci aplikasi
+   ini. Karena itu base.apk ikut di-sign ulang dengan kunci yang sama.
+6. Manifest SUDAH punya `REQUEST_INSTALL_PACKAGES` — itu bukan penyebabnya,
+   tidak diubah.
+
+### Yang diubah
+
+1. **`InstallReceiver.java` (baru, BroadcastReceiver)** — tangani action
+   `com.moddinggames.patcher.INSTALL_STATUS`: baca `EXTRA_STATUS` /
+   `EXTRA_STATUS_MESSAGE` / `EXTRA_PACKAGE_NAME`, tampilkan Toast berisi
+   status + pesan sistem yang sebenarnya, dan simpan ke SharedPreferences
+   `install_status` (status + pesan + package + waktu) supaya
+   `MainActivity.onResume()` menampilkannya di log saat kembali foreground.
+   `STATUS_PENDING_USER_ACTION` ditangani khusus: intent konfirmasi
+   (`EXTRA_INTENT`) dibuka dari receiver — tanpa ini UI installer sistem
+   tidak pernah muncul. Didaftarkan di AndroidManifest (`exported=false`).
+2. **`InstallSessionPlan.java` (baru, Java murni — bisa diuji di host)** —
+   penamaan entry session (`planSingle()` -> `["base.apk"]`,
+   `planSplit(namaSplit)` -> `["base.apk", namaSplit]`), deteksi nama split
+   (`isSplitApkName`), dan `formatStatus()` (pesan user untuk tiap status).
+3. **`doInstall()` ditulis ulang (MainActivity):**
+   - Status PendingIntent = `PendingIntent.getBroadcast(... INSTALL_STATUS ...)`
+     — TIDAK LAGI `getActivity`.
+   - `session.openWrite()` memakai nama berakhiran `.apk`.
+   - APK TUNGGAL: satu session, tulis file mod sebagai `"base.apk"`,
+     `setAppPackageName()` dari `PackageManager.getPackageArchiveInfo`.
+   - SPLIT: install BUNDLE dalam SATU session — `base.apk` asli di-sign
+     ulang dulu dengan kunci yang sama (`ApkSigner.signApk`, diverifikasi
+     ulang signing block-nya) lalu ditulis sebagai `"base.apk"`, kemudian
+     file mod split ditulis dengan nama aslinya
+     (mis. `"split_config.arm64_v8a.apk"`). Untuk itu `doExtract()` kini
+     menyimpan salinan base bundle ke field `bundleBaseApk` + nama split
+     ke `splitApkName` (di-reset tiap kali pilih target baru).
+   - Bila base.apk tidak tersedia (bundle tanpa base, atau user hanya
+     memilih satu file split saja — dideteksi via `isSplitApkName`) —
+     JANGAN coba PackageInstaller diam-diam: tampilkan pesan jelas
+     ("split tidak bisa diinstall tanpa base.apk — pilih .apks lengkap
+     atau install bundle via SAI") dan batalkan.
+   - `startActivity` pengaturan unknown-sources di UI thread (`runOnUiThread`).
+   - Setelah commit: Toast "Membuka installer..." + log session + (split)
+     keterangan bundle di tvResult. `session.close()` tetap setelah
+     `commit()` — close tidak membatalkan commit.
+   - Bila `outputApkFile` adalah path semu SAF, dipakai salinan cache
+     `workDir/signed.apk` seperti sebelumnya, dan file yang diinstall
+     dicatat di log per entry.
+4. **Keputusan fallback (dicatat sengaja): TIDAK ada fallback ACTION_VIEW +
+   FileProvider.** Project ini Java murni tanpa androidx/support library,
+   dan `Uri.fromFile` dilarang (FileUriExposedException di API 24+).
+   Sebagai gantinya SEMUA kegagalan tampil lewat Toast + log +
+   SharedPreferences dari InstallReceiver (pesan `EXTRA_STATUS_MESSAGE`
+   yang sebenarnya). UI installer sistem tetap muncul lewat
+   `STATUS_PENDING_USER_ACTION` di receiver.
+5. Teks di `doRebuild()` untuk split diperbarui: tombol Install kini
+   menginstall bundle (base re-signed + split mod); SAI tetap disebut
+   sebagai alternatif.
+6. Semua fitur v1.1 dipertahankan (RVA resolver, export offsets.txt,
+   patch, sign). Keystore, package, dan perilaku export tidak berubah.
+
+### Dua bug yang ditemukan & diperbaiki SELAMA pengerjaan v1.2
+
+1. **Nilai konstanta status PackageInstaller TIDAK berurutan seperti
+   dugaan awal.** Draf pertama menulis ABORTED=2, BLOCKED=3, CONFLICT=4,
+   INCOMPATIBLE=5, INVALID=6, STORAGE=7 — SALAH. Nilai benar (diverifikasi
+   `javap -constants` dari android.jar API 34): BLOCKED=2, ABORTED=3,
+   INVALID=4, CONFLICT=5, STORAGE=6, INCOMPATIBLE=7, TIMEOUT=8.
+   Tanpa perbaikan ini, pesan gagal di HP akan salah label. Test host
+   kini mengasersi nilai numeriknya satu per satu.
+2. **`PackageInstaller.EXTRA_INTENT` adalah @hide** (tidak ada di
+   android.jar) — kompilasi gagal. Dipakai literal AOSP
+   `"android.content.pm.extra.INTENT"`.
+
+### Uji host — InstallLogicTest (`test/InstallLogicTest.java`) — ALL OK (35 cek)
+
+- Nilai status = AOSP (10 asersi numerik).
+- Penamaan session: tunggal -> `["base.apk"]`; split ->
+  `["base.apk", "split_config.arm64_v8a.apk"]`; tidak ada entry `"mod"`.
+- Deteksi split: `split_config.arm64_v8a.apk` / `config.arm64_v8a.apk` = split;
+  `base.apk` / `game-mod.apk` = bukan; null aman.
+- Format status: SUCCESS -> "Install BERHASIL (com.Locos.MBS)";
+  PENDING -> "Menunggu konfirmasi install..."; FAILURE + pesan
+  "split requires base" -> "Install GAGAL (FAILURE) ... — split requires base"
+  (pesan sistem asli tampil, tidak diam); CONFLICT -> sarankan uninstall;
+  STORAGE / TIMEOUT / status tak dikenal (99) -> tetap tampil GAGAL + pesan.
+- ParserTest + RvaResolverTest dijalankan ulang: ALL OK (tidak ada regresi;
+  get_Money RVA 0x241FB38, dll. tetap cocok).
+
+### Verifikasi APK final v1.2 (statis)
+
+- `apksigner verify`: v2 true, v3 true, exit 0; v1 false (quirk apksigner 0.9
+  yang sama seperti v1.0/v1.1 — `jarsigner` menyatakan verified).
+- `aapt2 dump badging`: `com.moddinggames.patcher`, versionCode 3,
+  versionName 1.2, sdkVersion 24, targetSdkVersion 34, label "Modding Games",
+  izin `REQUEST_INSTALL_PACKAGES` ada.
+- `aapt2 dump xmltree` manifest: receiver `.InstallReceiver`
+  (`exported=false`) + intent-filter action
+  `com.moddinggames.patcher.INSTALL_STATUS` — TERBUKTI di APK final.
+- `zipalign -c 4`: OK. `unzip -t`: no errors.
+- `dexdump`: 56 class, termasuk `InstallReceiver` + `InstallSessionPlan`.
+- Grep kode final: TIDAK ADA lagi `PendingIntent.getActivity` untuk status
+  install dan TIDAK ADA lagi `openWrite("mod"` — yang ada `getBroadcast`
+  dan `openWrite(names[i], ...)`.
+- Sertifikat v1.2 = v1.1 (SHA-256 cert identik) — bisa menimpa.
+
+### Uji HP yang harus dilakukan user (PackageInstaller TIDAK BISA diuji penuh di host)
+
+1. Install v1.2 menimpa v1.1 (tanpa uninstall — harus berhasil karena keystore sama).
+2. Pilih `.apks` MBS, Ekstrak, Cari `Money`, Patch, Rebuild + Sign (seperti biasa).
+   Pastikan game asli MBS SUDAH di-uninstall dulu (signature mod beda dari Play Store).
+3. Tekan "Install APK Mod" — HARUS muncul salah satu: (a) UI installer
+   Android (dialog konfirmasi install), atau (b) Toast berisi status.
+   Setelah konfirmasi, HARUS muncul Toast "Install BERHASIL (com.Locos.MBS)"
+   dan log menampilkan "Status install terakhir: Install BERHASIL ...".
+4. Bila GAGAL, HARUS muncul Toast berisi alasan (bukan diam) — contoh:
+   "Install GAGAL (konflik: ... — uninstall game asli dulu)" atau pesan
+   sistem aslinya. Laporkan ISI TOAST + log status itu persis-persis,
+   plus apakah UI installer sempat muncul, dan apakah targetnya split
+   (.apks MBS) atau APK tunggal.
+5. Uji juga APK tunggal bila ada (bukan split) — harus install langsung
+   sebagai "base.apk".
+
+### Batas yang jujur (tersisa di v1.2)
+
+- **PackageInstaller tidak bisa diuji penuh di host** — alur commit +
+  broadcast status hanya bisa dibuktikan di HP. Yang terbukti di host:
+  penamaan session, format status, receiver terdaftar di manifest,
+  dan tidak ada regresi parser/RVA.
+- Install bundle split mengharuskan game asli di-uninstall dulu
+  (signature self-signed beda dari Play Store) — sama seperti mod
+  sebelumnya; bila game asli masih terpasang, status yang muncul
+  adalah FAILURE_CONFLICT dengan saran uninstall.
+- Base.apk di-sign ulang di HP setiap kali tekan Install (butuh waktu
+  beberapa detik untuk base besar) — dicatat di log sebagai "Base re-sign".
+- Tidak ada bypass lisensi / PairIP, anti-cheat, atau anti-tamper.
+
+# PATCH NOTES — Modding Games: IL2CPP Patcher v1.1
+
+## v1.1 — Export / Extract Offset dari RVA (OTOMATIS)
+
+Batas terbesar v1.0 ("RVA tidak ditemukan otomatis, isi manual") SUDAH HILANG.
+Aplikasi kini menemukan RVA tiap method secara otomatis dari `libil2cpp.so` +
+`global-metadata.dat`, menampilkannya, dan mengekspornya ke `offsets.txt`.
+
+### Artifact final v1.1
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v1.1.apk` (v1.0 TIDAK ditimpa)
+- Package: `com.moddinggames.patcher`, versionCode 2, versionName 1.1, minSdk 24, targetSdk 34
+- Ukuran: 53.723 byte
+- MD5: `d9b7434917837e8f15f8291c0f53c153`
+- SHA-256: `af5fb4ab94a278184b5d40903df2d0ea84417646b0a5909f39484149e09d49ed`
+- Keystore SAMA dengan v1.0 (`patcher.keystore`, SHA-256 cert
+  `35:17:D5:C7:...:FB:D0:F5` — diverifikasi identik di kedua APK) — v1.1
+  BISA menimpa install v1.0 tanpa uninstall.
+- Project: `~/workspace/il2cpp-patcher-app/` (source + build.sh + catatan ini)
+
+### Yang baru di v1.1
+
+1. **`RvaResolver.java` (baru)** — resolve RVA method otomatis:
+   - Parse ELF64: section `.rela.dyn` (fallback PT_DYNAMIC DT_RELA) +
+     `.data.rel.ro` (fallback scan segmen PT_LOAD RW bila section header hilang).
+   - Peta relokasi R_AARCH64_RELATIVE (1027) HANYA untuk rentang `.data.rel.ro`
+     — dua array `long` terurut + binary search (hemat memori di HP, bukan
+     HashMap 340 ribu entri). Pointer runtime slot = addend relokasi slot itu
+     (nilai mentah `.data.rel.ro` BUKAN alamat — hipotesis itu sudah ditolak).
+   - Scan slot 8-byte, cari RUN TERPANJANG pointer ke segmen executable
+     (PT_LOAD R-X, %4==0). Bila slot tepat sebelum run = 0, sertakan sebagai
+     slot-0 (method 0 = icall tanpa body): base = runStart - 8.
+   - Validasi: runLength >= methodCount DAN >=95% dari methodCount slot
+     pertama adalah pointer exec/null. Gagal -> `ok=false` + alasan jelas,
+     aplikasi jatuh kembali ke offset manual (v1.0) — TIDAK PERNAH mengarang RVA.
+   - Validasi struct: ada field pointer di `.data.rel.ro` (di luar array) yang
+     menunjuk tepat ke array base — dicatat bila ditemukan.
+   - RVA method i = pointer ter-resolusi di `arrayBase + i*8`; 0 / bukan exec
+     -> RVA=UNKNOWN.
+2. **Export Offset (RVA)** — tombol baru "Export Offset (RVA) — offsets.txt":
+   `offsets.txt` (`methodIndex | Class::Method | token=0x... | RVA=0x... |
+   fileOffset=0x... | params=N`, plus header berisi package/game, versi
+   metadata, arrayBase, runLength) disimpan ke folder "Modding Games".
+   ZIP export (Fitur 1) kini berisi `dump.txt, dump.cs, offsets.txt,
+   strings.txt, libil2cpp.so, global-metadata.dat`.
+3. **Dump berisi RVA** — `dump.txt`/`dump.cs` sekarang mencantumkan
+   `RVA=0x... fileOff=0x...` tiap method (atau `RVA=UNKNOWN (icall/tanpa body)`),
+   plus ringkasan resolver di header. Peringatan "RVA TIDAK tersedia" dihapus.
+4. **Cari + isi offset otomatis** — hasil Cari kini menampilkan RVA + file
+   offset tiap method. Isi No. hasil, tekan "Pakai Hasil Terpilih (isi offset
+   otomatis)" — field offset di Fitur 3 terisi RVA method itu (tetap bisa
+   diedit manual). Field tidak punya RVA (hanya method) — memilih field
+   ditolak dengan pesan jelas.
+5. Alur patch TIDAK berubah kecuali sumber offset: patch memakai RVA dari
+   resolver (dikonversi ke file offset via ElfParser). Patch manual tetap ada
+   sebagai fallback.
+
+### Uji host — RvaResolverTest (`test/RvaResolverTest.java`) — ALL OK
+
+Sumber uji: libil2cpp.so + global-metadata.dat asli MBS 1.0.9
+(`~/workspace/mbs-work/orig/`). Semua oracle cocok (resolver MENEMUKAN
+angka ini sendiri, bukan hardcode):
+
+| Oracle | Hasil |
+|---|---|
+| arrayBase | 0x33a8d20 |
+| runLength | 75076 |
+| 70685 slot pertama | 70684 exec + 1 null + 0 lain |
+| struct pointer -> array | 0x3326130 |
+| get_Money [45933] | RVA 0x241FB38, fileOff 0x241BB38 |
+| set_Money [45934] | RVA 0x2420B50 |
+| get_Quality [45711] | RVA 0x24150AC, fileOff 0x24110AC |
+| CalculateQuality [44476] | RVA 0x23DB1F0 |
+| method 0 | RVA UNKNOWN (0) |
+| dump.txt / dump.cs / offsets.txt | berisi `RVA=0x241FB38` untuk get_Money; baris 45933 offsets.txt lengkap dan benar |
+| Waktu resolve | 450 ms (host) |
+
+Catatan: alamat 0x16CCB68/0x1682A34 dari catatan MBS lama BUKAN method start
+— jangan dipakai sebagai oracle; resolver di atas yang benar. get_Money /
+set_Money berupa thunk 8-byte di entry point-nya — itu TETAP entry point
+yang dipanggil runtime, jadi patch MOV+RET di RVA itu tetap benar.
+ParserTest lama juga dijalankan ulang: ALL OK (tidak ada regresi).
+
+### Verifikasi APK final v1.1 (statis)
+
+- `apksigner verify`: v2 true, v3 true, exit 0; v1 false (quirk apksigner 0.9
+  yang sama seperti v1.0 — `jarsigner -verify` menyatakan "jar verified").
+- `aapt2 dump badging`: `com.moddinggames.patcher`, versionCode 2,
+  versionName 1.1, sdkVersion 24, targetSdkVersion 34, label "Modding Games".
+- `zipalign -c 4`: OK. `unzip -t`: no errors.
+- `dexdump`: 54 class, termasuk `RvaResolver`, `RvaResolver$Result`,
+  `RvaResolver$ScanRange`, `MainActivity`, `Il2CppMetadataParser`.
+- Sertifikat penanda tangan v1.1 = v1.0 (SHA-256 cert identik) — bisa menimpa.
+
+### Batas yang jujur (tersisa di v1.1)
+
+- **RVA=UNKNOWN untuk method tanpa body (icall)** — method itu tidak punya
+  alamat native dan tidak bisa dipatch. Hanya 1 dari 70685 method MBS.
+- **Field TIDAK punya RVA** — hanya method yang punya alamat native.
+  Mengubah field langsung (bukan via getter) tidak didukung.
+- **Resolver mengandalkan `.rela.dyn` + `.data.rel.ro`** — `.so` yang di-strip
+  total / tanpa relokasi bisa gagal; bila gagal, aplikasi memberi alasan jelas
+  di log dan jatuh kembali ke offset manual (v1.0).
+- **Hanya diuji pada MBS 1.0.9 (Unity 6.x, metadata v39, ARM64).** Game/versi
+  Unity lain belum diuji — algoritmanya generik (tidak ada hardcode alamat
+  MBS), tapi hasil di game lain harus dilaporkan bila gagal.
+- Patch getter hanya untuk method getter int ARM64. Nilai server-side (online)
+  tidak bisa diubah. Tanda tangan self-signed.
+
+### Uji HP yang harus dilakukan user (BELUM diuji di HP sungguhan)
+
+1. Install v1.1 menimpa v1.0 (tanpa uninstall — harus berhasil karena keystore sama).
+2. Pilih `.apks` MBS, Ekstrak — harus muncul ringkasan resolver:
+   `arrayBase=0x33A8D20 runLength=75076 ... 70684 exec + 1 null`.
+3. "Export Offset (RVA)" — cek folder "Modding Games", buka `offsets.txt`,
+   cari baris `45933 | MoneyManager::get_Money` — harus `RVA=0x241FB38`.
+4. Cari `Money`, pilih hasil `get_Money`, tekan "Pakai Hasil Terpilih" —
+   field offset harus terisi `0x241FB38` sendiri.
+5. Patch + Rebuild + Sign + Simpan, install bundle via SAI, cek Money berubah.
+
+# PATCH NOTES — Modding Games: IL2CPP Patcher v1.0
+
+Aplikasi Android mandiri (APK) untuk patch offset `libil2cpp.so` game Unity
+IL2CPP offline, langsung di HP. BUKAN tool PC. Bahasa UI: Indonesia.
+
+## Artifact final
+
+- File: `~/workspace/your_files/Modding_Games_IL2CPP_Patcher_v1.0.apk`
+- Package: `com.moddinggames.patcher`, app name "Modding Games"
+- versionCode 1, versionName 1.0, minSdk 24, targetSdk 34
+- Ukuran: 45.531 byte
+- MD5: `4cc4af1c465f1d558958a8cbb6faedf4`
+- SHA-256: `3c09e24bc3d674f6f7ab2beb1c735a69a433b5d1fefcb35c52f7048d1ec5185c`
+- Project: `~/workspace/il2cpp-patcher-app/` (semua source + build.sh + catatan ini)
+
+## Arsitektur (Java murni, tanpa Kotlin/Gradle/library eksternal)
+
+| File | Isi |
+|---|---|
+| `MainActivity.java` | Satu Activity scrollable, Bahasa Indonesia, semua alur + log. SAF pick, PackageInstaller install, All Files Access + fallback SAF tree. |
+| `Il2CppMetadataParser.java` | Parse `global-metadata.dat` v16–v31 (pairs) dan **v39 Unity 6.x (triples)**. Dump txt/cs + search. |
+| `ElfParser.java` | ELF64 + program headers, konversi RVA -> file offset (PT_LOAD). |
+| `Patcher.java` | Patch getter int ARM64: MOVZ/MOVK + RET (encoding terverifikasi vs keystone/capstone). Patch HEX manual. |
+| `ApkRebuilder.java` | Rebuild APK: salin semua entry, ganti hanya `.so` patch, buang META-INF lama, penulis ZIP manual little-endian + zipalign STORED. |
+| `ApkSigner.java` | Sign di dalam aplikasi: keygen RSA 2048 + sertifikat X.509 self-signed (DER manual), JAR v1 (MANIFEST/SF/PKCS#7), APK Signature v2, verify ulang digest. |
+| `ZipUtil.java` | ZIP + SHA-256 + hex helper. |
+| `test/ParserTest.java`, `test/SignerTest.java` | Harness host (bukan bagian APK) untuk uji parser/patch/signer. |
+
+Build host: `bash build.sh` — aapt2 compile+link -> javac (`-cp android.jar`, `-encoding UTF-8`)
+-> d8 -> `aapt add classes.dex` (aapt v1; aapt2 r34 sudah tidak punya `add`, dan harus
+dijalankan dari dalam folder dex supaya entry bernama `classes.dex`, bukan `build/dex/...`)
+-> zipalign -> apksigner sign (keystore project).
+
+## Fitur (sesuai permintaan — fitur ke-3 yang tidak disebut = PATCH)
+
+1. **Pilih target** — SAF: APK / `.apks` / `.xapk`. Bundle diurai (base.apk + split).
+   Ekstrak ZIP-level (tanpa apktool di HP): `lib/arm64-v8a/libil2cpp.so` dan
+   `assets/bin/Data/Managed/Metadata/global-metadata.dat` (juga varian path lain,
+   dicari berdasarkan akhiran nama). Khusus MBS: `.so` ada di split
+   `config.arm64_v8a.apk`, metadata di `base.apk` — aplikasi menangani itu:
+   rebuild mem-patch APK sumber `.so` (split) dan hasil diberi nama
+   `<nama>-mod-<split>.apk` + instruksi install bundle via SAI.
+2. **Fitur 1 — Export/Extract** — parse metadata, hasilkan `dump.txt`,
+   `dump.cs`, `strings.txt`, lalu ZIP berisi ketiganya + `libil2cpp.so` +
+   `global-metadata.dat` asli. Disimpan ke folder "Modding Games".
+3. **Fitur 2 — Cari & ubah** — ketik nama fitur (contoh: `Money`) + angka baru
+   (contoh: `999999`). Cari di dump, tampilkan `Class::Method/Field` + token +
+   index metadata. Pilih nomor hasil, isi angka baru.
+4. **Fitur 3 — Patch (implisit)** — (a) manual: offset HEX + patch HEX;
+   (b) auto getter int ARM64: `MOV W0,#nilai + RET` (nilai ≤65535 = 8 byte;
+   nilai 32-bit = MOVZ + MOVK + RET = 12 byte). Input offset diperlakukan
+   sebagai **RVA** (standar dump.cs/Il2CppDumper) dan dikonversi ke file offset
+   via ELF PT_LOAD; bila RVA tidak ada di segmen ELF, dipakai sebagai file
+   offset langsung (dicatat di log). Validasi: offset kelipatan 4, di dalam file.
+5. **Fitur 4 — Tanda tangan valid** — rebuild (hanya `.so` diganti) -> zipalign
+   (Java, di `ApkRebuilder`) -> sign JAR v1 + APK Signature v2 di dalam aplikasi
+   (Java murni, `java.security`). Kunci RSA 2048 dibuat sekali saat pertama jalan,
+   disimpan di private storage aplikasi (`getFilesDir()/signing/`), dipakai kunci
+   YANG SAMA setiap build supaya bisa menimpa install mod lama. Blok v2
+   diverifikasi ulang (digest dihitung ulang) sebelum disimpan.
+6. **Fitur 5 — Hasil** — APK mod disimpan ke penyimpanan internal folder
+   **"Modding Games"** (`/storage/emulated/0/Modding Games/<nama>-mod.apk`).
+   Izin: All Files Access (API 30+) / `WRITE_EXTERNAL_STORAGE` + legacy
+   (API 29, realme XT) + fallback SAF folder picker. Ditampilkan path, ukuran,
+   SHA-256, tombol Install (PackageInstaller API, tanpa FileProvider).
+
+## Batas yang jujur (baca sebelum pakai)
+
+- **(v1.0, SUDAH DIPERBAIKI di v1.1)** RVA TIDAK ada di `global-metadata.dat`
+  — dulu batas terbesar v1.0. Sejak v1.1, RVA di-resolve otomatis oleh
+  RvaResolver (lihat § v1.1); bila resolver gagal, aplikasi menampilkan
+  peringatan dan meminta offset HEX manual, dan TIDAK mengarang RVA.
+- **Patch getter hanya untuk method getter int ARM64.** Patch menimpa awal
+  method dengan `MOV W0,#nilai; RET`. Hanya benar bila offset = awal getter
+  int yang 4-byte aligned di segmen executable. Patch method lain / field
+  langsung / method 32-bit tidak didukung v1.0.
+- **Nilai server-side (online) tidak bisa diubah dengan cara ini.** Hanya nilai
+  yang dihitung/dibaca dari client offline.
+- **Tanda tangan self-signed** (bukan Play Store). Game asli harus di-uninstall
+  dulu bila signature lamanya beda; mod hasil aplikasi ini memakai kunci
+  aplikasi sendiri, jadi antar-mod dari aplikasi ini bisa saling menimpa.
+- Hanya `arm64-v8a`. Game 32-bit (`armeabi-v7a`) ditolak dengan pesan jelas.
+- Metadata yang didukung: v16–v31 dan v39. Versi lain ditolak dengan pesan jelas.
+
+## Keystore (aplikasi patcher ini sendiri — BUKAN kunci mod di HP)
+
+- File: `~/workspace/il2cpp-patcher-app/patcher.keystore` (alias `patcher`,
+  RSA 2048, berlaku 2026-12-10 s.d. 2036-12-07, password keystore `moddinggames`).
+- SHA-256: `35:17:D5:C7:23:36:36:40:D6:A1:7A:00:35:59:81:F0:3A:9A:53:CF:C3:78:A7:04:29:66:35:52:04:FB:D0:F5`
+- SHA-1: `31:A7:99:98:2B:26:01:88:37:6B:9F:FE:29:C6:32:3A:F2:C7:B5:8D`
+- **Jangan hapus keystore ini** — tanpanya update aplikasi patcher berikutnya
+  tidak bisa menimpa install lama. Kunci mod di HP (per-install, di
+  `getFilesDir()/signing/`) terpisah dari keystore ini.
+- Catatan keamanan: password keystore ada di `build.sh` (praktis untuk rebuild
+  lokal; jangan dibagikan bersama keystore).
+
+## Uji host yang dijalankan (terbukti, bukan klaim)
+
+Sumber uji: APK asli MBS 1.0.9 (`~/workspace/mbs-work/orig/base.apk` +
+`split_config.arm64_v8a.apk`) — file asli milik user, tidak diubah.
+
+### ParserTest (`test/ParserTest.java`) — ALL OK
+- Metadata: **v39 (Unity 6.x, triples)** — header triple tervalidasi (semua offset
+  monoton naik, stride type/method/field = 76/30/10).
+- Parse: `types=10603 methods=70685 fields=43674`.
+- Search `Money`: **30 hasil**, termasuk `MoneyManager::get_Money` [45933]
+  token 0x06000001, `set_Money`, `BuyMoney`, `GetMoney`, `UseMoney`, field
+  `MoneyManager::money`, `GameData::player_money`, `MAX_MONEY`, `MONEY_KEY`.
+- Dump: `dump.txt` 7.884.424 karakter, `dump.cs` 8.001.633 karakter, keduanya
+  berisi `MoneyManager`/`get_Money`.
+- ELF: machine 183 (ARM64), 4 PT_LOAD. RVA `0x13AE410 -> file offset 0x13AA410`
+  (tepat). RVA `0x2000000 -> 0x1FFC000`, segmen executable = YA.
+- Patcher: `patch(999999) = e0478852e001a072c0035fd6` (cocok keystone/capstone),
+  `patch(100) = 800c8052c0035fd6`. `applyPatch` di `0x1FFC000` OK, byte asli
+  tercatat (`2cabd697e10300aa740100b4`).
+
+### SignerTest (`test/SignerTest.java`) — ALL OK
+- Rebuild split MBS dengan `.so` sama (tanpa patch): 26.364.449 byte (asli 26.378.844).
+- Sign v1+v2 (kode `ApkSigner` yang sama dengan di HP): 26.369.247 byte.
+- `verifySigningBlock` internal: OK (SHA-256 cocok, blockSize 1442).
+- Sign 2x dengan keyDir sama: **byte-identik** (SHA-256 sama) — kunci dipakai ulang,
+  build reproducible (timestamp META-INF dibuat tetap 2020-01-01).
+- `apksigner verify`: **v2 = true, exit 0**. `zipalign -c 4` OK. `unzip -t` OK.
+- `apksigner` melaporkan v1 = false pada file ini — **bukan cacat signer ini**:
+  apksigner resmi yang sama, dengan kunci yang sama, v1+v2 pada APK yang sama,
+  melaporkan v1 = false juga; dan `jarsigner -verify` menyatakan "jar verified"
+  (digest MANIFEST semua cocok, dicek manual dengan Python). Ini quirk
+  apksigner 0.9 (build-tools r34): v1 dilaporkan false begitu ada blok v2/v3.
+  Perangkat Android memverifikasi v1 dengan verifier-nya sendiri; v2-lah yang
+  dipakai di Android 10 (realme XT).
+
+### Tiga bug v2 yang ditemukan & diperbaiki saat uji (dicatat supaya tidak terulang)
+1. Panjang pair ID-value di APK Signing Block adalah **uint64 (8 byte)**,
+   bukan uint32 — apksigner tidak menemukan signer bila salah.
+2. ID algoritma: **0x0101 = RSA-PSS**, 0x0103 = RSA PKCS#1 v1.5 SHA-256.
+   Entry digest di signed-data memakai **ID signature (0x0103)**, bukan ID
+   content-digest (1) — verifier membandingkan daftar ID signature vs digest.
+3. Digest dihitung dari **EOCD asli** (CD offset lama = blockStart), bukan EOCD
+   yang sudah ter-adjust — verifier merekonstruksi EOCD dengan CD offset =
+   ukuran section "before" sebelum menghitung digest.
+4. Field public key v2 harus berisi kunci publik (SPKI DER), bukan kosong —
+   verifier apksigner gagal parse bila kosong.
+
+### Verifikasi APK final (statis, 2026-12-10)
+- `apksigner verify --verbose --min-sdk-version 24`: v2 true, v3 true, exit 0;
+  v1 false (quirk apksigner 0.9 seperti di atas — `jarsigner -verify`: "jar verified").
+- `aapt2 dump badging`: `com.moddinggames.patcher`, versionCode 1, versionName 1.0,
+  sdkVersion 24, targetSdkVersion 34, label "Modding Games", MainActivity launcher.
+- `zipalign -c 4`: OK. `unzip -t`: no errors.
+- `dexdump`: 45 class, termasuk `MainActivity`, `Il2CppMetadataParser`,
+  `ElfParser`, `Patcher`, `ApkRebuilder`, `ApkSigner`, `ZipUtil`, `R`.
+- Entry APK: `AndroidManifest.xml`, `res/layout/activity_main.xml`,
+  `resources.arsc`, `classes.dex` (di root — sempat salah jadi
+  `build/dex/classes.dex`, sudah diperbaiki di `build.sh` langkah 5),
+  `META-INF/MANIFEST.MF`, `META-INF/PATCHER.SF`, `META-INF/PATCHER.RSA`.
+
+## Uji HP yang harus dilakukan user (BELUM diuji di HP sungguhan)
+
+1. Install `Modding_Games_IL2CPP_Patcher_v1.0.apk` di realme XT, buka "Modding Games".
+2. Tekan "1) Izinkan Akses Semua File" — izinkan.
+3. "Pilih APK / .apks / .xapk" — pilih `Mobile_Bus_Simulator_1.0.9_2_x14a.apks`
+   (atau base.apk + split). Tekan "Ekstrak" — harus muncul
+   `metadata v39 ... types=10603 methods=70685 fields=43674` dan `.so` dari split.
+4. "Export ZIP" — cek folder `Modding Games` di penyimpanan internal, ada file
+   `<nama>-il2cpp-dump.zip`; buka ZIP-nya, pastikan ada `dump.txt`, `dump.cs`,
+   `strings.txt`, `libil2cpp.so`, `global-metadata.dat`.
+5. Cari `Money`, nilai baru `999999` — harus muncul `MoneyManager::get_Money`.
+6. Patch (v1.0 — di v1.1 sudah otomatis, lihat § v1.1 langkah 4): isi offset
+   HEX dari dump.cs / Il2CppDumper PC untuk `get_Money`, pilih `GETTER_INT`,
+   Preview, lalu "Patch libil2cpp.so".
+7. "Rebuild + Sign + Simpan" — harus muncul path
+   `/storage/emulated/0/Modding Games/...-mod-....apk`, ukuran, SHA-256,
+   dan "v2 OK". Karena yang di-patch adalah SPLIT, install bundle via SAI:
+   base.apk asli + file mod ini sebagai pengganti split `config.arm64_v8a`.
+8. Laporkan: apakah aplikasi patcher crash di langkah mana, apakah file muncul
+   di folder "Modding Games", dan apakah game mod jalan / nilai Money berubah.
+
+## Yang TIDAK ada di aplikasi ini (sengaja)
+
+- Tidak ada bypass lisensi / PairIP, bypass anti-cheat, bypass anti-tamper,
+  atau bypass signature-check game. Ini hanya patch nilai IL2CPP offline.

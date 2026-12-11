@@ -1,0 +1,12 @@
+# Build output
+build/
+*.apk
+*.idsig
+
+# Signing secrets — never commit
+*.keystore
+*.jks
+
+# Generated per build
+stub-src/com/moddingtools/patcher/DexKey.java
+src/com/moddingtools/patcher/BuildInfo.java
