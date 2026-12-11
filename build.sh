@@ -13,11 +13,11 @@ cd "$(dirname "$0")"
 # d8/apksigner/R8 memanggil `java` dari PATH — pastikan JDK tools ada di PATH.
 export PATH="$HOME/workspace/tools/jdk17/jdk-17.0.21.1+2/bin:/usr/bin:$PATH"
 
-JAVA=/usr/bin/java
-JAVAC=/usr/bin/javac
-# Di VM ini /usr/bin/java* tidak selalu ada — fallback ke JDK Temurin di tools/.
-if [ ! -x "$JAVA" ]; then JAVA=~/workspace/tools/jdk17/jdk-17.0.21.1+2/bin/java; fi
-if [ ! -x "$JAVAC" ]; then JAVAC=~/workspace/tools/jdk17/jdk-17.0.21.1+2/bin/javac; fi
+JAVA="$(command -v java || true)"
+JAVAC="$(command -v javac || true)"
+# Di VM lokal java* tidak selalu ada di PATH — fallback ke JDK Temurin di tools/.
+if [ -z "$JAVA" ] || [ ! -x "$JAVA" ]; then JAVA=~/workspace/tools/jdk17/jdk-17.0.21.1+2/bin/java; fi
+if [ -z "$JAVAC" ] || [ ! -x "$JAVAC" ]; then JAVAC=~/workspace/tools/jdk17/jdk-17.0.21.1+2/bin/javac; fi
 ANDROID_JAR=~/workspace/tools/android-34/android.jar
 BT=~/workspace/tools/bt/android-14
 AAPT2=$BT/aapt2
@@ -251,11 +251,11 @@ echo "== [7/7] apksigner sign (keystore patcher.keystore) =="
 if [ ! -f "$KEYSTORE" ]; then
   echo "Keystore belum ada — membuat patcher.keystore baru (RSA 2048, 10 tahun)."
   keytool -genkeypair -keystore "$KEYSTORE" -alias patcher -keyalg RSA -keysize 2048 \
-    -validity 3650 -storepass ${KEYSTORE_PASSWORD:-changeit} -keypass ${KEYSTORE_PASSWORD:-changeit} \
+    -validity 3650 -storepass "${KEYSTORE_PASSWORD:-moddingtools}" -keypass "${KEYSTORE_PASSWORD:-moddingtools}" \
     -dname "CN=Modding Tools, O=Modding Tools, C=ID"
 fi
-$APKSIGNER sign --ks "$KEYSTORE" --ks-pass pass:moddingtools \
-  --key-pass pass:moddingtools --ks-key-alias patcher \
+$APKSIGNER sign --ks "$KEYSTORE" --ks-pass "pass:${KEYSTORE_PASSWORD:-moddingtools}" \
+  --key-pass "pass:${KEYSTORE_PASSWORD:-moddingtools}" --ks-key-alias patcher \
   --v1-signing-enabled true --v2-signing-enabled true \
   --out "$OUT_APK" $BUILD/app-aligned.apk
 

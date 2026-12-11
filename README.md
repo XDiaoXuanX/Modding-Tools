@@ -14,3 +14,20 @@ Aplikasi Android untuk modding game/aplikasi: patch offset fitur di `libil2cpp.s
 - Pustaka di `libs/` (dexlib2/baksmali/smali dan kawan-kawan) diperlukan saat build.
 - Keystore tanda tangan tidak disertakan. `build.sh` membuat keystore baru bila belum ada; kata sandinya diambil dari variabel lingkungan `KEYSTORE_PASSWORD`.
 - `DexKey.java` dan `BuildInfo.java` dibuat otomatis oleh `build.sh` setiap build.
+
+## Build di GitHub Actions
+
+Workflow `.github/workflows/build.yml` membangun APK secara otomatis setiap
+push ke `main`, atau manual lewat tab **Actions → Build APK → Run workflow**.
+Hasilnya diunduh dari halaman run tersebut, bagian **Artifacts**
+(`Modding-Tools-APK`).
+
+Catatan tanda tangan:
+
+- Tanpa secret, workflow membuat keystore sementara dan menyesuaikan sidik
+  jari `SignatureCheck` — APK bisa dijalankan, tetapi harus diinstall bersih
+  (uninstall versi lama dulu) karena tanda tangannya berbeda setiap build.
+- Agar APK hasil Actions bisa menimpa install yang sudah ada, tambahkan
+  secret repo (Settings → Secrets and variables → Actions):
+  - `PATCHER_KEYSTORE_BASE64` — isi `patcher.keystore` dalam base64
+  - `KEYSTORE_PASSWORD` — kata sandi keystore tersebut
