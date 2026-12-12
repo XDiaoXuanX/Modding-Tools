@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-${{ github.ref }}
@@ -18,9 +18,33 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Sources are stored encrypted (.java/.xml/.sh/.jar -> .enc) in this repo;
+      # decrypt them with the SOURCE_KEY secret before building.
+      # No-op while sources are still plaintext.
+      - name: Decrypt sources
+        env:
+          SOURCE_KEY: ${{ secrets.SOURCE_KEY }}
+        run: |
+          COUNT=$(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' \) -not -path './build/*' | wc -l)
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No encrypted sources, skipping."
+            exit 0
+          fi
+          if [ -z "$SOURCE_KEY" ]; then
+            echo "::error::SOURCE_KEY secret is not set, cannot decrypt $COUNT source files."
+            exit 1
+          fi
+          while IFS= read -r -d '' f; do
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SOURCE_KEY -in "$f" -out "${f%.enc}"
+            rm "$f"
+          done < <(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' \) -not -path './build/*' -print0)
+          echo "Decrypted $COUNT source files."
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -72,10 +96,57 @@ jobs:
           VN=$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | head -1 | cut -d'"' -f2)
           OUT_APK="Modding_Tools_IL2CPP_Patcher_v${VN}.apk" bash build.sh
           ls -lh Modding_Tools_IL2CPP_Patcher_v*.apk
+          echo "VERSION_NAME=$VN" >> "$GITHUB_ENV"
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Modding-Tools-APK
-          path: Modding_Tools_IL2CPP_Patcher_v*.apk
-          if-no-files-found: error
+      # Changelog: what was added/fixed since the previous release tag
+      # (commit subjects), plus the PATCH_NOTES.md section for this
+      # version when present.
+      - name: Generate changelog
+        run: |
+          TAG="v${VERSION_NAME}"
+          PREV=$(git describe --tags --abbrev=0 --exclude="$TAG" 2>/dev/null || true)
+          {
+            echo "## Yang ditambahkan / diperbaiki"
+            echo
+            if [ -n "$PREV" ]; then RANGE="$PREV..HEAD"; else RANGE="HEAD"; fi
+            git log $RANGE --no-merges --pretty=format:'- %s (%h)' | head -50
+            echo
+            python3 - <<'PYEOF'
+          import os, re
+          vn = os.environ.get('VERSION_NAME', '')
+          try:
+              text = open('PATCH_NOTES.md', encoding='utf-8').read()
+          except OSError:
+              text = ''
+          m = re.search(r'^##[^\n]*v' + re.escape(vn) + r'[^\n]*\n(.*?)(?=^## |\Z)',
+                        text, re.M | re.S)
+          if m and m.group(1).strip():
+              print()
+              print('## Catatan rilis v' + vn)
+              print()
+              print(m.group(1).strip()[:4000])
+          PYEOF
+            echo
+            echo "---"
+            echo "Build otomatis GitHub Actions dari commit ${GITHUB_SHA}."
+            echo "Catatan: tanpa secret keystore, APK ditandatangani kunci sementara — install bersih (uninstall versi lama dulu)."
+          } > release-notes.md
+          cat release-notes.md
+
+      # Publish straight to GitHub Releases (no artifact): creates the
+      # release for this version, or replaces the APK asset and notes
+      # if the release already exists.
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${VERSION_NAME}"
+          APK="Modding_Tools_IL2CPP_Patcher_v${VERSION_NAME}.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --title "Modding Tools v${VERSION_NAME}" --notes-file release-notes.md
+          else
+            gh release create "$TAG" "$APK" \
+              --title "Modding Tools v${VERSION_NAME}" --notes-file release-notes.md
+          fi
+          echo "Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
