@@ -8,6 +8,7 @@
 # --- Komponen manifest (diinstansiasi sistem dari nama class) ---
 -keep public class com.moddingtools.patcher.MainActivity { *; }
 -keep public class com.moddingtools.patcher.InstallReceiver { *; }
+-keep public class com.moddingtools.patcher.UpdateScheduleReceiver { *; }
 -keep public class com.moddingtools.patcher.ModFileProvider { *; }
 -keep public class com.moddingtools.patcher.PowerAccessibilityService { *; }
 -keep public class com.moddingtools.patcher.TransferService { *; }
@@ -16,6 +17,8 @@
 # SplashLoadingView -> j.n2) dan setContentView crash ClassNotFoundException
 # saat aplikasi dibuka (laporan Fun 2026-12-11, diperbaiki v4.32).
 -keep public class com.moddingtools.patcher.SplashLoadingView { *; }
+# v4.45: TigerLoadingView juga custom view di XML (bar unduhan update).
+-keep public class com.moddingtools.patcher.TigerLoadingView { *; }
 
 # --- Library smali/baksmali/dexlib2: JANGAN diobfuscate / di-shrink ---
 # Dipakai Dex Patches (SmaliHelper -> Smali.assemble, Baksmali.disassembleDexFile,
@@ -35,3 +38,6 @@
 # membuang bagian yang tidak terjangkau dari entry point yang di-keep.
 # Bila DexExportTest/SmaliRoundTripTest gagal setelah R8, tambahkan keep
 # untuk package yang hilang di sini.
+
+# v4.50: OfflineAnimalView custom view di XML (hewan menangis offline).
+-keep public class com.moddingtools.patcher.OfflineAnimalView { *; }

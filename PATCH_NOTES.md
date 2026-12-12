@@ -1,4 +1,709 @@
-# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.38 (SELESAI — Mode Suara penyambutan)
+# PATCH NOTES — Modding Tools v4.54 (SELESAI — Bagian Halaman Panjang + Boost Tetap + Fix GitHub)
+
+## v4.54 — sisa pembagian halaman panjang (aturan Fun 2026-12-12 11:06 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.54.apk`
+  (5.003.367 byte, MD5 `75c34208470e1ce281ef192dd8a8ec3b`,
+  SHA-256 `d012ea6c1616f5e241d8d696c6e1239cb1c3b78d6d449fb39c093f3b9c6ffde7`,
+  versionCode 85 / 4.54, keystore sama — menimpa v4.53;
+  v4.53 TIDAK ditimpa, MD5 `8bb87bcdfb0e269f8d70a89da49a0572` tetap).
+- Diagnosis: Tool Lain/Penyimpanan/Update/Bahan Offline/Editor APK
+  masih satu guliran XML panjang tanpa kepala/navigasi bagian
+  (sisa antrean v4.49); Dex Editor Plus sudah bertab tetapi tanpa
+  kepala bagian dan padding bawah scroll isi.
+- Perbaikan: navigasi bagian gulir-mendatar + kepala Bagian di
+  Tool Lain (1 Target/2 Pilih Tool/3 Tanda Tangan/4 Hasil/5 Log),
+  Penyimpanan (1 Lokasi/2 Penjelajah Berkas), Update (1 Status dan
+  Periksa/2 Unduhan/3 Daftar Rilis), Bahan Offline (1 Katalog dan
+  Aksi/2 Unduhan Bahan/3 Daftar Bahan), Editor APK (1 Target/
+  2 Berkas/3 Hasil/4 Log); Dex Editor Plus kepala Bagian 1-4 per
+  tab Jelajah/Riwayat/Cari/String + padding bawah 192dp.
+  ID/fungsi lama tidak diubah, tidak ada fitur disembunyikan,
+  scroll mentok 192dp, tema + refresh bahasa untuk teks bagian,
+  izin terpusat PermissionGate saja. Audit semua halaman di
+  `PageSections.java` (berbagian vs pendek).
+- ATURAN TETAP Boost Download (Fun 15:38 WIB): Boost wajib ada di
+  halaman mana pun yang membutuhkan internet/unduhan dan berlaku
+  otomatis untuk fitur/menu baru masa depan; semua unduh berkas
+  lewat set terpusat 1-8 + resume Range (`BoostDownload`),
+  unduhan mentah baru di luar jalur terpusat dilarang dan dijaga
+  guard PageSectionsTest (hitung openConnection). Audit: Update,
+  Bahan Offline, Build Source GitHub memakai Boost (ambang ukuran
+  dihapus, toggle GitHub ditambah); pengecualian hanya metadata/
+  API kecil bukan berkas (cek rilis, translate teks).
+- Fix bahan GitHub abu (foto Fun 15:41 WIB): akar masalah tombol
+  Download All Needed Materials `setEnabled(!busy && githubInfo
+  != null)` sehingga abu sebelum source terdeteksi. Sekarang aktif
+  berwarna kapan saja; proyek belum diketahui = unduh semua
+  katalog, proyek diketahui = hanya bahan yang dibutuhkan.
+- Fix unduhan GitHub (foto Fun 15:47/15:49 WIB): akar masalah
+  layar dibangun ulang saat busy tanpa refreshTheme sehingga
+  tombol baru abu, Resume disyaratkan tidak-busy, dan jeda
+  melempar InterruptedIOException yang ditangkap sebagai
+  "Failed: Pause Download". Sekarang bar harimau + persen di
+  dalam bar seperti Update, Pause/Cancel aktif berwarna saat
+  unduh, Resume aktif berwarna segera sesudah jeda, jeda = keadaan
+  jeda (parsial+pending dipertahankan, tanpa toast Failed),
+  resume Range + Boost set 1-8. Audit pola sama: Update dan
+  Bahan Offline sudah memperlakukan jeda sebagai keadaan jeda.
+- String 21 baru x 14 bahasa (total 1694).
+- Uji host: PageSectionsTest 79 cek ALL OK, GithubBuildTest 46,
+  TranslationAuditTest 230, ThemeAuditTest 39, UpdateCheckTest 57,
+  OfflineSourceTest 88, ScrollBottomTest 51, HardcodedTextAudit
+  ALL OK. Statis: badging 85/4.54, apksigner v2/v3 true,
+  unzip -t bersih, zipalign -c 4 OK. Belum diuji HP.
+- Batas jujur: navigasi bagian melompat ke kepala bagian; bagian
+  Penjelajah Penyimpanan hanya tampil sesudah lokasi dibuka.
+  Boost tetap dibatasi jaringan/server dan butuh Range untuk
+  paralel, selain itu jatuh ke unduhan tunggal resume.
+
+# PATCH NOTES — Modding Tools v4.53 (SELESAI — Build Source GitHub)
+
+## v4.53 — Build Source GitHub di Menu Bar (permintaan Fun 2026-12-12 14:12 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.53.apk`
+  (4.986.983 byte, MD5 `8bb87bcdfb0e269f8d70a89da49a0572`,
+  SHA-256 `88d50e2b4229d7224a10c478f74ffa7d9982cdd9629ec2a4b27597b10d6aaf98`,
+  versionCode 84 / versionName 4.53, keystore sama — menimpa v4.52;
+  v4.52 TIDAK ditimpa, MD5 `5b7949fba5abee7acaae9a9a56e63e04` tetap).
+- Menu drawer baru "Build Source GitHub", halaman khusus berbagian:
+  1 Repo GitHub (URL atau owner/repo + branch, unduh source zip
+  codeload dengan izin internet terpusat, Boost Download set manual
+  1-8, resume Range, Jeda/Lanjutkan/Batal, hewan menangis offline,
+  deteksi tipe proyek), 2 Bahan Khusus Compile (katalog 8 bahan:
+  android.jar API 34, ECJ, R8/D8, aapt2, Gradle, Kotlin, NDK,
+  Flutter — unduh per bahan atau semua yang dibutuhkan proyek,
+  status siap/belum), 3 Compile/Build (mode APK/APKS), 4 Tanda
+  Tangan TERPISAH tidak menyatu saat compile (skema V1-V4 seperti
+  Libil2cpp/Dex/Protect) + Simpan/Install hasil + Log per layar.
+  Status per layar (ScreenStatus 20), tema/latar tema kartu
+  transparan, PressAnim, izin terpusat PermissionGate saja,
+  scroll padding bawah 192dp.
+- Mesin baru `GithubBuild.java`: parse repo (URL/owner/repo@branch/
+  /tree/branch), ekstrak zip aman anti zip-slip, deteksi proyek
+  (Gradle Android, manual javac/smali, Flutter, CMake/Native,
+  Maven, React Native, Kotlin), bahan yang dibutuhkan per tipe,
+  compile: smali dirakit SmaliHelper / dex siap pakai / Java via
+  javac+d8 bila compiler tersedia + bahan android.jar/R8,
+  manifest teks dikompilasi AxmlCompiler, paket unsigned
+  APK/APKS (assets/lib/res biner/resources.arsc apa adanya,
+  .so STORED align 4096).
+- Fix CONTINUE Access Permission (laporan Fun 14:52-14:54 WIB,
+  diagnosis dulu): warna CONTINUE hanya muncul sesudah aplikasi
+  diminimize/dibuka lagi. Akar masalah: onResume menjalankan
+  refreshTheme() SEBELUM updatePermGateStatus(), jadi tombol
+  diwarnai saat masih disabled (latar disabledBg abu), lalu
+  updatePermGateStatus hanya setEnabled+alpha tanpa mewarnai
+  ulang — warna aksen baru tampil pada refreshTheme berikutnya
+  (minimize/reopen). Perbaikan: updatePermGateStatus mewarnai
+  ulang CONTINUE langsung (ThemeManager.styleView) sesudah
+  setEnabled, jadi grant selesai/halaman ditampilkan langsung
+  aktif+berwarna seperti tombol lain tanpa minimize.
+- ARSC di Storage seperti MP Manager (Fun 15:03 WIB): ketuk/Open
+  berkas .arsc menampilkan "Buka dengan" — ARSC Editor Plus
+  (tab JELAJAH pohon package [7F]/RIWAYAT/CARI/STRING, daftar
+  string Muat ulang/Filter/Ganti edit nilai, menu Penanya
+  resource/Cari/Ekspor batch/Impor batch/Ekspor string/Impor
+  string/Cadangan/Keluar, Simpan), ARSC Editor (Kolam string/
+  Cari nilai/Cari ID/package), Mode terjemahan (edit nilai
+  string), Penanya resource (Query/KUERI/TUTUP/STRING
+  PENCARIAN). Edit menulis kembali .arsc dengan cadangan .bak;
+  ekspor/impor TSV di samping berkas.
+- String 65 baru x 14 bahasa (total 1673).
+- Uji host: GithubBuildTest 46 cek ALL OK (parse repo, deteksi
+  Gradle/Flutter/CMake/manual, katalog bahan, ekstrak zip,
+  fixture Java Android sederhana compile jadi APK unsigned
+  berisi manifest+dex+assets lalu sign terpisah V1+V2+V3,
+  fixture smali mode APKS berisi base.apk, Gradle tanpa bahan
+  error jelas); ArscPlusTest 29 cek ALL OK (resources.arsc asli: package [7F], 23953 entri, query ID/nama, edit kolam string, ekspor/impor, edit terjemahan). Regresi 70/70 ALL OK (4 chunk paralel 16+18+16+14 PASS, 6 gagal ekspektasi diperbaiki lalu rerun 6/6 PASS: HardcodedTextAudit, ThemeBackground, MusicPlayer, MenuTextPolish, TranslationAudit, OfflineSource). Statis: badging 84/4.53,
+  apksigner v2/v3 true, unzip -t bersih, zipalign -c 4 OK.
+  Belum diuji HP.
+- Batas jujur: source manual (manifest + smali/dex siap pakai)
+  dipaket langsung di HP. Proyek Gradle/Flutter/Kotlin/CMake/
+  Maven/React Native butuh toolchain (JDK/Gradle/aapt2/NDK/
+  Flutter) yang tidak berjalan sebagai program di Android biasa
+  — bahan bisa diunduh di Bagian 2 dan alasan jelas ditampilkan
+  bila belum bisa compile; res/ teks tidak dikompilasi tanpa
+  aapt2 (res biner/resources.arsc siap pakai ikut dipaket).
+  Hasil sign memakai kunci aplikasi ini.
+
+# PATCH NOTES — Modding Tools v4.52 (SELESAI — Rebuild & Build)
+
+## v4.52 — Rebuild & Build di Menu Bar (permintaan Fun 2026-12-12 13:54-13:56 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.52.apk`
+  (4.900.967 byte, MD5 `5b7949fba5abee7acaae9a9a56e63e04`,
+  SHA-256 `6fff56b0ba5595b9a25ee8b0059f62b3ee05166546c9b4a694f2614a36f5b3e7`,
+  versionCode 83 / versionName 4.52, keystore sama — menimpa v4.51;
+  v4.51 TIDAK ditimpa, MD5 `cd082118346566499c708feb5e4f5aa4` tetap).
+- Menu drawer baru "Rebuild & Build" (nama ralat Fun 13:56 WIB,
+  bukan Build & Rebuild), halaman berbagian: 1 Target (pilih
+  APK/APKS/APKM), 2 Decompile (ke folder proyek
+  `Modding Tools/Rebuild/<nama>-project/` bila akses semua file,
+  selain itu folder pribadi; buka folder di Penyimpanan),
+  3 Edit Manual (cari + daftar berkas manifest/smali/teks,
+  editor teks bawaan simpan langsung), 4 Compile/Sign/Simpan/
+  Install + Log per layar. Status per layar (ScreenStatus 19),
+  tema/latar tema kartu transparan, PressAnim, izin terpusat
+  PermissionGate saja, scroll padding bawah 192dp.
+- Mesin baru `RebuildBuild.java`: decompile per bagian
+  (base/split) — AndroidManifest.xml teks hasil decode +
+  original-manifest.bin cadangan, smali/ + smali_classes2/ dst.
+  per dex + original-dex/, resources.arsc asli + resources.txt
+  (daftar package + entri resource), res/ + res-decoded/ (XML
+  biner hasil decode teks), assets/, lib/, berkas lain apa
+  adanya, rebuild-info.properties (metode entry, api dex, hash
+  manifest), project-info.txt. Tanda tangan lama dibuang.
+- Compile kembali: smali dirakit ulang jadi dex (smali kosong
+  = dex asli dipakai + peringatan), manifest teks yang berubah
+  dikompilasi ulang AXML (tidak berubah = biner asli persis),
+  berkas folder proyek dimasukkan apa adanya (tambah/hapus
+  ikut), resources.arsc STORED align 4, .so STORED align 4096.
+  Mode APK (satu bagian langsung; banyak bagian digabung
+  AntiSplit), Mode APKS, Mode APKM (tiap bagian APK di bundle).
+  Sign V1-V4 pilihan skema sama seperti Libil2cpp/Dex/Protect
+  (bundle: tiap bagian ditandatangani kunci sama lalu dibungkus
+  ulang), Simpan ke folder Modding Tools (+ .idsig V4),
+  Install PackageInstaller (bundle = satu session semua bagian).
+- Halaman khusus "Boost Download" di Menu Bar (Fun 14:39 WIB):
+  Bagian 1 Pengaturan Koneksi (toggle aktif + slider/angka set
+  manual koneksi paralel 1-8, tersimpan; set 1 = 1 koneksi,
+  set 8 = 8 paralel) + Bagian 2 Info. Berlaku unduhan Update
+  + Source/Bahan Offline (label toggle ikut set), jeda/
+  lanjutkan tetap dari posisi terakhir, server tanpa Range
+  jatuh ke tunggal. Menggantikan tetap 4 koneksi.
+- Fix Quick Edit (Fun 14:35 WIB, diagnosis dulu): akar masalah
+  listener tombol Edit Semua Aktivitas/Properti Manifest di
+  storageShowQuickEdit menutup dialog Quick Edit lalu
+  showScreen(SCREEN_EDITOR) + doEditorCopyPickedFile, padahal
+  dialog Edit Entri Manifest (showQuickManifestEntries) sudah
+  ada tapi tidak pernah dipanggil. Perbaikan: tombol membuka
+  dialog Edit Entri Manifest di atas Quick Edit (checkbox +
+  pensil, Edit Batal/OK, Batal/Simpan Semua kembali ke Quick
+  Edit); Editor APK hanya dibuka bila user memilihnya sendiri
+  (menu drawer/Tampilan). Audit aksi Quick Edit lain: ikon,
+  pengaturan sign, Selesai/Batal tidak mengarah ke Editor APK.
+- String 54 baru x 14 bahasa (total 1608).
+- Uji host: RebuildBuildTest fixture APK asli Split Converter
+  1.1 (decompile 49 smali, edit manifest 1.1->1.2 + tambah
+  asset, compile APK, sign V1+V2+V3+V4 terverifikasi + .idsig)
+  + bundle APKS 2 bagian compile APKS/APKM/APK-gabung.
+  Regresi 68 suite (62 lolos putaran pertama, 6 gagal
+  ekspektasi/audit diperbaiki lalu diulang lolos). Statis: badging 83/4.52, apksigner v2/v3
+  true, unzip -t bersih, zipalign -c 4 OK. Belum diuji HP.
+- Batas jujur: bukan apktool penuh — resources.arsc tidak
+  di-decompile jadi values/*.xml yang bisa dikompilasi ulang
+  (daftar resources.txt + arsc asli dipertahankan), XML res
+  hasil decode hanya untuk dibaca (compile memakai res biner
+  asli), kode tampil smali bukan Java, hasil sign memakai
+  kunci aplikasi ini (bukan kunci asli pengembang).
+
+# PATCH NOTES — Modding Tools v4.51 (SELESAI — Music Player)
+
+## v4.51 — Music Player di Menu Bar + fix izin/scroll (permintaan Fun 2026-12-12 10:02-12:36 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.51.apk`
+  (4.827.239 byte, MD5 `cd082118346566499c708feb5e4f5aa4`,
+  SHA-256 `b84e091baed24a8345555aea680b7c35a8152d9b74c278353134522d35db7e8c`,
+  versionCode 82 / versionName 4.51, keystore sama — menimpa v4.50;
+  v4.50 TIDAK ditimpa, MD5 `8811ab53c29fada9ed62054c58e6b048` tetap).
+- Menu drawer baru "Music Player" (implementasi sendiri, semua
+  fitur terbuka; fitur khusus video tidak dipaksakan), berbagian:
+  1 Pemutar (sampul album, judul/artis/album, bar durasi+waktu,
+  seek, sebelum/putar-jeda/berikutnya, Skip Durasi maju/mundur
+  5-30 detik bisa diatur, acak/ulang mati-semua-satu, pilih
+  berkas), 2 Daftar Lagu (pindai Music/Download/Modding Tools/
+  penyimpanan; judul/artis/album/durasi/ukuran/format/bitrate/
+  tanggal/lokasi; cari + urut; ketuk putar + antrean dari daftar
+  tampil), 3 Lirik & Translate (sidecar .lrc/.txt otomatis,
+  pilih lirik eksternal, baris aktif mengikuti waktu, translate
+  14 bahasa kamus offline Indonesia + online izin internet
+  terpusat + hewan menangis offline, TTS opsional),
+  4 Pengaturan Putar (slider skip 5-30, volume/bisukan,
+  kecepatan, equalizer 10 preset 5 band + bass boost Android
+  AudioEffect, timer tidur 5-90 menit, putar latar belakang +
+  notifikasi kontrol). Format mp3/m4a/aac/ogg/opus/wav/flac/
+  amr/midi dll. sejauh decoder HP; berkas audio di Storage
+  diketuk langsung ke Music Player (tekan lama/info tetap).
+- Bahan offline katalog 12: tambah referensi lirik musik +
+  kamus translate musik.
+- Fix urgent laporan Fun 12:29-12:36 WIB: (a) Access Permission
+  kini hanya 6 item yang benar-benar bisa diberikan di halaman
+  itu (semua file, install, internet, notifikasi, aksesibilitas,
+  alarm tepat); item aktivasi tempat lain DIHAPUS — Background
+  Service (pengendali tetap toggle penerimaan latar Fast
+  Transfer), status jaringan, status Wi-Fi, multicast, daftar
+  aplikasi, reboot. Logika izin normal diperbaiki: izin tak
+  dikenal Android lama (mis. FOREGROUND_SERVICE_DATA_SYNC di
+  API 29, terhapus dari requestedPermissions) dihitung
+  diberikan/diabaikan, dibuktikan unit logic API 29.
+  (b) Scroll sampai ujung total: padding bawah semua halaman
+  112dp -> 192dp, halaman izin 288dp + margin kartu 96dp,
+  tombol CONTINUE/fitur terakhir terlihat penuh di atas FAB.
+- Quick Edit seperti foto MP Manager (Fun 12:42-12:50 WIB):
+  Compression Level 10 tingkat NO_COMPRESSION (STORED semua,
+  alignment dipertahankan), FASTEST/FASTER/FAST/MEDIUM_FAST/
+  NORMAL/HIGHER/MAXIMUM (deflate 1/2/3/5/6/7/8), PRE_ULTRA
+  (9), ULTRA (9 dua strategi ambil terkecil); daftar Android
+  minimum+target tertua-terbaru SDK 14 (Android 4.0) s.d. 36
+  (Android 16, termasuk 12L SDK 32); Install Location
+  Automatic/Internal Only/Prefer External storage nilai saat
+  ini terpilih; Edit Entri Manifest daftar entri + checkbox +
+  pensil dialog Edit Batal/OK + Batal/Simpan Semua, hanya
+  entri tercentang diterapkan ke manifest biner.
+- Pilih MultiDex fitur dex (Fun 12:57 WIB): ketuk .dex + pilih
+  Perbaiki/Properti/DEX ke Smali/Mode terjemahan/Ganti string/
+  Dekrip string menampilkan dialog Pilih MultiDex (checkbox
+  tiap dex, Pilih semua/Batal/OK) dan operasi memproses semua
+  dex terpilih sekaligus (hasil disimpan satu rebuild);
+  DEX Editor Plus + Gabungkan dex sudah punya dialog pilih.
+- Keluar DEX Editor Plus (Fun 13:00 WIB): back/Keluar SELALU
+  dialog "Perubahan belum disimpen — Apakah Anda ingin
+  mengompilasi dan menyimpan berkas dex?" Simpan dan Keluar /
+  Minimalkan / Keluar Langsung, walau belum ada edit; sentuh
+  luar tidak menutup langsung.
+- Unduhan jaringan putus (Fun 13:15 WIB): parsial + offset
+  dipertahankan, jaringan hilang = jeda otomatis (bukan batal/
+  hapus), Lanjutkan Range dari offset persis (206 lanjut, 416
+  parsial utuh = selesai, 200 server menolak Range = mulai 0
+  + user diberi tahu), persen tidak reset 0 saat melanjutkan.
+  Berlaku unduhan Update + bahan offline.
+- Boost Download (Fun 13:18 WIB): toggle di halaman Update +
+  Bahan Offline, unduh paralel 4 koneksi Range dengan keadaan
+  potongan tersimpan (jeda/lanjutkan/batal kompatibel), tampil
+  persen + kecepatan, fallback unduhan tunggal bila server
+  tanpa Range. Batas: kecepatan dibatasi jaringan/server.
+- Changelog rilis (Fun 13:21 WIB): utuh tanpa potong, wadah
+  scroll bersarang + scrollbar, drag atas-bawah/sebaliknya,
+  tepi dilepas ke halaman, padding bawah.
+- Tes suara sambutan (Fun 13:23 WIB): status/progress hanya
+  selama TTS bicara; callback utterance selesai/error/stop
+  (dan bunyi cadangan) mereset status akurat.
+- Latar tema drawer/kartu/tombol (Fun 13:31-13:35 WIB): panel
+  drawer pekat minimal 92% + bar atas lantai 215 supaya teks
+  tidak tembus dobel; kartu/tombol semua halaman + drawer ikut
+  transparan sesuai slider kekuatan latar (lantai kartu 150,
+  tombol 175) sehingga gambar/GIF/video terlihat menembus
+  dengan lapisan kontras teks tetap terbaca.
+- Efek animasi (Fun 13:40-13:41 WIB): suara sakura disintesis
+  ulang stereo 8 detik loop mulus — hembusan angin noise
+  terfilter membengkak, kepak kelopak, mendarat lembut —
+  volume 0.5; gambar efek lebih besar/jelas diskala kepadatan
+  layar: kristal salju 6 lengan bercabang 10-24px, kelopak
+  sakura berlekuk+urat berputar 18-34px, tetes darah/air
+  teardrop+kilau 8-15px, percikan/roket/petir diperbesar.
+- String 1554 x 14 bahasa. MusicPlayerTest + regresi 67 suite.
+- Batas jujur: belum diuji HP sungguhan; format bergantung
+  decoder; equalizer/bass bergantung AudioEffect HP; translate
+  offline frasa kamus; lirik perlu berkas .lrc/.txt pendamping
+  atau pilihan eksternal.
+
+## v4.50 — Video Player di Menu Bar (permintaan Fun 2026-12-12 09:52-10:06 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.50.apk`
+  (4.331.623 byte, MD5 `8811ab53c29fada9ed62054c58e6b048`,
+  SHA-256 `bb4376df9d14972830be3fc418f63970df118f670ae9f9d4da02e0eb3689921a`,
+  versionCode 81 / versionName 4.50, keystore sama — menimpa v4.49;
+  v4.49 TIDAK ditimpa, MD5 `3b13df56dea120ac0655f4ea0eba485c` tetap).
+- Contoh Play Store `video.player.videoplayer` hanya acuan
+  tampilan/fungsi; implementasi sendiri, semua fitur terbuka di
+  Modding Tools tanpa Premium/Pro (Unlock Premium pihak lain
+  TIDAK dikerjakan, sesuai penolakan 10:00 WIB).
+- Menu drawer baru "Video Player", halaman khusus berbagian
+  (aturan tetap halaman berbagian): Bagian 1 Pemutar, Bagian 2
+  Daftar Video, Bagian 3 Subtitle & Translate, Bagian 4
+  Pengaturan Putar. ScreenStatus 16 layar, tema/latar tema,
+  PressAnim, izin terpusat PermissionGate.
+- Bagian 1: permukaan video, putar/jeda, bar durasi + waktu,
+  seek geser bar + sentuh kiri/tengah/kanan (mundur/putar-jeda/
+  maju), Skip Durasi maju/mundur, pilih berkas video, layar
+  penuh (landscape) / perkecil, minimize PiP
+  (supportsPictureInPicture + configChanges di manifest).
+- Bagian 2: daftar/list video dipindai dari Movies/DCIM/
+  Download/Modding Tools/penyimpanan (rekursif terbatas 300),
+  tiap item thumbnail + nama + durasi + ukuran + resolusi +
+  tanggal + lokasi; cari + urut nama/terbaru/ukuran/durasi;
+  ketuk langsung putar. Berkas video di Storage/Penyimpanan
+  diketuk langsung diarahkan ke Video Player (tekan lama/info
+  tetap seperti semula).
+- Bagian 3: trek audio/bahasa + trek subtitle bawaan video
+  dipilih, tambah subtitle eksternal .srt/.vtt/.ass/.ssa
+  (pendamping sefolder nama sama dimuat otomatis), tulisan
+  subtitle tampil saat diputar; translate ke 14 bahasa —
+  offline kamus bahan untuk Indonesia, online (izin internet
+  terpusat) untuk bahasa lain bila tersedia; translate
+  realtime saat diputar; bacakan terjemahan dengan suara
+  bahasa tujuan (TTS). Tombol bahan Video Player membuka
+  halaman Source/Bahan Offline.
+- Bagian 4: Skip Durasi diatur 5-30 detik (slider, tersimpan),
+  suara slider + bisukan/bunyikan, kecepatan 0.5x-2x,
+  kualitas Auto/144p/240p/360p/480p/720p/1080p/1440p/2160p
+  (4K) dipetakan ke permukaan decoder, tidak melebihi sumber.
+- Format: mp4/m4v/mkv/webm/mov/3gp/avi/mpeg/ts/flv/wmv dll.
+  sejauh decoder Android HP mendukung; gagal = pesan jelas.
+- Fix laporan Fun 11:29 WIB: status BACKGROUND SERVICE tidak
+  lagi "Not yet" di API 29 (FOREGROUND_SERVICE_DATA_SYNC baru
+  ada API 34; izin normal terdaftar = diberikan saat pasang,
+  izin belum dikenal sistem lama diabaikan bukan ditolak;
+  audit semua izin normal). Scroll semua halaman: 24
+  ScrollView padding bawah 112dp + clipToPadding false dan
+  maxScrollY menghitung padding, geser atas-bawah/sebaliknya
+  benar-benar sampai fitur terakhir (tidak tertutup tombol
+  melayang).
+- Bahan unduhan nyata dari berbagai sumber terbuka resmi
+  (Fun 11:32 WIB, lisensi terbuka, URL internal tidak
+  ditampilkan, download bar harimau): dokumentasi codec
+  FFmpeg, daftar kata Inggris 370 ribu kata, README
+  Il2CppDumper (MIT), README smali/baksmali (BSD).
+- Hewan menangis offline (Fun 11:39 WIB): ilustrasi Canvas
+  animasi buatan sendiri (harimau menangis memegang HP dengan
+  Wi-Fi tercoret + air mata jatuh) tampil bersama teks
+  "Jaringan offline - nyalakan jaringan..." + Coba Kembali di
+  halaman Pembaruan, Source/Bahan Offline, dan translate
+  online Video Player saat jaringan tidak tersedia; warna
+  tema, 14 bahasa, R8 -keep.
+- Nama berkas baru (Fun 11:52 WIB): hanya
+  Modding_Tools_v4.50.apk (build.sh OUT_APK + nama simpanan
+  unduhan update UpdateChecker.savedFileName), berlaku versi
+  berikutnya.
+- Bahan offline baru di katalog Source/Bahan Offline (kini 10):
+  `video-subtitle-reference.txt` + `video-translate-dictionary.txt`
+  (kamus Inggris-Indonesia dari kamus bawaan, bisa ditambah
+  kata sendiri; Download/Pasang/Simpan/Hapus/Pilih seperti
+  bahan lain, dibaca Video Player untuk translate offline).
+- 62 string baru x 14 bahasa (total 1506).
+- Uji host: VideoPlayerTest 98 cek ALL OK; regresi 66/66 suite
+  ALL OK (4 chunk paralel). Statis: badging 81/4.50,
+  apksigner v2/v3 true, unzip -t bersih, zipalign -c 4 OK.
+  Belum diuji di HP sungguhan.
+- Batas jujur: codec mengikuti decoder HP; kualitas maksimal
+  mengikuti berkas sumber (pilihan 4K tidak menaikkan video
+  360p); translate offline kamus kata/frasa (bukan AI penuh),
+  bahasa selain Indonesia butuh internet; pengenalan suara
+  realtime bergantung layanan Android (tidak ada izin mikrofon
+  baru); PiP bergantung dukungan HP.
+- Antrean berikutnya: v4.51 Music Player.
+
+## v4.49 — Latar belakang tema + Access Permission Bagian 1/2/3 + gerbang ketat + bar harimau offline (permintaan Fun 2026-12-12 09:37-11:06 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.49.apk`
+  (4.237.415 byte, MD5 `3b13df56dea120ac0655f4ea0eba485c`,
+  SHA-256 `74e84fd78aa28e8836b86c94ef27dd04f9b860200bb5d540e6d3064292bd1778`,
+  versionCode 80 / versionName 4.49, keystore sama — menimpa v4.48;
+  v4.48 TIDAK ditimpa, MD5 `b4f4fbe69b02bfc95c9c16eaa93ff868` tetap).
+- Dialog Tema: bagian Latar Belakang Gambar/GIF/Video — pilih berkas,
+  pratinjau, status, kekuatan latar (opacity keterbacaan), volume,
+  bisukan, Jadikan Default, Hapus Latar (kembali asli). Berkas disalin
+  ke penyimpanan pribadi `theme-bg/` (asli dihapus tidak merusak),
+  bertahan restart. Latar tampil di semua halaman + top bar/menu bar/
+  drawer + Splash/Login/gerbang izin dengan lapisan keterbacaan;
+  kartu tetap pekat supaya teks terbaca.
+- Format: gambar jpg/jpeg/png/webp/bmp/heic/heif/avif/jfif (downscale
+  maks sisi 2048), animasi gif/apng (AnimatedImageDrawable API 28+,
+  fallback frame diam), video mp4/m4v/mkv/webm/mov/3gp/avi/mpeg/ts/
+  flv/wmv loop center-crop + suara treknya. GIF tidak membawa suara:
+  suara pasangan mp3/m4a/aac/ogg/opus/wav/flac/amr/midi loop (menang
+  atas trek video). Jeda saat aplikasi di latar + saat suara sambutan,
+  lanjut saat kembali. Gagal decode = kembali warna tema + pesan,
+  tanpa crash. Batas jujur: codec mengikuti decoder Android HP;
+  video latar memakai baterai/CPU selama aplikasi terbuka.
+- Access Permission dibagi Bagian 1 Izin Wajib / Bagian 2 Izin
+  Opsional / Bagian 3 Izin Normal (Otomatis) + tombol navigasi
+  Bagian 1/2/3; semua 12 item terjangkau, status/aksi dipertahankan.
+- Hamburger di halaman izin hanya bila dibuka dari Menu Bar/drawer;
+  gerbang awal sebelum Splash tanpa hamburger.
+- Gerbang awal KETAT: menu tidak terbuka dan tombol Lanjut nonaktif
+  sampai SEMUA izin yang bisa diberikan benar-benar diberikan
+  (semua file, install, notifikasi bila berlaku, aksesibilitas Power,
+  alarm tepat bila berlaku; izin normal terhitung diberikan saat
+  pasang), daftar sisa izin ditampilkan, status segar saat kembali.
+  Dibuka lewat Menu Bar: hamburger tampil, tanpa penguncian.
+- Audit semua tombol Beri Izin: tiap ketuk meminta izin lewat jalur
+  Android (dialog runtime notifikasi/storage legacy, layar akses
+  khusus semua file/install/aksesibilitas/alarm, pengaturan izin
+  aplikasi untuk izin normal) + toast penjelasan; penolakan permanen
+  notifikasi membuka pengaturan notifikasi; kegagalan membuka layar
+  jatuh ke detail aplikasi/pengaturan utama. Tidak ada tombol diam.
+- Izin normal (Internet dll.) dinyatakan eksplisit: diberikan sistem
+  saat pasang dan TIDAK tampil di daftar Izin aplikasi Android (di
+  sana hanya grup runtime: Penyimpanan, Notifikasi Android 13+);
+  halaman Access Permission adalah daftar lengkap. INTERNET memang
+  terdaftar di manifest (bukti: unduhan update bekerja di HP Fun).
+  READ_EXTERNAL_STORAGE dibatasi maxSdkVersion 32; POST_NOTIFICATIONS
+  terdaftar untuk Android 13+. READ_MEDIA_* TIDAK ditambahkan: pemilih
+  berkas memakai ACTION_OPEN_DOCUMENT, bukan MediaStore — tidak ada
+  izin palsu/tidak terpakai.
+- Bar harimau Source/Bahan Offline diperbaiki: bergerak seperti
+  halaman update termasuk bahan bawaan (dulu diam 0%), persen di
+  dalam bar + nama bahan + ukuran terunduh/total + kecepatan/sisa
+  waktu untuk unduhan remote; selesai = 100%, jeda/batal/gagal =
+  animasi berhenti.
+- Audit halaman panjang: Access Permission + dialog Tema kini
+  berbagian jelas; pemecahan bagian Tool Lain/Storage/Dex Editor
+  Plus/Update/Offline dilaporkan untuk antrean berikutnya.
+- 30 string baru x 14 bahasa (total 1444), tema/PressAnim/
+  ScreenStatus mengikuti aturan tetap, izin terpusat PermissionGate.
+- Uji host: ThemeBackgroundTest 80 cek ALL OK; regresi 65/65 suite
+  ALL OK (58 lolos putaran penuh; 7 gagal awal diperbaiki lalu lolos
+  saat dijalankan ulang: minHeight tombol izin, APK belum disalin,
+  string jv identik, smoothScrollTo, cek tes). Statis: badging
+  80/4.49, apksigner v2/v3 true, unzip -t bersih, zipalign -c 4 OK.
+  Belum diuji di HP sungguhan.
+
+
+## v4.48 — Halaman khusus Source/Bahan Offline (permintaan Fun 2026-12-12 08:49 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.48.apk`
+  (4.188.263 byte, MD5 `b4f4fbe69b02bfc95c9c16eaa93ff868`,
+  SHA-256 `3497081870c48818eafbd859e31121388aa8f93eb0c4750aa157795fd659c3b5`,
+  versionCode 79 / versionName 4.48, keystore sama — menimpa v4.47;
+  v4.47 TIDAK ditimpa, MD5 `59e03a2c86a13083e4dd0e332c31d7aa` tetap).
+- Menu drawer baru "Source/Bahan Offline" + halaman khusus seperti halaman
+  update: daftar katalog bahan, tiap item nama/deskripsi/versi/ukuran/
+  tanggal/status (belum download/tersimpan/terpasang/update tersedia),
+  checkbox Pilih + Pilih Semua.
+- Katalog 4 bahan nyata (isi bawaan dibuat aplikasi sendiri, bisa dipakai
+  offline): `smali-reference.txt` (referensi instruksi smali Dex Editor
+  Plus), `ad-markers.txt` (daftar penanda SDK iklan, sinkron dengan daftar
+  AdRemover Hapus Iklan), `il2cpp-notes.txt` (catatan IL2CPP/RVA/offset +
+  byte patch ARM64/ARM32 umum), `manifest-permissions.txt` (daftar izin
+  manifest Android umum). Bahan bersifat data/referensi teks.
+- Periksa Pembaruan Bahan: mengambil daftar rilis sumber; aset non-APK yang
+  namanya memuat id bahan (mis. `offline-smali-reference-v1.1.txt`) menjadi
+  versi unduhan bahan itu. URL sumber TIDAK pernah ditampilkan; jaringan
+  tidak tersedia menampilkan status khusus + Coba Kembali seperti halaman
+  update. Bila belum ada bahan di sumber, halaman jujur menampilkan itu dan
+  versi bawaan tetap bisa disimpan/dipasang offline.
+- Download bahan terpilih berurutan: bar harimau + persen DI DALAM bar +
+  Jeda/Lanjutkan/Batal (Range resume bila server mendukung, selain itu
+  mulai ulang bersih); bahan tanpa versi unduhan memakai versi bawaan.
+- Simpan = bahan tetap di halaman (penyimpanan pribadi aplikasi
+  `offline-source/`). Pasang = salin ke folder khusus
+  `Modding Tools/Source/` di penyimpanan publik. Hapus = konfirmasi, hapus
+  salinan pribadi + .part + salinan terpasang bahan terpilih.
+- Izin terpusat saja: unduh/periksa membaca izin internet Access
+  Permission, Pasang membaca akses semua file; tidak ada UI izin sendiri.
+- 32 string baru x 14 bahasa (total 1414), tema/PressAnim/ScreenStatus
+  (15 layar) mengikuti aturan tetap.
+- Uji host: OfflineSourceTest 72 cek ALL OK; regresi 64/64 suite ALL OK (62 lolos chunk paralel;
+  DexExportTest timeout 300 dtk saat paralel + MenuTextPolishTest ekspektasi
+  drawer 14->15, keduanya lolos saat dijalankan ulang sendiri). Statis: badging 79/4.48, apksigner v2/v3 true, unzip -t bersih,
+  zipalign -c 4 OK. Belum diuji di HP sungguhan.
+- Batas jujur: bahan adalah data referensi teks (bukan mesin/fitur baru);
+  pembaruan bahan hanya ada bila aset bahan diterbitkan di rilis sumber;
+  unduhan memerlukan internet + izin internet terpusat.
+- Antrean berikutnya: v4.49 latar belakang tema gambar/GIF/video+suara,
+  v4.50 Video Player, v4.51 Music Player.
+
+## v4.47 — Semua izin di Access Permission + Beri Izin Akses Internet + 3 fix (permintaan Fun 2026-12-12 07:29, 08:54, 09:11, 09:17, 09:19 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.47.apk` (v4.46 TIDAK ditimpa, MD5 `3125c71cf15977609d0245f8bb3868a7` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 78, versionName 4.47, minSdk 24, targetSdk 34.
+- Ukuran APK final: 4.143.207 byte
+- MD5: `59e03a2c86a13083e4dd0e332c31d7aa`
+- SHA-256: `fe4ee50a04c3e912c6b1757e8735858d12ed3d8b9824e5ed73e9bf045bce5ac5`
+- Keystore sama — bisa menimpa v4.46.
+- Tabel izin Access Permission (12 item; 14 uses-permission manifest semua tercakup; hanya 2 wajib menggerbang Splash, sisanya tidak memblokir):
+  | Item | Jenis | Status/aksi |
+  |---|---|---|
+  | Berikan Akses Untuk Semua File | wajib | SUDAH/BELUM, pengaturan semua file (mencakup MANAGE/READ/WRITE_EXTERNAL_STORAGE) |
+  | Berikan Akses Untuk Install APK | wajib | SUDAH/BELUM, pengaturan install unknown apps |
+  | Berikan Akses Notifikasi | opsional | POST_NOTIFICATIONS |
+  | Berikan Akses Aksesibilitas Power | opsional | pengaturan aksesibilitas |
+  | Berikan Akses Alarm Tepat Waktu | opsional | pengaturan exact alarm |
+  | Beri Izin Akses Internet | normal | INTERNET, diberikan saat install, ketuk detail aplikasi |
+  | Status Jaringan | normal | ACCESS_NETWORK_STATE |
+  | Status Wi-Fi | normal | ACCESS_WIFI_STATE |
+  | Multicast Wi-Fi | normal | CHANGE_WIFI_MULTICAST_STATE |
+  | Daftar Aplikasi Terpasang | normal | QUERY_ALL_PACKAGES |
+  | Layanan Latar Belakang | normal | FOREGROUND_SERVICE + DATA_SYNC |
+  | Mulai Sesudah Reboot | normal | RECEIVE_BOOT_COMPLETED |
+  Overlay/usage/battery tidak ada di manifest, tidak dibuat item palsu. PermissionGate terpusat: hasInternetAccess/isOnline/hasNotificationsAccess/hasAccessibilityAccess/hasExactAlarmAccess; aturan tetap: fitur internet masa depan otomatis memakai izin terpusat ini. Fitur tidak lagi meminta izin di tempat: Power/Transfer/schedule/cek+download update mengarahkan ke Access Permission. Guard test memindai token izin di luar PermissionGate/halaman gerbang.
+- Fix Quick Edit duplikat entri (foto Fun 09:11, "invalid CEN header (duplicate entry)"): ZipUtil.TolerantZipFile mem-parse EOCD/central directory sendiri (termasuk ZIP64 dasar), dedupe nama entri KEEP-LAST (isi entri terakhir menang, urutan tampil kemunculan pertama), STORED+DEFLATED. Dipakai semua pembaca APK/ZIP: Quick Edit, Editor APK, Tool Lain rebuild, Ultra Zip, Anti-Split, dialog info, signer, extractor, dex/smali export, recovery. Fixture host duplikat AndroidManifest+classes.dex membuktikan Quick Edit readInfo+apply, deteksi proteksi, listEntries, Ultra Zip bersih tanpa duplikat.
+- Fix download update (foto Fun 09:17, 100% tapi "Download failed: 5bcb4844736bb0f1"): penyebab verifikasi pasca-download mengembalikan hash sidik jari terpotong sebagai pesan gagal. Sekarang download selesai = sukses; hasil verifikasi catatan bahasa manusia 14 bahasa (versi lebih lama dari terpasang / tanda tangan beda / paket beda / berkas tidak valid / versi tidak cocok), tanpa hash/URL mentah. Berkas lebih lama tetap bisa Simpan; Install ditawarkan dengan peringatan + Tetap Install (sistem bisa menolak downgrade/tanda tangan beda). Tombol Hapus baru di bawah bar harimau/persen menghapus berkas unduhan+parsial dan reset keadaan.
+- Refresh cek update (Fun 09:19): ketuk Periksa Pembaruan selalu fetch segar melewati cache 6 jam + cache HTTP (no-cache), keadaan memeriksa tampil (status + tombol nonaktif + teks), daftar dibangun ulang dari hasil terbaru, ketuk saat cek otomatis jalan diantrekan, offline status khusus + Coba Kembali tanpa tautan repo.
+- 31 string baru x 14 bahasa (23 izin + 8 verifikasi/Hapus), total 1382. Bertema/PressAnim/ScreenStatus.
+- Verifikasi: PermissionGateTest 1220 cek, AccessPermissionTest 68 cek, DuplicateEntryTest 16 cek, UpdateCheckTest 57 cek, TranslationAuditTest 230 cek ALL OK; regresi 63/63 suite ALL OK (4 chunk paralel 56 PASS + 7 FAIL ekspektasi lama diperbaiki dan diulang serial PASS: ButtonAnim 77 tombol, UltraZip dedupe reader, ApkExtractor ZipUtil di runner, PowerMenu izin terpusat, TranslationAudit nama izin jv/su/pt/min, DuplicateEntry path relatif, UpdateCheck fixture nama berkas).
+- Statis: badging 78/4.47, apksigner v2/v3 true (v1 false), unzip -t OK, zipalign -c 4 OK.
+- Batas jujur: belum diuji HP. Izin normal tidak bisa diminta ulang (diberikan saat install; halaman membuka detail aplikasi). Install downgrade/tanda tangan beda bisa ditolak sistem. Sebab sidik jari rilis repo v4.38 beda dari terpasang belum dibuktikan. Uji HP: drawer Izin Akses -> 12 item status; Storage Quick Edit APK duplikat; Update Periksa (refresh) -> Download -> 100% Install/Simpan/Hapus aktif.
+
+# PATCH NOTES — Modding Tools: IL2CPP Patcher v4.46 (SELESAI — MultiDex + editor smali langsung Dex Editor Plus)
+
+## v4.46 — Dex Editor Plus: dialog MultiDex + edit smali langsung seperti foto (permintaan Fun 2026-12-12 07:24 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.46.apk` (v4.45 TIDAK ditimpa, MD5 `212b2fa795da4c1c57ad7290af0720f1` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 77, versionName 4.46, minSdk 24, targetSdk 34.
+- Ukuran APK final: 4.094.055 byte
+- MD5: `3125c71cf15977609d0245f8bb3868a7`
+- SHA-256: `dfcdc5cdac6db14438de01343088bd52ac8ea070c558e1ac9a967ef3103ca79d`
+- Keystore sama — bisa menimpa v4.45.
+- MultiDex: sehabis memilih Dex Editor Plus langsung muncul dialog MultiDex seperti foto — checkbox tiap dex di APK (classes.dex, classes2.dex, classes3.dex, ... terurut), semua tercentang, tombol Pilih semua / Batal / OK; kosong -> pesan pilih minimal satu. Dex terpilih dibuka bersama: pohon JELAJAH/RIWAYAT/CARI/STRING lintas dex (class mencatat dex asal, subjudul memuat nama dex), pencarian Smali per dex, kompilasi menulis kembali tiap dex dalam satu rebuild + sign (`applyEditorReplacements`). Proyek diminimalkan dilanjutkan tanpa dialog.
+- Editor smali langsung seperti foto: toolbar drawer/cari/navigasi/undo/redo/simpan/menu baris (pensil)/titik-tiga, judul class + dex + tanda diubah, indikator posisi baris:kolom, nomor baris gutter + sorot baris kursor (XmlCodeEditText dipakai ulang), pewarnaan sintaks (direktif/tipe/string/angka/komentar/kata kunci/register, warna gelap-terang mengikuti tema; mati di atas 200.000 karakter dengan toast), bar simbol bawah dua baris (panah, kutip, . , / // : ; # + - *).
+- Menu baris persis foto: Copy/Cut/Delete/Empty/Replace/Duplicate line, Convert to uppercase/lowercase, Increase/Decrease Indent, Toggle comment (Copy/Cut ke clipboard; Replace lewat dialog isi baris baru; semua masuk undo).
+- Menu titik-tiga editor persis foto: Cari, Smali to Java (pseudo-Java dari signature — badan method tidak diterjemahkan, bukan decompiler, diberi catatan), Instructions query (cari mnemonic, hasil ketuk lompat baris), Sintaks (cek .class/.method seimbang/kutip + bantuan), Posisi sebelumnya/berikutnya, Jump to line, Awal/Akhir baris, Wrap word (centang), Read-only mode (centang), Preference (tambah bawaan wrap/read-only), Close.
+- Dialog Navigasi seperti foto: class badge C + method badge M + signature, saringan teks, urut A-Z, ketuk lompat ke baris (posisi lama masuk riwayat posisi).
+- Fitur v4.42 dipertahankan: tab JELAJAH/RIWAYAT/CARI/STRING, Opsi kompilasi, drawer Kelas yang dibuka Close *, dialog perubahan belum disimpan. Bertema, PressAnim, izin hanya PermissionGate, dex besar background + Throwable/OOM jadi pesan.
+- 50 string baru x 14 bahasa, total 1351.
+- Verifikasi: DexMultiEditorTest 66 cek ALL OK (urutan MultiDex, gabung 2 dex + cari lintas dex, 11 operasi baris + toggle komentar bolak-balik, span pewarnaan + batas mati, Navigasi C/M + urut, Instructions query, cek sintaks, pseudo-Java, kompilasi multi-dex edit string+smali diterapkan, wiring, string 1351x14, versi); regresi 61/61 ALL OK (runner v4.46 4 chunk paralel 16+15+15+15; putaran pertama 58 PASS + 3 FAIL ekspektasi lama — UpdateCheckTest versi nama berkas, TranslationAuditTest string Javanese identik, StorageShowContentsTest nama method apply multi — diperbaiki, diulang serial PASS; EffectTest 204 cek di APK final PASS; audit terjemahan/hardcoded/tema/startup/status/gerbang/log PASS).
+- Statis: badging 77/4.46, apksigner v2/v3 true (v1 false quirk apksigner 0.9), unzip -t OK, zipalign -c 4 OK.
+- Batas jujur: belum diuji HP; Smali to Java hanya pseudo dari signature; pewarnaan mati di atas 200.000 karakter; pencarian Smali per class tetap lambat di dex sangat besar; proyek diminimalkan hanya selama proses hidup. Uji HP: Editor APK -> APK multidex -> ketuk classes.dex -> Dex Editor Plus -> dialog MultiDex centang sebagian/semua -> OK -> buka class -> edit smali (menu baris, simbol, Navigasi, titik-tiga) -> palu kompilasi -> hasil -edited.apk.
+- Antrean berikutnya: v4.47 semua izin Access Permission, v4.48 halaman source/bahan offline.
+
+## v4.45 — Auto Detect Update + halaman update + Update Setting + Schedule (permintaan Fun 2026-12-12 07:11, 07:13, 08:14, 08:15, 08:20, 08:23, 08:33 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.45.apk` (v4.44 TIDAK ditimpa, MD5 `a65d141559ff036a910c6c7578d1b1a6` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 76, versionName 4.45, minSdk 24, targetSdk 34.
+- Ukuran APK final: 4.040.807 byte
+- MD5: `212b2fa795da4c1c57ad7290af0720f1`
+- SHA-256: `ae653d9d2550f8d0f426c6282cf6deeaf48a5c2f5c932c81c311b8b8756914a7`
+- Keystore sama — bisa menimpa v4.44.
+- Auto Detect Update (`UpdateChecker.java`, parser JSON sendiri): cek background GitHub Releases XDiaoXuanX/Modding-Tools (cache app_prefs 6 jam, senyap bila offline), banding versi rilis terbaru vs terpasang; terpasang sama/lebih baru dari repo -> tanpa peringatan/downgrade. Bila update tersedia: toast + dialog peringatan Lanjutkan (halaman khusus update) / Batal muncul TIAP membuka halaman mana pun selama masih versi lama (Batal tidak mematikan pengingat; tidak di halaman update/Splash/Login/gerbang izin).
+- Halaman khusus Pembaruan Aplikasi (drawer + layar SCREEN_UPDATE, ScreenStatus 14 layar): versi terpasang, lencana update, tombol Periksa Pembaruan, daftar berkas rilis (nama berkas, ukuran, waktu rilis, changelog catatan rilis + versi) dengan tombol Download tiap berkas — tanpa akses repo langsung. Tautan repo/sumber TIDAK pernah ditampilkan (stripUrls pada changelog + pesan error); jaringan tidak tersedia -> status khusus "Mohon Maaf Jaringan Anda Tidak Tersedia, Silahkan Coba Kembali" + tombol Coba Kembali.
+- Download: bar loading khusus seperti Splash tetapi HARIMAU oranye bergaris (`TigerLoadingView.java`, gambar Canvas sendiri, keep R8) + persen DI DALAM bar (terbaca di isian putih-di-atas-air dan rel kosong teks tema) + persen/ukuran di bawahnya; tombol Jeda (parsial dipertahankan, persen membeku) / Lanjutkan Unduhan (HTTP Range bila server mendukung 206, selain itu mulai bersih) / Batalkan Unduhan (hapus parsial), keadaan tombol sesuai status. Selesai: verifikasi paket sama + versi cocok rilis + blok tanda tangan valid + fingerprint penandatangan sama dengan terpasang, lalu langsung dialog Install / Simpan + tombol Install/Simpan di kartu (Install lewat PackageInstaller + PermissionGate, Simpan ke folder Modding Tools).
+- Menu drawer "Update Setting": tombol cek update manual (membuka halaman update + hasil) + toggle Auto Check Update tersimpan (mati = tanpa cek/peringatan otomatis, manual tetap jalan) + Schedule: Atur Jadwal (pilih tanggal + jam, pengulangan Sekali/Harian/Mingguan), Batal Schedule, Lanjutkan Schedule, toast tiap perubahan; jadwal tersimpan app_prefs, alarm AlarmManager (exact bila diizinkan sistem, selain itu inexact + catatan jujur bisa terlambat), dijadwal ulang sesudah reboot (BOOT_COMPLETED), saat tiba notifikasi + toast membuka halaman update. Izin baru: SCHEDULE_EXACT_ALARM + RECEIVE_BOOT_COMPLETED (INTERNET sudah ada sejak Transfer Cepat); tanpa UI izin sendiri.
+- 56 string baru x 14 bahasa, total 1301. UpdateCheckTest 49 cek ALL OK (fixture JSON, matriks versi, keputusan peringatan, persen, harimau+persen dalam bar, Jeda/Lanjutkan/Batal, Update Setting, Schedule, offline tanpa URL, string, versi); regresi 60/60 ALL OK (runner v4.45 4 chunk paralel 15x4; putaran pertama 57 PASS + 3 FAIL ekspektasi lama Button/drawer-map/jendela cardProgress — diperbaiki dan diulang PASS; audit terjemahan/hardcoded/tema/startup/status/gerbang + EffectTest 204 cek di APK final PASS).
+- Statis: badging 76/4.45, apksigner v2/v3 true (v1 false quirk apksigner 0.9), unzip -t OK, zipalign -c 4 OK.
+- Batas jujur: belum diuji HP; peringatan hanya muncul bila ada internet DAN rilis repo lebih baru dari terpasang (repo saat ini masih <= v4.38 menunggu push Fun, jadi v4.45 tidak akan memperingatkan sampai rilis lebih baru diterbitkan); alarm exact bisa ditolak sistem Android 12+ (pengingat inexact); notifikasi jadwal butuh izin notifikasi aktif.
+
+## v4.44 — Penyimpanan: tekan lama + dialog info berkas + Edit Atribut Cepat (permintaan Fun 2026-12-12 06:45 + 07:38 + 07:40 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.44.apk` (v4.43 TIDAK ditimpa, MD5 `7046ce7e69ca50b8afbb8f52906e0db7` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 75, versionName 4.44, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.954.791 byte
+- MD5: `a65d141559ff036a910c6c7578d1b1a6`
+- SHA-256: `9774d3bc24fc121ed0ef5e90bd42604a69ffcf2125e044f33e79734105554d84`
+- Keystore sama — bisa menimpa v4.43.
+- Tekan lama berkas/folder di Penyimpanan (internal + external): menu bertema Pasang (apk/apks/apkm/xapk) / Buka (folder masuk, arsip lihat isi) / Salin / Potong / Tempel (bila clipboard terisi) / Informasi / Hapus; khusus APK juga Tampilkan (Editor APK) + Buka di Tool Lain (aksi ketuk lama dipertahankan). Petunjuk tekan lama ditambah di instruksi Penyimpanan.
+- Logika Pasang: APK tunggal langsung session PackageInstaller; bundle (apks/apkm/xapk) dipecah AntiSplit.listSplits, fingerprint sertifikat tiap split dihitung (`StorageFileOps.signerFingerprint`: signing block v2/v3, fallback JAR v1) — ada base + semua tanda tangan sama (resmi Play Store) -> session split langsung tanpa gabung; tanda tangan beda/tidak ada base -> gabung AntiSplit.merge + tanda tangan ulang + session tunggal. OBB di dalam xapk terdeteksi dan diberi tahu (tidak ikut terpasang). Izin install hanya lewat PermissionGate; status via InstallReceiver seperti fitur lain.
+- Buka arsip (.zip/.jar/.apk/.apks/.apkm/.xapk): daftar isi bisa dinavigasi per folder (maks 1000 label), ketuk entry APK -> menu berkas hasil ekstrak, entry teks kecil -> pratinjau monospace, lain -> toast ukuran+lokasi ekstrak.
+- Salin/Potong/Tempel: clipboard terlihat sebagai bar di kartu browser (path + tombol Tempel di sini + Bersihkan), jalan antar folder dan internal<->external, progres persen di status bar Penyimpanan, konflik -> dialog Ganti nama ("nama (1)") / Timpa / Batal, paste folder ke dalam dirinya sendiri ditolak, Potong menghapus sumber hanya sesudah paste sukses. Informasi: jenis, ukuran (+byte mentah), jumlah isi folder, waktu dibuat (BasicFileAttributes API 26+, fallback diubah) + diubah, akses baca/tulis, lokasi + tombol Salin lokasi. Hapus: konfirmasi jumlah item + ukuran, rekursif, akar/volume/internal root ditolak.
+- Ketuk berkas (semua tipe, foto MP Manager 07:38/07:40, implementasi sendiri): dialog info. APK: ikon aplikasi, nama + versi (kode), Nama paket, Kode Versi, Ukuran berkas (MB + jumlah entri), SDK Target/Minimum ("Android 14 (SDK 34)"), Tanda tangan (ditandatangani + fingerprint pendek / tidak ditandatangani), Versi terpasang, Dilindungi (deteksi Pairip/FakeDex/Jiagu/Smob Protect/Native Protect dari nama entry + penanda dex, atau Tidak ditemukan — deteksi saja), Izin bisa dibuka/tutup, tombol besar Edit cepat, bawah Lainnya (menu tekan lama) / Tampilan (Editor APK) / Pasang. Bundle: info dari base.apk. Arsip .zip dll.: ukuran+entri, format, diubah, lokasi; tombol ketiga Buka (isi arsip) menggantikan Pasang. Berkas umum: ukuran, format, diubah, lokasi. Folder tetap ketuk=masuk, info lewat tekan lama Informasi.
+- Edit cepat -> Edit Atribut Cepat (`ApkQuickEdit.java` + setter generik baru `AxmlEditor.setElementIntAttr/setElementStringAttr`, uses-sdk dibuat bila belum ada): Ubah Ikon Peluncur Aplikasi (pilih gambar -> PNG 192px mengganti entry ikon res/mipmap-*/drawable-*), Nama paket, Nama Aplikasi (@string/app_name + Teratasi: nama asli; teks biasa diterapkan, referensi @ dipertahankan), Lokasi Instalasi (Otomatis/Hanya Internal/Prefer External), Kode Versi, Nama Versi, Versi Android Minimum/Target (dropdown SDK 21-35), tombol Edit Semua Aktivitas / Properti Dari Manifest (Editor APK), Tingkat Kompresi (ULTRA=9/NORMAL=6/RENDAH=1), Tanda Tangan Otomatis (centang bawaan) + Pengaturan Tanda Tangan (pilihan skema V1-V4), Batal/Selesai. Hasil `<nama>-edited.apk` unik di folder sama (asli tidak ditimpa; folder tidak bisa ditulis -> folder publik Modding Tools), tanpa tanda tangan otomatis -> `-edited-unsigned.apk`. Bundle: Edit cepat ditolak dengan pesan gabung dulu via Anti-Split.
+- 91 string baru x 14 bahasa (48 menu/clipboard/info + 43 dialog info/Edit cepat), total 1245 x 14; tema/PressAnim/ScreenStatus/PermissionGate mengikuti aturan tetap; layout +2 Button clipboard (total 69).
+- Verifikasi: StorageLongPressTest 66 cek ALL OK (salin/cut/paste antar volume sintetis, konflik nama unik, paste-ke-diri, hapus rekursif + akar ditolak, navigasi/ekstrak arsip, matriks keputusan install, fingerprint APK asli + kunci beda, info/Edit cepat di APK v4.43 asli: paket/versi/lokasi/SDK/label/ikon 10 entry + tanda tangan hasil verifikasi, wiring menu/dialog/clipboard, string 1245x14, versi 75/4.44); regresi 59/59 ALL OK (runner v4.44 4 chunk paralel 15+15+14+15: putaran pertama HardcodedTextAudit + ThemeAudit gagal — literal tampil + setItems sistem di menu baru, diperbaiki ke string resources + showThemedList bertema — dan ToolSignStage gagal kompilasi karena chunk paralel membaca sumber saat diedit; ketiganya + StorageLongPress/HomeTheme/Effect diulang serial PASS; TranslationAudit/ScreenStatus/PermissionGate/LogScroll/StartupInflate PASS).
+- Verifikasi statis APK final: badging 75/4.44, apksigner v2+v3 true (v1 false quirk apksigner 0.9), unzip -t OK, zipalign -c 4 OK, v4.43 MD5 tetap.
+- Batas jujur: belum diuji di HP sungguhan. Ganti nama paket hanya manifest + resources.arsc (string dex tidak ikut — aplikasi yang mencari class lewat nama paket lama bisa rusak); ikon adaptif XML tetap menunjuk foreground lama; label @string tidak diedit nilainya di resources (ketik teks biasa untuk mengganti); OBB xapk tidak dipasang; deteksi Dilindungi berbasis penanda, bisa false positive/negative; paste berkas sangat besar bergantung ruang + izin volume tujuan. Uji HP: tekan lama APK/zip/folder di internal+external, Salin->pindah volume->Tempel, Potong->Tempel, konflik nama, Hapus folder, ketuk APK (info+Edit cepat ganti nama/versi lalu Selesai), ketuk .zip (Buka isi), Pasang APK tunggal + bundle resmi bila ada.
+- Antrean berikutnya: v4.45 auto update repo (halaman khusus + harimau + Install/Simpan), v4.46 MultiDex + editor smali Dex Editor Plus, v4.47 semua izin ke Access Permission.
+
+
+## v4.43 — Bagian Log (semua) bisa di-scroll/drag atas-bawah (permintaan Fun 2026-12-12 06:35 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.43.apk` (v4.42 TIDAK ditimpa, MD5 `8d335588b307ad4166a62c47d51fdffa` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 74, versionName 4.43, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.856.487 byte
+- MD5: `7046ce7e69ca50b8afbb8f52906e0db7`
+- SHA-256: `6159c471629cc4ddb4609aa347013ca23b09e14d3ea0c17c18a0ce847417ce31`
+- Keystore sama — bisa menimpa v4.42.
+- Diagnosis: 7 Log per layar. Libil2cpp/Dex/Protector/Anti-Split: TextView wrap_content TANPA ScrollView dalam — log memanjang mengikuti isi, drag menggulir seluruh layar, log sendiri tidak bisa digulir. APK Extractor (110dp)/Tool Lain/Editor APK (160dp): ScrollView dalam bersarang di ScrollView layar induk tanpa penanganan nested — drag dicuri induk. Tidak ada auto-scroll sama sekali.
+- Perbaikan semua: tiap Log dibungkus ScrollView sendiri tinggi konsisten 160dp (APK Extractor 110->160), nestedScrollingEnabled + scrollbar vertikal fading. `setupLogScroll()` di MainActivity: drag vertikal di dalam Log menggulir Log selama masih bisa bergerak ke arah drag (induk dilarang intercept); di tepi atas/bawah drag dilepas ke layar induk supaya halaman tetap bisa digulir dari area Log. Keputusan murni di `LogScrollModel.java` (logShouldCaptureDrag/isAtBottom/shouldAutoScroll).
+- Auto-scroll: baris baru menggulir ke bawah HANYA bila user sudah di bawah (ambang 48px); membaca riwayat di atas tidak disentak turun. clearLog mengembalikan Log ke atas. Teks Log sebelumnya tidak selectable dan tetap tidak (drag tidak berebut seleksi).
+- Tabel per layar: Libil2cpp tvLog/svLibLog (baru), Dex tvDexLog/svDexLog (baru), Protector tvProtLog/svProtLog (baru), APK Extractor tvApkLog/svApkLog (110->160dp), Tool Lain tvToolLog/svToolLog, Editor APK tvEditorLog/svEditorLog, Anti-Split tvAntiLog/svAntiLog (baru). Layar tanpa Log (Beranda/Blank/Power/Penyimpanan/ASCII/Splash Setting/Transfer Cepat dialog/Dex Editor Plus) tidak berubah.
+- Tanpa string baru (total tetap 1154 x 14 bahasa); tema/bahasa/ScreenStatus/PermissionGate tidak berubah. Penjaga ButtonAnimTest/EffectTest disesuaikan: tepat 1 setOnTouchListener di MainActivity (scroll Log, return false, bukan tombol).
+- Verifikasi: LogScrollTest 65 cek ALL OK (model drag tepi/tengah + auto-scroll + inventaris 7 Log tiap tv*Log di sv*Log 160dp nested/scrollbar + wiring + versi; log baru tanpa pembungkus menggagalkan tes); regresi 58/58 ALL OK (runner v4.43 4 chunk paralel 15+15+14+14: putaran pertama 26 PASS + 32 FAIL ekspektasi versionCode 73/setOnTouchListener/tinggi log APK — diperbaiki, 32 diulang serial PASS; TranslationAudit/HardcodedTextAudit/ThemeAudit/StartupInflate/ScreenStatus/PermissionGate PASS).
+- Verifikasi statis APK final: badging 74/4.43, apksigner v2+v3 true (v1 false quirk apksigner 0.9), unzip -t OK, zipalign -c 4 OK.
+- Batas jujur: belum diuji di HP sungguhan — rasa drag/fling dan pelepasan di tepi perlu uji sentuh Fun. Uji HP: buka layar mana pun ber-Log, jalankan proses sampai log panjang, drag Log ke atas (riwayat) dan ke bawah (baris terbaru); saat membaca riwayat baris baru tidak menyentak; di tepi atas drag lanjut menggulir halaman.
+- Antrean berikutnya: v4.44 menu tekan lama Penyimpanan, v4.45 auto update repo, v4.46 MultiDex + editor smali Dex Editor Plus, v4.47 semua izin ke Access Permission.
+
+## v4.42 — Dex Editor Plus: tampilan + fungsi seperti foto (permintaan Fun 2026-12-12 05:55 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.42.apk` (v4.41 TIDAK ditimpa, MD5 `f95abb9baf9151dfef9e5d10c08b665d` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 73, versionName 4.42, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.856.487 byte
+- MD5: `8d335588b307ad4166a62c47d51fdffa`
+- SHA-256: `ca958a3ea8cc3104d278254e22c872b90b3764b0e7ad5304a7564c9995bcdbe2`
+- Keystore sama — bisa menimpa v4.41.
+- Permintaan: sesudah ketuk file .dex di dalam .apk (Editor APK -> menu 8 fitur -> Dex Editor Plus), tampilan dan fungsi mirip 9 foto MT Manager yang dikirim Fun. Implementasi sendiri (`DexEditorPlus.java` logika murni + `DexPlusUi` di MainActivity), bukan kode/aset MT.
+- Layar-penuh: header hamburger + judul "Dex Editor Plus" + subjudul "Proyek sementara • <nama dex>", ikon palu (kompilasi), menu titik-tiga (Preferensi, Keluar). Tab JELAJAH / RIWAYAT / CARI / STRING dengan garis bawah aksen tema; warna mengikuti ThemeManager (foto gelap = tema Gelap; tema Terang/Custom ikut berubah), PressAnim, status bar Editor v4.39, izin hanya PermissionGate v4.40.
+- JELAJAH: pohon package (folder bisa expand/collapse, jumlah class) + baris class badge "C"; ketuk class membuka smali class (editor teks monospace, bisa diedit, tanda * bila diubah), tekan lama menampilkan nama penuh. Render dibatasi 800 baris + catatan menampilkan.
+- RIWAYAT: riwayat pencarian + class yang dibuka (maks 50, terbaru di atas); ketuk mengulang pencarian / membuka class.
+- CARI: bagian Fungsi + "Mulai pencarian baru" membuka dialog Telusuri persis foto: teks pencarian, Jalur (bawaan /) + checkbox Daftar pengecualian, Tipe pencarian (Smali, Class name, Field name, Method name, String, Integer), Cari subfolder (tercentang), Cocokkan huruf besar/kecil, Gunakan regex, Batal/OK. Hasil maks 500, ketuk membuka class smali dengan teks hasil tersorot. Integer menerima desimal + hex 0x. Regex/integer tidak valid -> pesan.
+- STRING: daftar const-string unik + saringan + jumlah class pemakai; ketuk mengedit nilai (semua pemakaian diganti saat kompilasi, pola DexObfuscator.replaceConstStrings).
+- Palu -> dialog Opsi kompilasi persis foto: Versi Dex (Keep the same/35/37/38/39), Hapus semua info debug (nyala bawaan; sub-toggle .source/.line/.param/.prologue/.xxx local nonaktif selama nyala), Ingat pengaturan ini, Kompilasi di latar belakang (penyimpanan lebih cepat, lebih boros baterai). Kompilasi menerapkan edit smali per class + edit string + strip debug terpilih + versi dex, menulis dex kembali lewat alur Editor biasa (rebuild + tanda tangan ulang -> `<target>-edited.apk`). Pemetaan versi penulisan terbukti host: api 23->035, 24->037, 26->038, 28->039 (Keep the same benar-benar mempertahankan versi header). Tanpa edit/strip/versi: dex apa adanya (jalur cepat).
+- Drawer hamburger "Kelas yang dibuka": baris home Dex Editor Plus + daftar class terbuka (tanda * diubah), menu titik-tiga Close other / Close all / Close unmodified / Close above / Close below (relatif class terpilih).
+- Keluar dengan perubahan belum disimpan (menu Keluar / tombol Back): dialog "Perubahan belum disimpan — Apakah Anda ingin mengompilasi dan menyimpan berkas dex?" dengan Simpan dan Keluar / Minimalkan / Keluar Langsung. Minimalkan mempertahankan keadaan proyek; ketuk Dex Editor Plus lagi melanjutkan proyek yang sama.
+- Preferensi: buka semua package saat mulai + pencarian peka huruf besar/kecil secara bawaan (tersimpan). Opsi kompilasi tersimpan bila Ingat pengaturan ini nyala.
+- 7 fitur dex lain v4.29 tetap; alur simpan/sign Editor tidak berubah. Dex besar dimuat/kompilasi di background, Throwable/OOM ditangkap -> pesan (editorFailed), bukan crash.
+- 62 string baru x 14 bahasa, total 1154 (label "Smali" sama semua bahasa, allowlist + baseline identik TranslationAudit +1).
+- Verifikasi: DexEditorPlusTest 97 cek ALL OK (fixture smali sintetis 3 class: pohon expand/collapse, 6 tipe pencarian + jalur/subfolder/pengecualian/case/regex/integer hex, indeks string, strip debug semua/sebagian, kompilasi versi 037 + Keep the same + edit smali/string diterapkan + debug terhapus, Close other/all/unmodified/above/below, riwayat maks 50, wiring UI, string 1154x14, versi); regresi 57/57 ALL OK (runner v4.42 4 chunk paralel 15+14+14+14: putaran pertama 54 PASS + 3 FAIL — UiPolishTest literal hex drawerDim diperbaiki, DexMenuTest ekspektasi handler diperbarui ke showDexEditorPlus, RvaResolverTest race fixture paralel — ketiganya diulang serial PASS; EffectTest 204 cek di APK final PASS; TranslationAudit/HardcodedTextAudit/ThemeAudit/ScreenStatus/PermissionGate/StartupInflate PASS).
+- Verifikasi statis APK final: badging 73/4.42, apksigner v2+v3 true (v1 false quirk apksigner 0.9), unzip -t OK, zipalign -c 4 OK.
+- Batas jujur vs MT Manager: belum diuji di HP sungguhan. Editor smali teks bebas tanpa pewarnaan sintaks/autocomplete MT; pencarian Smali membuat teks smali class satu per satu (dex sangat besar lambat, hasil dibatasi 500, satu hit per class); pohon render maks 800 baris; kompilasi dex besar = disassemble+assemble penuh di background (berat, butuh ruang temp); ganti tema/bahasa saat editor terbuka berlaku saat dibuka lagi; proyek diminimalkan hanya bertahan selama proses aplikasi hidup. Uji HP: Editor APK -> pilih APK -> ketuk classes.dex -> Dex Editor Plus -> JELAJAH expand package -> buka class -> CARI Telusuri tiap tipe -> STRING edit satu -> palu Opsi kompilasi -> OK -> hasil -edited.apk tersimpan; coba drawer Close * dan dialog keluar belum disimpan (Simpan dan Keluar/Minimalkan/Keluar Langsung).
+- Antrean berikutnya: v4.43 log bisa di-scroll semua layar (06:35 WIB), v4.44 menu tekan lama Penyimpanan (06:45 WIB), v4.45 auto update repo (07:11 WIB).
+
+
+## v4.41 — Ultra Zip di Tool Lain (permintaan Fun 2026-12-12 05:46 WIB, koreksi 05:49)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.41.apk` (v4.40 TIDAK ditimpa, MD5 `da0d436509a1812991f709dfb6524fe2` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 72, versionName 4.41, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.790.951 byte
+- MD5: `f95abb9baf9151dfef9e5d10c08b665d`
+- SHA-256: `8c3d03dc5b4438e64cfcb1302f5290675c78c3e96d0696a4c577449acbdc84b8`
+- Keystore sama — bisa menimpa v4.40.
+- Permintaan: fitur "Ultra Zip" mengecilkan ukuran APK, HANYA di Tool Lain di bawah Hapus Iklan (tool ke-21) — koreksi Fun: BUKAN menu baru di Menu Bar, tidak ada layar terpisah. Contoh/bahan AntiSplit M 2.3.4 (`com.abdurazaaqmohammed.AntiSplit` 62/2.3.4).
+- Temuan referensi (inspeksi string, bukan salin kode): AntiSplit punya pilihan "Select compression level" (`dropdown_compress_level`) saat menggabungkan split dan memakai ARSCLib (`Lcom/reandroid/apk/UncompressedFiles;`, `ZipAlign`/`ZipAligner`) untuk entry yang harus tetap tidak terkompres + align. Implementasi Ultra Zip MILIK SENDIRI di `UltraZip.java`: level selalu maksimum, aturan STORED sendiri.
+- Teknik: streaming penuh ZipFile -> StreamingApkWriter level deflate 9 (BEST_COMPRESSION, `setCompressionLevel` baru; alignment STORED per-entry baru di writer). Entry kompresibel ditulis ulang DEFLATED 9 (termasuk entry STORED kompresibel mis. assets teks). Tetap STORED: `resources.arsc` (wajib, align 4), `.so` yang aslinya STORED (align 4096 page — extractNativeLibs=false memuat .so langsung dari APK; .so DEFLATED dikompres ulang), entry STORED format sudah terkompres (png/jpg/webp/mp4/mp3/ogg/zip/dll.). Dibuang: tanda tangan lama (META-INF/MANIFEST.MF, *.SF/*.RSA/*.DSA/*.EC, SIG-*) + junk build (app-metadata.properties, version-control-info) + duplikat/direktori; `META-INF/services/*` DIPERTAHANKAN. Log melaporkan ukuran sebelum -> sesudah + persen hemat + jumlah dikompres/STORED/dibuang; hasil tidak lebih kecil tetap diproduksi dan dilaporkan jujur.
+- Integrasi: sheet Lainnya 21 tool, Ultra Zip tepat di bawah Hapus Iklan; pensil sembunyi/tampil mencakupnya; selalu aktif untuk APK (tanpa abu-abu inspeksi); alur v4.36 Build unsigned -> kartu Sign V1-V4 -> Simpan, nama hasil `<target>-ultra-zip.apk`; status bar Tool Lain v4.39 mengikuti tahap; izin hanya PermissionGate v4.40 (tanpa UI izin sendiri); Throwable/OOM ditangkap handler Tool Lain.
+- Pengukuran host APK asli: AntiSplit M 2.3.4 6.365.224 -> 6.261.078 byte (hemat 1,64%, 785 dikompres ulang, 291 STORED, 5 dibuang, 1.076 entry utuh); MBS base.apk (dari .apks v7.5) 77.242.324 -> 71.618.334 byte (hemat 7,28%, 273 dikompres, 291 STORED, 564 entry utuh). Fixture sintetis 96.805 -> 68.417 (29,3%).
+- 4 string baru x 14 bahasa, total 1092 ("Ultra Zip" nama asli semua bahasa; baseline identik TranslationAudit +1 per bahasa karena nama itu). Tema/PressAnim/refreshLanguage tercakup lewat sheet Tool Lain.
+- Verifikasi: UltraZipTest 35 cek ALL OK (urutan ke-21, pensil, aturan STORED, fixture isi dex/arsc/.so identik, align .so 4096 + arsc 4, Sign V1+V2 dan V4 valid, pengukuran AntiSplit+MBS, string 1092x14, versi); regresi 56/56 ALL OK (runner v4.41 4 chunk paralel 14x4; putaran pertama 47 PASS + 9 FAIL ekspektasi versi/string lama — diperbaiki, diulang 9/9 PASS; TranslationAudit/HardcodedTextAudit/ThemeAudit/StartupInflate/ScreenStatus/PermissionGate PASS).
+- Verifikasi statis APK final: badging 72/4.41, apksigner v2+v3 true (v1 false quirk apksigner 0.9), unzip -t OK, zipalign -c 4 OK.
+- Batas jujur: belum diuji di HP sungguhan. APK yang sudah terkompresi rapat hanya mengecil sedikit (AntiSplit 1,64%); tanda tangan berubah karena ditandatangani ulang di tahap Sign (aplikasi yang mengecek tanda tangannya sendiri bisa menolak); hasil Ultra Zip MBS hanya pengukuran host — jangan Install/uninstall MBS dulu (koreksi uji v7.5 tetap berlaku). Uji HP: Tool Lain -> Ultra Zip di bawah Hapus Iklan -> Build -> Sign -> Simpan, bandingkan ukuran di log.
+- Antrean berikutnya: v4.42 Dex Editor Plus UI+fungsi (foto MT Manager 05:55 WIB), lalu v4.43 log bisa di-scroll semua layar (06:35 WIB).
+
+## v4.40 — Halaman khusus izin sebelum Splash (permintaan Fun 2026-12-12 05:40-05:42 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.40.apk` (v4.39 TIDAK ditimpa, MD5 `822a1d3ff7d5a53a9d60768b21f83c49` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 71, versionName 4.40, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.778.663 byte
+- MD5: `da0d436509a1812991f709dfb6524fe2`
+- SHA-256: `7d4cd7df7d143a00a6e6a17163b462cbb4e41bf2fc043b84d7eda64bf9dbff68`
+- Keystore sama — bisa menimpa v4.39.
+- ATURAN TETAP izin (Fun 05:40-05:42 WIB): halaman khusus izin SEBELUM Splash berisi persis "Berikan Akses Untuk Semua File" + "Berikan Akses Untuk Install APK"; sesudah diberikan di awal semua fitur tidak meminta izin lagi; nama/tombol pemberi akses di menu lain DIHAPUS, pemberian akses hanya lewat halaman khusus itu. Berlaku otomatis untuk fitur baru yang akan datang tanpa Fun memerintahkan lagi.
+- Alur: buka aplikasi -> bila salah satu akses belum diberikan, halaman khusus izin tampil SEBELUM Splash (status SUDAH/BELUM per akses, ketuk tombol membuka pengaturan sistem yang benar: akses semua file per-aplikasi + fallback daftar, install unknown apps per-aplikasi; status diperbarui saat kembali/onResume) -> tombol Lanjut meneruskan ke Splash/Login/suara sambutan. Lanjut SELALU boleh (tidak mengunci selamanya) dengan catatan jelas akses belum diberikan bisa membuat sebagian fitur tidak berjalan. Bila kedua akses sudah diberikan, halaman dilewati otomatis langsung Splash. Halaman tetap bisa dibuka dari menu drawer "Izin Akses" (kelompok pengaturan) bila izin dicabut lagi.
+- Terpusat di `PermissionGate.java`: `hasAllFilesAccess()` (API 30+ MANAGE_EXTERNAL_STORAGE, di bawahnya legacy READ/WRITE), `hasInstallAccess()` (canRequestPackageInstalls, API <26 selalu boleh), `needsGate()`. Semua fitur membaca helper ini.
+- DIHAPUS: kartu izin Dex/Protector/APK Extractor/Tool Lain/Editor APK/Penyimpanan/Anti-Split, tombol+catatan+indikator izin header Libil2cpp, bagian izin dialog Transfer Cepat, `wirePermSection`/`updatePermStatus`, string perm_files_button/perm_install_button/perm_note/perm_status_placeholder/storage_permission_needed (+2 string install lama). Fitur yang aksesnya belum ada mengarahkan ke halaman khusus izin dengan pesan konsisten `perm_gate_needed` (Install tanpa akses install membuka gerbang, bukan langsung pengaturan; pesan Penyimpanan menunjuk gerbang; storage_limits diperbarui 14 bahasa).
+- Izin jenis lain TIDAK digerbang: aksesibilitas Power dan notifikasi Transfer Cepat tetap di fiturnya masing-masing.
+- PENJAGA FITUR BARU: `PermissionGateTest` menggagalkan build bila intent/cek kedua akses (MANAGE_UNKNOWN_APP_SOURCES, MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, MANAGE_ALL_FILES_ACCESS_PERMISSION, canRequestPackageInstalls, isExternalStorageManager) muncul di file produksi mana pun selain PermissionGate.java — fitur baru wajib membaca PermissionGate + mengarahkan ke halaman khusus, tanpa tombol/prompt izin sendiri.
+- 9 string baru x 14 bahasa, 7 string lama dihapus x 14, total 1088. Tema/PressAnim/refreshLanguage mencakup gerbang + item drawer.
+- Verifikasi: PermissionGateTest 565 cek ALL OK (matriks keputusan, gerbang sebelum Splash, nama persis, status onResume, item drawer, arahan install, penjaga semua file produksi, paritas 1088x14, versi); PermSectionTest ditulis ulang 114 cek (bagian izin per layar benar-benar hilang); regresi 55/55 ALL OK (runner v4.40, 4 chunk paralel 14+14+14+13; putaran pertama TranslationAuditTest FAIL judul jv/min identik id + StorageTest FAIL wording storage_limits en — diperbaiki, diulang PASS; EffectTest 204 cek di APK final PASS). TranslationAuditTest/HardcodedTextAuditTest/ThemeAuditTest/StartupInflateTest/ScreenStatusTest PASS.
+- Verifikasi statis APK final: badging 71/4.40, apksigner v2+v3 true (v1 false quirk apksigner 0.9), unzip -t OK, zipalign -c 4 OK.
+- Batas jujur: belum diuji di HP sungguhan — Fun uji: cabut salah satu akses lalu buka aplikasi (halaman izin harus tampil sebelum Splash, status berubah sesudah diaktifkan di pengaturan, Lanjut -> Splash); beri keduanya lalu buka lagi (langsung Splash); cek menu Izin Akses; pastikan tidak ada lagi tombol izin di layar mana pun. Di Android 10 ke bawah akses file memakai dialog izin legacy dari halaman yang sama.
+- Antrean berikutnya: v4.41 Ultra Zip hanya di Tool Lain di bawah Hapus Iklan (koreksi Fun 05:49 WIB), lalu v4.42 Dex Editor Plus UI+fungsi (foto MT Manager 05:55 WIB).
+
+## v4.39 — Perbaikan menyeluruh bar status semua menu/fitur (laporan Fun 2026-12-12 05:24 WIB, perluasan 05:26 WIB)
+
+- File: `~/workspace/your_files/Modding_Tools_IL2CPP_Patcher_v4.39.apk` (v4.38 TIDAK ditimpa, MD5 `62545b6b592c9cfe5bc74a60af8e8d11` tetap)
+- Package: `com.moddingtools.patcher`, versionCode 70, versionName 4.39, minSdk 24, targetSdk 34.
+- Ukuran APK final: 3.790.951 byte
+- MD5: `822a1d3ff7d5a53a9d60768b21f83c49`
+- SHA-256: `51e393c4a0139f14d8e94eac44947a54cc0fbdce0991dba5fca3af71bb7aa0a6`
+- Keystore sama — bisa menimpa v4.38.
+- Laporan Fun (screenshot v4.38, Other Tools, Inggris, tema Terang): bar status atas yang ditandai selalu "Ready — Patch first, then Rebuild (Step A)." apa pun tool yang dipakai; hanya log di bawah yang berfungsi. Fun lalu meminta perbaikan menyeluruh semua menu/fitur yang seperti itu.
+- AKAR MASALAH (terbukti dari kode): bar itu kartu progres bersama di atas semua layar (`cardProgress`/`pbStep`/`tvStepStatus` di activity_main.xml, teks awal XML `@string/step_status_ready` = wording Libil2cpp). Hanya alur Libil2cpp/Dex/Protector (+akses folder) yang pernah menulisnya; Tool Lain/Editor/Anti-Split hanya menulis kartu hasil/log layarnya sendiri, layar lain tidak menulis sama sekali, dan `showScreen()` hanya menyembunyikannya di APK Extractor — jadi semua layar mewarisi teks Libil2cpp basi. `refreshLanguage()` juga sengaja tidak me-refresh teks dinamis itu, jadi bahasanya pun bisa basi.
+- PERBAIKAN: model baru `ScreenStatus.java` — status per layar (13 layar): teks resource+argumen (di-render ulang mengikuti bahasa aktif) atau teks dinamis, plus keadaan progres (sembunyi/indeterminate/0-100). `showScreen()` me-render status milik layar yang dibuka; `refreshLanguage()`/`refreshTheme()` menggambar ulang status layar aktif; progres Libil2cpp/Dex/Protector kini milik layar pemiliknya (selesai di background tidak menimpa layar lain); reset install mengembalikan semua layar ke status siapnya sendiri; teks awal XML diganti `home_status_ready`.
+
+  | Layar/fitur | Sebelum | Perbaikan v4.39 |
+  |---|---|---|
+  | Beranda | RUSAK (teks Step A) | status siap Beranda sendiri |
+  | Libil2cpp Patches | OK (pemilik asal bar) | tetap, kini terisolasi per layar |
+  | Dex Patches | SEBAGIAN (progres jalan, awal teks Libil2cpp) | status siap Dex + pindai -> status |
+  | Protector (semua mode) | SEBAGIAN (sama) | status siap Protector + progres pemilik |
+  | Blank Message | RUSAK (bar diam) | siap sendiri; salin/bagikan -> status |
+  | APK Extractor | OK (kartu disembunyikan, status sendiri jalan) | status muat/ekstrak ikut tersimpan per layar |
+  | Tool Lain (Other Tools) | RUSAK (laporan Fun) | siap Tool Lain; memeriksa target -> target siap -> membangun dengan <tool> -> Build selesai unsigned -> menandatangani -> selesai sign -> menyimpan -> tersimpan; gagal/OOM -> status gagal; tool langsung -> kembali siap |
+  | Editor APK | RUSAK (bar diam) | siap Editor; memeriksa -> jumlah file; semua hasil editor (33 titik) tercermin ke bar |
+  | Power | RUSAK (bar diam) | status layanan aktif/nonaktif + hasil menu power |
+  | Transfer Cepat (dialog) | OK (status di dalam dialog) | tidak berubah; bar di belakang tetap milik layar asal |
+  | Penyimpanan | RUSAK (bar diam) | siap sendiri; folder yang dibuka tampil di bar |
+  | ASCII Converter | RUSAK (bar diam) | siap sendiri; input tidak valid -> status, valid -> siap |
+  | Anti-Split | RUSAK (bar diam) | siap sendiri; progres gabung/sign, gabung unsigned, sign selesai, tersimpan, gagal -> status |
+  | Splash Setting | RUSAK (bar diam) | siap sendiri; simpan -> tersimpan, tes suara -> memutar tes |
+
+- 18 string baru x 14 bahasa (12 status siap layar + tes suara + 5 tahap Tool Lain), total 1086. Tidak ada yang sama persis dengan Indonesia di bahasa lain.
+- Tes penjaga baru `ScreenStatusTest` 55 cek ALL OK: isolasi model per layar, progres/argumen (termasuk argumen angka %d), teks awal tiap layar milik layarnya dan Step A hanya Libil2cpp, wiring tahap Tool Lain/Editor/Anti-Split/Blank/Power/ASCII/Splash/Penyimpanan/APK Extractor/Dex, render saat masuk layar+ganti bahasa/tema, string 1086 x 14, versi 70/4.39. Tes ini menangkap bug nyata sebelum rilis: array argumen `new String[][]` untuk Object[][] (ArrayStoreException saat status berargumen disimpan) — diperbaiki + clamp progres negatif.
+- Regresi: 53 suite lama PASS di runner v4.39; ScreenStatusTest awalnya FAIL (nama getter di tes + bug array di atas), sesudah perbaikan ScreenStatusTest 55/55 + EffectTest 204 cek di APK final PASS — total 54/54. TranslationAuditTest/HardcodedTextAuditTest/ThemeAuditTest/StartupInflateTest PASS.
+- Verifikasi statis APK final: badging 70/4.39, apksigner v2+v3 true, unzip -t OK, zipalign -c 4 OK.
+- Batas jujur: belum diuji di HP sungguhan — Fun uji buka Other Tools (bar harus wording Tool Lain, bukan Step A), pilih APK, jalankan satu tool sampai Build/Sign/Simpan sambil melihat bar berubah, lalu cek layar lain + ganti bahasa/tema. Status dinamis (nama file/pesan hasil) tidak diterjemahkan ulang saat ganti bahasa — status resource yang ikut bahasa.
+- Antrean berikutnya: v4.40 halaman khusus izin sebelum Splash (aturan tetap izin Fun 05:40-05:42 WIB), lalu v4.41 Ultra Zip hanya di Tool Lain di bawah Hapus Iklan (koreksi Fun 05:49 WIB, bukan menu bar).
 
 ## v4.38 — Mode Suara penyambutan (permintaan Fun 2026-12-12 00:39 WIB)
 
