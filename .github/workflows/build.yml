@@ -21,14 +21,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Sources are stored encrypted (.java/.xml/.sh/.jar -> .enc) in this repo;
+      # Sources are stored encrypted (.java/.xml/.sh/.jar/.c -> .enc) in this repo;
       # decrypt them with the SOURCE_KEY secret before building.
       # No-op while sources are still plaintext.
       - name: Decrypt sources
         env:
           SOURCE_KEY: ${{ secrets.SOURCE_KEY }}
         run: |
-          COUNT=$(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' \) -not -path './build/*' | wc -l)
+          COUNT=$(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' -o -name '*.c.enc' \) -not -path './build/*' | wc -l)
           if [ "$COUNT" -eq 0 ]; then
             echo "No encrypted sources, skipping."
             exit 0
@@ -40,7 +40,7 @@ jobs:
           while IFS= read -r -d '' f; do
             openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SOURCE_KEY -in "$f" -out "${f%.enc}"
             rm "$f"
-          done < <(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' \) -not -path './build/*' -print0)
+          done < <(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' -o -name '*.c.enc' \) -not -path './build/*' -print0)
           echo "Decrypted $COUNT source files."
 
       - name: Setup JDK 17
@@ -86,16 +86,21 @@ jobs:
               | sed 's/.*SHA256: //' | tr -d ': ')
             sed -i "s/3517D5C723363640D6A17A00355981F03A9A53CFC378A7042966355204FBD0F5/$FP/" \
               stub-src/com/moddingtools/patcher/SignatureCheck.java
-            echo "::warning::No keystore secret set - ephemeral key used. APK must be installed fresh (uninstall old version first)."
+            echo "::warning::No keystore secret set - ephemeral key used. SignatureCheck fingerprint is encrypted/native-bound, so this APK will be REJECTED as modified; set PATCHER_KEYSTORE_BASE64 secret for a usable APK."
           fi
 
+      # Native libkx.so is mandatory since v4.81 (fail-closed if not loaded)
+      - name: Ensure clang for native libkx.so
+        run: |
+          clang --version || (sudo apt-get update && sudo apt-get install -y clang)
+          test -f "$JAVA_HOME/include/jni.h" || test -f "$(dirname $(dirname $(readlink -f $(which java))))/include/jni.h" || echo "jni.h checked by build.sh via JAVA_HOME"
       - name: Build APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           VN=$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | head -1 | cut -d'"' -f2)
-          OUT_APK="Modding_Tools_IL2CPP_Patcher_v${VN}.apk" bash build.sh
-          ls -lh Modding_Tools_IL2CPP_Patcher_v*.apk
+          OUT_APK="Modding_Tools_v${VN}.apk" bash build.sh
+          ls -lh Modding_Tools_v*.apk
           echo "VERSION_NAME=$VN" >> "$GITHUB_ENV"
 
       # Changelog: what was added/fixed since the previous release tag
@@ -141,7 +146,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v${VERSION_NAME}"
-          APK="Modding_Tools_IL2CPP_Patcher_v${VERSION_NAME}.apk"
+          APK="Modding_Tools_v${VERSION_NAME}.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
             gh release edit "$TAG" --title "Modding Tools v${VERSION_NAME}" --notes-file release-notes.md
