@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-${{ github.ref }}
@@ -18,33 +18,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      # Sources are stored encrypted (.java/.xml/.sh/.jar/.c -> .enc) in this repo;
-      # decrypt them with the SOURCE_KEY secret before building.
-      # No-op while sources are still plaintext.
-      - name: Decrypt sources
-        env:
-          SOURCE_KEY: ${{ secrets.SOURCE_KEY }}
-        run: |
-          COUNT=$(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' -o -name '*.c.enc' \) -not -path './build/*' | wc -l)
-          if [ "$COUNT" -eq 0 ]; then
-            echo "No encrypted sources, skipping."
-            exit 0
-          fi
-          if [ -z "$SOURCE_KEY" ]; then
-            echo "::error::SOURCE_KEY secret is not set, cannot decrypt $COUNT source files."
-            exit 1
-          fi
-          while IFS= read -r -d '' f; do
-            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SOURCE_KEY -in "$f" -out "${f%.enc}"
-            rm "$f"
-          done < <(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' -o -name '*.c.enc' \) -not -path './build/*' -print0)
-          echo "Decrypted $COUNT source files."
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
@@ -62,119 +38,44 @@ jobs:
           curl -fL -o ~/workspace/tools/r8/r8.jar \
             https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.3.37/r8-8.3.37.jar
 
-      # Signing keystore, two modes:
-      # 1. Secret PATCHER_KEYSTORE_BASE64 + KEYSTORE_PASSWORD set ->
-      #    original keystore, APK can overwrite the official build.
-      # 2. No secret -> generate a fresh keystore right here in the
-      #    workflow, derive its certificate fingerprint, and pass it
-      #    to build.sh as SIGNER_FINGERPRINT so SignatureCheck, the
-      #    bound endpoint ciphertexts, and native kx.c are re-bound to
-      #    this signer at build time. The APK is self-consistent and
-      #    opens normally, but its signer differs from the official
-      #    build (cannot overwrite it; uninstall first), and every
-      #    run makes a new key unless the secret is installed.
+      # Keystore: if the PATCHER_KEYSTORE_BASE64 secret is set, the APK is
+      # signed with the original key and can overwrite existing installs.
+      # Otherwise an ephemeral keystore is generated for this run and the
+      # SignatureCheck fingerprint is patched to match it, so the APK runs
+      # but must be installed fresh (uninstall the old one first).
       - name: Prepare signing keystore
         env:
           KEYSTORE_B64: ${{ secrets.PATCHER_KEYSTORE_BASE64 }}
-          SECRET_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            if [ -z "$SECRET_PASSWORD" ]; then
-              echo "::error::Secret PATCHER_KEYSTORE_BASE64 ada tetapi KEYSTORE_PASSWORD belum dipasang. Pasang di Settings > Secrets and variables > Actions, lalu Re-run jobs."
-              exit 1
-            fi
             echo "$KEYSTORE_B64" | base64 -d > patcher.keystore
-            test -s patcher.keystore || { echo "::error::patcher.keystore hasil decode kosong; periksa isi secret PATCHER_KEYSTORE_BASE64."; exit 1; }
-            PASS="$SECRET_PASSWORD"
-            echo "SIGNER_MODE=secret" >> "$GITHUB_ENV"
             echo "Keystore restored from secret (overwrite-compatible APK)."
           else
-            PASS="$(openssl rand -hex 24)"
-            echo "::add-mask::$PASS"
+            PASS="${KEYSTORE_PASSWORD:-moddingtools}"
             keytool -genkeypair -keystore patcher.keystore -alias patcher \
-              -keyalg RSA -keysize 2048 -validity 10000 \
+              -keyalg RSA -keysize 2048 -validity 3650 \
               -storepass "$PASS" -keypass "$PASS" \
               -dname "CN=Modding Tools, O=Modding Tools, C=ID"
-            echo "SIGNER_MODE=generated" >> "$GITHUB_ENV"
-            echo "Keystore baru dibuat di workflow (signer beda dari resmi)."
+            FP=$(keytool -list -v -keystore patcher.keystore -alias patcher \
+              -storepass "$PASS" | grep "SHA256:" | head -1 \
+              | sed 's/.*SHA256: //' | tr -d ': ')
+            sed -i "s/3517D5C723363640D6A17A00355981F03A9A53CFC378A7042966355204FBD0F5/$FP/" \
+              stub-src/com/moddingtools/patcher/SignatureCheck.java
+            echo "::warning::No keystore secret set - ephemeral key used. APK must be installed fresh (uninstall old version first)."
           fi
-          FP="$(keytool -list -v -keystore patcher.keystore -storepass "$PASS" -alias patcher \
-            | grep -m1 'SHA256:' | sed 's/.*SHA256:[[:space:]]*//' | tr -d ':[:space:]' | tr 'a-f' 'A-F')"
-          if [ "${#FP}" -ne 64 ]; then
-            echo "::error::Sidik jari sertifikat tidak terbaca dari keystore."
-            exit 1
-          fi
-          echo "Signer fingerprint: $FP"
-          echo "SIGNER_FINGERPRINT=$FP" >> "$GITHUB_ENV"
-          echo "KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
 
-      # Native libkx.so is mandatory since v4.81 (fail-closed if not loaded)
-      - name: Ensure clang for native libkx.so
-        run: |
-          clang --version || (sudo apt-get update && sudo apt-get install -y clang)
-          test -f "$JAVA_HOME/include/jni.h" || test -f "$(dirname $(dirname $(readlink -f $(which java))))/include/jni.h" || echo "jni.h checked by build.sh via JAVA_HOME"
-      # KEYSTORE_PASSWORD + SIGNER_FINGERPRINT come from the keystore
-      # step via GITHUB_ENV; build.sh re-binds SignatureCheck to it.
       - name: Build APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           VN=$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | head -1 | cut -d'"' -f2)
-          OUT_APK="Modding_Tools_v${VN}.apk" bash build.sh
-          ls -lh Modding_Tools_v*.apk
-          echo "VERSION_NAME=$VN" >> "$GITHUB_ENV"
+          OUT_APK="Modding_Tools_IL2CPP_Patcher_v${VN}.apk" bash build.sh
+          ls -lh Modding_Tools_IL2CPP_Patcher_v*.apk
 
-      # Changelog: what was added/fixed since the previous release tag
-      # (commit subjects), plus the PATCH_NOTES.md section for this
-      # version when present.
-      - name: Generate changelog
-        run: |
-          TAG="v${VERSION_NAME}"
-          PREV=$(git describe --tags --abbrev=0 --exclude="$TAG" 2>/dev/null || true)
-          {
-            echo "## Yang ditambahkan / diperbaiki"
-            echo
-            if [ -n "$PREV" ]; then RANGE="$PREV..HEAD"; else RANGE="HEAD"; fi
-            git log $RANGE --no-merges --pretty=format:'- %s (%h)' | head -50
-            echo
-            python3 - <<'PYEOF'
-          import os, re
-          vn = os.environ.get('VERSION_NAME', '')
-          try:
-              text = open('PATCH_NOTES.md', encoding='utf-8').read()
-          except OSError:
-              text = ''
-          m = re.search(r'^##[^\n]*v' + re.escape(vn) + r'[^\n]*\n(.*?)(?=^## |\Z)',
-                        text, re.M | re.S)
-          if m and m.group(1).strip():
-              print()
-              print('## Catatan rilis v' + vn)
-              print()
-              print(m.group(1).strip()[:4000])
-          PYEOF
-            echo
-            echo "---"
-            echo "Build otomatis GitHub Actions dari commit ${GITHUB_SHA}."
-            if [ "$SIGNER_MODE" = "secret" ]; then
-              echo "Ditandatangani keystore asli dari secret — bisa menimpa versi sebelumnya."
-            else
-              echo "Ditandatangani keystore yang dibuat di workflow — signer beda dari versi resmi, tidak bisa menimpa APK resmi (uninstall dulu). Tiap run membuat key baru kecuali secret keystore dipasang."
-            fi
-          } > release-notes.md
-          cat release-notes.md
-
-      # Publish straight to GitHub Releases (no artifact): creates the
-      # release for this version, or replaces the APK asset and notes
-      # if the release already exists.
-      - name: Publish APK to GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="v${VERSION_NAME}"
-          APK="Modding_Tools_v${VERSION_NAME}.apk"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber
-            gh release edit "$TAG" --title "Modding Tools v${VERSION_NAME}" --notes-file release-notes.md
-          else
-            gh release create "$TAG" "$APK" \
-              --title "Modding Tools v${VERSION_NAME}" --notes-file release-notes.md
-          fi
-          echo "Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Modding-Tools-APK
+          path: Modding_Tools_IL2CPP_Patcher_v*.apk
+          if-no-files-found: error
