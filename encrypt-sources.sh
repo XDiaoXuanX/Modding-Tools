@@ -1,6 +1,6 @@
 #!/bin/bash
 # Enkripsi file source di repo ini -> .enc (AES-256-CBC, PBKDF2):
-#   .java  .xml  .sh  .jar
+#   .java  .xml  .sh  .jar  .c (jni-src/kx.c CryptoCore)
 # Jalankan dari folder clone repo di Termux:  bash encrypt-sources.sh
 # Kata sandi HARUS sama persis dengan secret SOURCE_KEY di GitHub.
 # Script ini sendiri TIDAK dienkripsi supaya tetap bisa dijalankan.
@@ -28,7 +28,7 @@ while IFS= read -r -d '' f; do
   openssl enc -aes-256-cbc -pbkdf2 -salt -pass pass:"$KEY" -in "$f" -out "$f.enc"
   rm "$f"
   COUNT=$((COUNT+1))
-done < <(find . \( -name '*.java' -o -name '*.xml' -o -name '*.sh' -o -name '*.jar' \) \
+done < <(find . \( -name '*.java' -o -name '*.xml' -o -name '*.sh' -o -name '*.jar' -o -name '*.c' \) \
            -not -path './build/*' -not -path './.git/*' -not -path './.github/*' -print0)
-echo "Selesai: $COUNT file (.java/.xml/.sh/.jar) dienkripsi menjadi .enc"
+echo "Selesai: $COUNT file (.java/.xml/.sh/.jar/.c) dienkripsi menjadi .enc"
 echo "Lanjut: git add -A && git commit -m 'Encrypt sources' && git push"

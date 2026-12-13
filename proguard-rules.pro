@@ -6,6 +6,7 @@
 # berdasarkan nama class (MainActivity, InstallReceiver, ModFileProvider).
 
 # --- Komponen manifest (diinstansiasi sistem dari nama class) ---
+-keep public class com.moddingtools.patcher.MtApplication { *; }
 -keep public class com.moddingtools.patcher.MainActivity { *; }
 -keep public class com.moddingtools.patcher.InstallReceiver { *; }
 -keep public class com.moddingtools.patcher.UpdateScheduleReceiver { *; }
@@ -41,3 +42,12 @@
 
 # v4.50: OfflineAnimalView custom view di XML (hewan menangis offline).
 -keep public class com.moddingtools.patcher.OfflineAnimalView { *; }
+
+# v4.70 proteksi standar/transparan: obfuscation nama R8 AKTIF lagi
+# (termasuk kode indeks So Editor/INDEX), shrink+optimize tetap.
+# Dex tetap classes.dex biasa terbaca pemindai; tanpa dex.enc/fake dex/
+# injeksi dex runtime (pola packer pemicu heuristik VirusTotal).
+# Komponen manifest + custom view XML di-keep di atas supaya tidak crash.
+
+# v4.72: JNI libkx — nama class/method native harus utuh.
+-keep class com.moddingtools.patcher.Kx { native <methods>; }

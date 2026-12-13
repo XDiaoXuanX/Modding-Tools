@@ -1,3 +1,1431 @@
+# PATCH NOTES — Modding Tools v4.91 (SELESAI — About/Other Credit rapi + Update Setting di App Update)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.91.apk` (3.955.154 byte,
+  MD5 `2426f30836bcb7c430db50450e7fb836`,
+  SHA-256 `80bb5128afd38924cd169665b354cffe1b545ee552e95be65ff08b2c01de3216`,
+  versionCode 122 / versionName 4.91, keystore SAMA — menimpa v4.90;
+  v4.90 MD5 `d9b204ecc760001d57d2a86ba3b99cf9` tidak tertimpa).
+- About/Other Credit dirapikan (Fun 2026-12-13 06:37 WIB):
+  satu baris nama saja per kredit (MT/NP/UN/MP Manager, Anti
+  Split) + tanda panah keluar, pemisah antar baris, URL panjang
+  tidak lagi ditampilkan/ditumpuk di bawah nama. Klik namanya
+  (seluruh baris) langsung membuka link sumbernya. About bisa
+  digulir di layar kecil, jarak baris info dirapikan, tema aktif.
+  Pembuat: XFunX tetap.
+- Endpoint tetap terenkripsi protect: URL kredit tetap ciphertext
+  DexStringCrypto/Kx, kini didekripsi hanya saat nama diklik;
+  plaintext kelima URL terbukti tidak ada di classes.dex,
+  classes2.dex, resources.arsc final.
+- Update Setting dipindah (Fun 06:41 WIB): item drawer
+  drawerItemUpdateSetting dihapus, tombol btnUpdateSetting di
+  halaman App Update tepat di bawah sehabis Boost
+  (cbUpdateBoost), membuka dialog Update Setting yang sama;
+  termasuk grup bagian pertama pemilih bagian App Update.
+- Tanpa string baru: 1864 string x14 bahasa tetap.
+- Tes host: SectionSelectorTest 143 cek ALL OK (guard baru
+  credit hanya nama + URL tidak ditumpuk + pin 122/4.91),
+  TranslationAuditTest 230 cek ALL OK. UpdateCheckTest guard
+  posisi btnUpdateSetting sesudah cbUpdateBoost + drawer lama
+  tidak ada diperbarui di source; suite penuhnya berhenti di
+  Kx.requireGate host (kegagalan lama, bukan perubahan ini).
+- Badging 122/4.91, apksigner v2/v3 true, zipalign OK,
+  unzip bersih, 35 entri.
+- Belum diuji HP: install menimpa v4.90, buka About (kredit
+  satu baris nama, ketuk nama membuka sumber), buka App Update
+  (Update Setting di bawah Boost, ketuk membuka dialog), dan
+  pastikan Update Setting tidak ada lagi di drawer.
+
+# PATCH NOTES — Modding Tools v4.90 (SELESAI — semua bagian halaman tampil hanya terpilih + Credit About)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.90.apk` (3.955.154 byte,
+  MD5 `d9b204ecc760001d57d2a86ba3b99cf9`,
+  SHA-256 `a198477742e89c7632621e279010fc3ff741093fa91f494808af2df74450c407`,
+  versionCode 121 / versionName 4.90, keystore SAMA — menimpa v4.89;
+  v4.89 MD5 `fbb77107dd631f5fed0e5adfe80901e4` tidak tertimpa).
+- Aturan tetap Fun 2026-12-13 06:09-06:10 WIB: semua bagian di
+  seluruh halaman seperti Dex2c/Dex2c Pro — bagian hanya tampil
+  saat dipilih, tidak menumpuk; berlaku masa mendatang. Audit
+  21 halaman: 20 halaman dipasang pemilih bagian (navigasi
+  mendatar di bawah header, tombol terpilih aksen tema, hanya
+  grup terpilih VISIBLE, grup lain GONE), SplashSetting bebas
+  pemilih karena satu bagian isi. Gerbang izin sengaja tanpa
+  pemilih (semua izin + tombol lanjut wajib terlihat).
+- Halaman XML: Beranda (Utama/Fitur/Pengaturan), Libil2cpp, Dex,
+  Protector (mode+Dex2c+SO Strengthening satu grup Mode),
+  Blank, APK Extractor (Daftar/Ekstrak/Log), Tool Lain, Editor,
+  Power, Storage (Lokasi/Browser), ASCII, Anti-Split, Update,
+  Bahan Offline. Layar dinamis: Video/Music (Pemutar/Daftar),
+  Rebuild (4 bagian+Log), Boost (Pengaturan/Info), GitHub
+  (4 bagian+Log), So Editor (Editor/Arsip/Build; tab
+  INDEX..AI tetap di dalam Editor, panel Storage sama).
+- Grup dibungkus LinearLayout sendiri supaya visibilitas
+  kondisional di dalam grup tidak bocor. Indeks terpilih
+  dipertahankan melewati bangun ulang dinamis/tema; reset
+  halaman (v4.88) mengembalikan ke bagian pertama. Browser
+  Storage dan kartu unduhan Update/Offline otomatis memilih
+  bagiannya saat tampil. Label dari string/judul kartu yang
+  sudah 14 bahasa + 3 string Beranda baru (1864 string x14).
+- Credit About (Fun 06:18+06:20 WIB): Pembuat: XFunX tetap,
+  ditambah Kredit Lainnya MT Manager, NP Manager, UN Manager,
+  MP Manager, Anti Split — teks nama+URL bisa diklik diarahkan
+  ke sumbernya. URL dienkripsi DexStringCrypto/Kx AES-256-CTR
+  terikat sidik jari seperti endpoint lain (Fun 06:21 WIB):
+  plaintext kelima URL terbukti tidak ada di classes.dex,
+  classes2.dex, resources.arsc final; dekripsi runtime.
+- Guard baru SectionSelectorTest 140 cek ALL OK (kebijakan hanya
+  terpilih, 21 layar terdaftar, pemilih terpasang tiap halaman
+  wajib, layar baru gagal tes sampai didaftarkan+dipasang
+  pemilih atau dinyatakan bebas, credit+plaintext bersih).
+  PageResetTest 119 ALL OK, TranslationAuditTest 230 ALL OK
+  (pin versi/string diperbarui 121/4.90/1864).
+- Badging 121/4.90, apksigner v2/v3 true, zipalign OK,
+  unzip bersih, 35 entri.
+- Belum diuji HP: install menimpa v4.89, buka beberapa halaman
+  (hanya bagian terpilih tampil, ganti tombol bagian), Storage
+  buka folder (pindah bagian Browser), unduhan Update/Offline
+  (kartu unduhan tampil), pindah halaman lalu kembali (bagian
+  pertama lagi), About (kredit tampil, ketuk membuka sumber).
+
+# PATCH NOTES — Modding Tools v4.89 (SELESAI — tombol duplikat Music Player dihapus dari halaman)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.89.apk` (3.951.058 byte,
+  MD5 `fbb77107dd631f5fed0e5adfe80901e4`,
+  SHA-256 `9030cd04e5865fd66ad0324c0a0a91c6e0ade5086859b9f2b336e6ade279b62a`,
+  versionCode 120 / versionName 4.89, keystore SAMA — menimpa v4.88;
+  v4.88 MD5 `c525b650dbda030ac96e58f4bd20a1c5` tidak tertimpa).
+- Fun 2026-12-13 06:06 WIB foto Music Player v4.87: tombol
+  Previous/Next/Shuffle/Repeat di halaman sudah ada di Player Menu,
+  dihapus dari halaman (baris rowPlay/rowMode + field
+  btnMusicShuffle/btnMusicRepeat dibuang). Player Menu tetap lengkap
+  (Next/Previous Song, Shuffle, Repeat, Favorite, History, Playlist,
+  All Folders, Background Play, Lyrics & Translate, Playback Settings).
+- Audit Video Player: tidak ada tombol Previous/Next/Repeat duplikat
+  di halaman (hanya di Player Menu + overlay), jadi tidak diubah.
+- Guard baru di MusicPlayerTest: btnMusicShuffle/btnMusicRepeat tidak
+  ada, kunci Player Menu tetap ada. Catatan: MusicPlayerTest penuh
+  berhenti di OfflineSource.catalog() (Kx.requireGate di host) —
+  kegagalan lama tidak terkait perubahan ini; guard v4.89 diverifikasi
+  langsung atas source.
+- Badging 120/4.89, apksigner v2/v3 true, zipalign OK, unzip bersih.
+- Belum diuji HP: install menimpa v4.88, buka Music Player (tombol
+  Previous/Next/Shuffle/Repeat tidak ada di halaman), buka Player Menu
+  (semua tetap ada dan berfungsi).
+
+# PATCH NOTES — Modding Tools v4.88 (SELESAI — reset semua halaman saat ditinggalkan)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.88.apk` (3.951.058 byte,
+  MD5 `c525b650dbda030ac96e58f4bd20a1c5`,
+  SHA-256 `0e12fa0ee2691a04b3bfd2509514f7d2e3c47942b909a099eb0bec51a3b01b44`,
+  versionCode 119 / versionName 4.88, keystore SAMA — menimpa v4.87;
+  v4.87 MD5 `e5d25631193a658a2e4db722bef4764e` tidak tertimpa).
+- Aturan tetap Fun 2026-12-13 06:00-06:01 WIB: semua halaman beserta
+  fiturnya bila sudah tidak digunakan lagi/berpindah halaman langsung
+  diperbaiki, artinya dibersihkan supaya terlihat seperti halaman saat
+  baru dibuka; berlaku versi terbaru masa depan tanpa diminta lagi.
+- Penerapan: `PageReset` (kebijakan murni) + `resetPageOnLeave` di
+  `showScreen` mencakup semua 21 halaman (Beranda, Libil2cpp, Dex,
+  Protector termasuk Dex2c/Dex2c Pro/APK SO Strengthening, Blank,
+  APK Extractor, Tool Lain, Editor, Power, Storage, ASCII, Anti-Split,
+  Splash Setting, Update, Offline, Video, Music, Rebuild, Boost,
+  GitHub, So Editor): target/pilihan/input/hasil/log/status/scroll
+  kembali awal bersih saat halaman ditinggalkan.
+- Yang sengaja bertahan: unduhan/proses berjalan (Update, Offline,
+  GitHub, Tool Lain, Anti-Split, Rebuild, So, tahap Libil2cpp/Dex/
+  Protector), pemutar Video/Music aktif, izin, tema/bahasa, pilihan
+  tersimpan prefs (Boost, Splash Setting, Smob, sign Anti-Split,
+  favorit Storage, pengaturan Video/Music). Halaman masa depan wajib
+  ditambah ke resetPageOnLeave + PageReset (guard test gagal bila
+  halaman belum terdaftar).
+- Tanpa string baru (1860 string x 14 bahasa tetap).
+- Tes host: PageResetTest 119 ALL OK (21 halaman, pindah reset,
+  halaman sama tidak reset, sibuk/aktif bertahan, semua case +
+  penjaga bertahan ada di MainActivity). Badging 119/4.88,
+  apksigner v2/v3 true, zipalign OK, unzip bersih.
+- Belum diuji HP: install menimpa v4.87, isi/pilih sesuatu di
+  beberapa halaman lalu pindah halaman dan kembali (harus bersih
+  seperti baru dibuka), pastikan unduhan berjalan dan pemutar aktif
+  tidak ter-reset saat pindah halaman.
+
+# PATCH NOTES — Modding Tools v4.87 (SELESAI — halaman So Editor lengkap seperti panel Storage)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.87.apk` (3.951.058 byte,
+  MD5 `e5d25631193a658a2e4db722bef4764e`,
+  SHA-256 `dc58a5b53515d407308b6545b66ccaf875e8e3a5775b66eee4896eb0be09e450`,
+  versionCode 118 / versionName 4.87, keystore SAMA — menimpa v4.86;
+  v4.86 MD5 `eb616ed3d83fce9176f07997bb207088` tidak tertimpa).
+- Permintaan Fun 2026-12-13 05:40 WIB (foto So Editor
+  libemucore.so INDEX Functions 2371 lengkap dari Storage):
+  perbaiki halaman So Editor tampilan/isi/fungsi seperti foto,
+  karena kelengkapan hanya muncul kalau dibuka dari Storage.
+  Fun 05:41 WIB: yang di Storage biarkan ada, jangan
+  dihapus/disembunyikan.
+- Diagnosis perbedaan jalur: panel Storage membuka .so langsung
+  (soDoc terisi) sehingga header/tab/INDEX lengkap; halaman
+  sendiri berhenti di early-return soDoc == null ("belum ada
+  berkas") tanpa header/tab/kartu, dan sesudah pick arsip
+  daftar isi 500 baris mendorong editor jauh ke bawah.
+- Perbaikan buildSoInto (dipakai halaman + panel, panel Storage
+  tetap ada): halaman selalu tampil lengkap seperti foto —
+  PICK, header nama+undo/redo/save/menu (nonaktif+diwarnai
+  ulang sebelum berkas dibuka), tab
+  INDEX/CODE/HISTORY/SEARCH/CONSTANTS/AI, kartu isi tab,
+  bagian Rebuild/Sign/Install/Simpan, pensil edit. Daftar isi
+  arsip lengkap dipindah ke bawah editor. Enam tab muat satu
+  baris (HISTORY/SEARCH tidak membungkus, CONSTANTS tidak
+  terpotong), nama .so satu baris ellipsize tengah.
+- Tanpa string baru (1860 string x 14 bahasa), tema mengikuti
+  kartu halaman/panel.
+- Tes host: SoEditorTest 36 ALL OK (guard baru halaman lengkap
+  tanpa early-return, isi arsip di bawah editor, tab satu
+  baris, panel Storage tetap ada), TranslationAuditTest
+  ALL OK 230 cek. Badging 118/4.87, apksigner v2/v3 true,
+  zipalign OK, unzip bersih, 35 entri.
+- Belum diuji HP: install menimpa v4.86, buka Menu Bar >
+  So Editor (harus langsung lengkap PICK/header/tab seperti
+  foto), pick APK/APKS/APKM/XAPK/.so, ketuk .so, cek
+  INDEX/CODE/HISTORY/SEARCH/CONSTANTS/AI; buka .so dari
+  Storage memastikan panel tetap ada dan lengkap.
+
+# PATCH NOTES — Modding Tools v4.86 (SELESAI — APK SO Strengthening membaca .so langsung dari APK/APKS/APKM/XAPK + reset kolom ganti mode)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.86.apk` (3.951.058 byte,
+  MD5 `eb616ed3d83fce9176f07997bb207088`,
+  SHA-256 `8f47a1f179981cd48f47c497c8dc8d0b20913a3402933357f48f02d6e222ce0b`,
+  versionCode 117 / versionName 4.86, keystore SAMA — menimpa v4.85;
+  v4.85 MD5 `bb6b6029eaf5d7e7ca7d2b28591f3eab` tidak tertimpa).
+- Permintaan Fun 2026-12-13 05:23 WIB: APK SO Strengthening bisa
+  langsung membaca file .so di dalam .apk/.apks/.apkm/.xapk.
+  Audit jalur lama: DAPATKAN NAMA menggabung semua .so arm64 dan
+  Build menerapkan ke semua .so arm64 di semua inner APK, tanpa
+  daftar/pilihan .so yang terlihat; split basi target sebelumnya
+  juga bisa ikut terbaca dari folder prot-bundle.
+- Implementasi: tombol DETEKSI FILE .SO + daftar .so di kartu
+  Penguatan Protect SO. Sesudah target dipilih/scan, semua inner
+  APK/split dibaca dan tiap .so tampil berlabel APK sumbernya
+  (base.apk!/lib/arm64-v8a/x.so, config.arm64_v8a.apk!/lib/...);
+  .so ABI lain tetap terdaftar ditandai tidak didukung. Dialog
+  multi-pilih KAMU YAKIN menyimpan pilihan; belum memilih = semua
+  .so arm64-v8a (perilaku lama), semua dibatalkan = Build/DAPATKAN
+  NAMA menolak dengan pesan. DAPATKAN NAMA FUNGSI dan Build hanya
+  memakai .so terpilih. Pilihan reset untuk target baru.
+  `WorkFileRecovery.extractInnerApks` membersihkan inner APK basi
+  sebelum ekstrak bundle baru.
+- Bug Fun 05:30 WIB (foto v4.85): sesudah Get Function Name,
+  ganti Obfuscation <-> VMP kolom nama fungsi tidak terhapus.
+  Listener radio kini menghapus kolom nama fungsi + seed + VM seed
+  dan membatalkan config tersimpan setiap ganti mode.
+- String baru 5 x 14 bahasa (1860 string), tema mengikuti kartu
+  Protect.
+- Tes host: SoProtectTest 65 OK (scan base+split, label sumber,
+  pilih split saja, semua dibatalkan, bundle basi dibersihkan,
+  reset kolom ganti mode), TranslationAuditTest ALL OK 230 cek.
+  Badging 117/4.86, apksigner v2/v3 true, zipalign OK, unzip
+  bersih, string deteksi .so ada di resources.arsc final.
+- Belum diuji HP: install menimpa v4.85, Protect > Penguatan
+  Protect SO, pilih APK/APKS/APKM/XAPK berisi .so arm64 (termasuk
+  split), DETEKSI FILE .SO pilih sebagian, DAPATKAN NAMA, ganti
+  Obfuscation <-> VMP pastikan kolom nama fungsi terhapus, lalu
+  KAMU YAKIN > Sign/Simpan/Install/buka.
+
+# PATCH NOTES — Modding Tools v4.85 (SELESAI — APK SO Strengthening: tampilan Obfuscation/VMP terpisah)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.85.apk` (3.942.866 byte,
+  MD5 `bb6b6029eaf5d7e7ca7d2b28591f3eab`,
+  SHA-256 `ca846ea7ae19a90154f238fa7f17a431a372b7d76c659cfca4ef432d80552be7`,
+  versionCode 116 / versionName 4.85, keystore SAMA — menimpa v4.84;
+  v4.84 MD5 `296b4bae4030a71ca8af8f076c52746e` tidak tertimpa).
+- Permintaan Fun 2026-12-13 05:19 WIB + penegasan 05:22 WIB: fitur
+  APK SO Strengthening (Penguatan Protect SO) di Protect, tampilan
+  Obfuscation dan VMP terpisah seperti Dex2c dan Dex2c Pro, tetapi
+  tetap SATU nama fitur — bukan dua mode Protect baru.
+- Implementasi: kartu yang sama (mode Protect 15) kini punya dua
+  seksi `sectionSoProtectObf` / `sectionSoProtectVmp` di layout.
+  Pilih Obfuscation: hanya Teknik Obfuskasi IMO/FLA/BBS/ROP/TRP/FII
+  + Parameter Lanjutan seed yang tampil. Pilih VMP: hanya Parameter
+  Lanjutan VM (Instance VM, Tingkat Fusi, VM seed) + Konfigurasi
+  Global (Proteksi Memori, Pemeriksaan Tanggal Kedaluwarsa) yang
+  tampil. Nama fungsi + DAPATKAN NAMA, catatan, KAMU YAKIN /
+  MEMBATALKAN tetap bersama di kedua tampilan. Listener RadioGroup
+  `rgSoProtectMode` menukar seksi (`updateSoProtectModeVisibility`),
+  dipanggil juga saat kartu dibuka; default Obfuscation, seksi VMP
+  awal `gone`.
+- Konfigurasi mengikuti mode terpilih saja: `readSoProtectConfig`
+  tidak menerapkan teknik/seed Obfuscation saat VMP dipilih, dan
+  tidak menerapkan parameter VM/global saat Obfuscation dipilih
+  (nilai tersembunyi tidak ikut terbawa).
+- Tanpa string baru: 1855 string x 14 bahasa tetap, tema aktif
+  mengikuti kartu Protect seperti sebelumnya.
+- Tes host: SoProtectTest 52 OK (termasuk 6 guard baru seksi
+  terpisah/urutan/awal tersembunyi/listener/config per mode),
+  TranslationAuditTest ALL OK 230 cek. Badging 116/4.85,
+  apksigner v2/v3 true, zipalign OK, unzip bersih, 35 entri,
+  `sectionSoProtectObf`/`sectionSoProtectVmp` ada di resources.arsc
+  final, satu `prot_mode_soprotect`.
+- Belum diuji HP: install menimpa v4.84, Protect > Penguatan
+  Protect SO, ganti radio Obfuscation <-> VMP dan pastikan hanya
+  fitur mode terpilih yang tampil, lalu build APK arm64 kecil
+  Sign/Simpan/Install/buka.
+
+# PATCH NOTES — Modding Tools v4.84 (SELESAI — Penguatan Protect SO + Dex2c deteksi class + XAPK semua halaman)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.84.apk` (3.942.866 byte,
+  MD5 `296b4bae4030a71ca8af8f076c52746e`,
+  SHA-256 `8664500f118a25a29cddd7f1891abc56aa2dc6a42c66466b992400fc84bcf2bf`,
+  versionCode 115 / versionName 4.84, keystore SAMA — menimpa v4.83
+  MD5 `52a2f703fe0ff98db2348b09f765ba57` tidak tertimpa).
+- Permintaan Fun 2026-12-13 05:03 WIB: 4 foto Penguatan APK SO,
+  contoh NP Manager. Mode Protect baru 15: Penguatan Protect SO,
+  kartu mirip foto: Mode Perlindungan Obfuskasi/VMP, nama fungsi
+  satu per baris (opsional kosong = semua bersimbol) + DAPATKAN
+  NAMA FUNGSI, Teknik Obfuskasi IMO (default)/FLA/BBS/ROP/TRP/FII
+  toggle, Parameter Lanjutan seed, VMP Instance VM 1-15 default 2
+  + Tingkat Fusi 6/20 + VM seed, Konfigurasi Global Proteksi
+  Memori + Pemeriksaan Tanggal Kedaluwarsa (+tanggal YYYY-MM-DD),
+  catatan arm64 saja ELF asli belum diobfuscate, KAMU
+  YAKIN/MEMBATALKAN. Tema aktif, 1855 string x14 bahasa.
+- Engine sendiri SoProtect.java (kode contoh tidak disalin):
+  hanya .so lib/arm64-v8a ELF64 AArch64 di semua inner APK
+  (bundle/split pola OLLVM), strip .symtab/.debug_*, scrub nama
+  section .shstrtab, nol/encrypt .comment (TRP), IMO NOP AArch64
+  -> HINT tak-teralokasi setara NOP seeded, database VM
+  terenkripsi assets/soprotect/<so>-vm.db (SOVM1: parameter
+  mode/teknik/seed/VM/global + bytecode+SHA-256 fungsi terpilih)
+  + sumber C loader assets/soprotect/<so>-loader.c. Hasil lewat
+  Build -> Sign V1-V4 terpisah -> Simpan/Install; integritas
+  SafeProtect atas hasil.
+- Batas jujur: FLA/BBS/ROP/FII dan penggantian fungsi stub VM
+  adalah transformasi compile-time — tanpa compiler NDK/
+  relinker di HP TIDAK diterapkan ke kode mesin .so hasil
+  (buta akan merusak .so); teknik dicatat di database + sumber
+  C loader siap kompilasi PC. .so hasil tetap jalan.
+- Tambahan Fun 05:06 WIB: Dex2c/Dex2c Pro tombol DETEKSI CLASS —
+  daftar class terdeteksi dari target APK/APKS/APKM/XAPK termasuk
+  semua split (protList scan bundle, label sumber APK per class),
+  pilih multi (tercentang sesuai pola kini), KAMU YAKIN mengisi
+  konfigurasi perlindungan kelas dari pilihan.
+- Bug Fun 05:09 WIB: ganti Dex2c Pro -> Dex2c judul tetap APK
+  DEX2C PRO. Diperbaiki: judul mengikuti mode (APK DEX2C vs APK
+  DEX2C PRO), field minSdk/loader/database DCC khusus Pro
+  disembunyikan di Dex2c biasa (persis foto), dialog/progress
+  judul mengikuti mode.
+- Tambahan Fun 05:07 WIB: support .XAPK di halaman mana pun.
+  Audit: Protect/Dex/Storage/So Editor/Anti-Split/Rebuild target
+  sudah XAPK; celah ditutup: mode output XAPK di Rebuild & Build
+  dan Build Source GitHub (selain APK/APKS/APKM), label
+  APK/APKS/APKM/XAPK di Rebuild/So Editor, pemulihan bundle
+  Libil2cpp menerima APKM selain APKS/XAPK, MIME simpan
+  APKM/XAPK eksplisit octet-stream.
+- Tes host: SoProtectTest 57 OK (mode/kartu/bukan drawer/config/
+  DAPATKAN NAMA 16 fungsi + protect libkx.so arm64 asli v4.83
+  hasil ELF valid/scrub/database SOVM1/loader/deteksi class/
+  judul mode/XAPK/string 14 bahasa), TranslationAuditTest ALL
+  OK 230 cek (1855 string). Badging 115/4.84, apksigner v2/v3
+  true, zipalign OK, unzip bersih. Belum diuji HP/VirusTotal.
+
+# PATCH NOTES — Modding Tools v4.83 (SELESAI — Dex2c + Dex2c Pro di Protect)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.83.apk` (3.901.906 byte,
+  MD5 `52a2f703fe0ff98db2348b09f765ba57`,
+  SHA-256 `4f3420b5fe4ae990cf224dd9e094c44e79587a24ac0ec017ec5d013e846924d8`,
+  versionCode 114 / versionName 4.83, keystore SAMA — menimpa v4.82
+  MD5 `e1b1223ec080196c686d9b9ed9d40847` tidak tertimpa).
+- Permintaan Fun 2026-12-13 04:56-04:58 WIB: foto APK DEX2C PRO +
+  upload NP Manager 3.2.1 sebagai bahan/contoh. Koreksi: Dex2c Pro
+  BUKAN menu Menu Bar baru, melainkan mode di Protect; ditambah
+  juga Dex2c (biasa) beserta fungsinya mirip foto di Protect.
+  Implementasi sendiri, kode APK contoh tidak disalin.
+- Mode Protect baru: 13 Dex2c Pro, 14 Dex2c. Kartu konfigurasi
+  tampil hanya bila mode itu dipilih, persis foto: jalur mapping
+  Proguard (boleh kosong), Jar2Dex minSdkVersion (>=13, default
+  24), nama kelas DCC (DtcLoader), nama database DCC (npdcc),
+  pilih ABI default armeabi-v7a/arm64-v8a/x86/x86_64, konfigurasi
+  perlindungan kelas satu baris per pola (default
+  com.moddingtools.patcher.**), tombol TOLONG / PRATAYANG /
+  KAMU YAKIN / MEMBATALKAN. Tema aktif, 1816 string x14 bahasa.
+- Engine baru Dex2cPro.java: validasi config, pola kelas
+  (** lintas segmen, * dalam segmen), pratayang kelas/method
+  cocok dari dex target, database DCC terenkripsi
+  assets/<db>.dcc (bytecode method kelas cocok), sumber C JNI
+  assets/<db>.c (tanda tangan method + array bytecode + ABI +
+  loader) untuk kompilasi NDK.
+- Dex2c (biasa): database DCC + sumber C + integritas
+  SafeProtect. Dex2c Pro: ditambah rename identifier hanya
+  kelas cocok pola (kelas lain + manifest keep) + enkripsi
+  string. Hasil lewat alur Protect biasa: Build -> Sign V1-V4
+  terpisah -> Simpan/Install.
+- Batas jujur: tanpa compiler NDK di HP, method TIDAK diganti
+  .so native hasil kompilasi C — APK hasil tetap jalan dengan
+  rename+enkripsi (Pro) / database+sumber C (biasa); sumber C
+  siap dikompilasi NDK di PC per ABI terpilih. Rename kelas
+  cocok bisa mematahkan reflection — uji target di HP.
+- Tes host: Dex2cProTest 44 OK (mode/kartu/bukan drawer/
+  config/pola/preview+database+sumber C atas dex asli v4.82/
+  string 14 bahasa), TranslationAuditTest ALL OK 230 cek
+  (1816 string). Badging 114/4.83, apksigner v2/v3 true,
+  unzip bersih. Belum diuji HP/VirusTotal.
+
+# PATCH NOTES — Modding Tools v4.82 (SELESAI — false positive v4.81 asli diperbaiki, kill tetap ditolak)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.82.apk` (3.877.330 byte,
+  MD5 `e1b1223ec080196c686d9b9ed9d40847`,
+  SHA-256 `810e89f51ddde1313ddae872941e65481b247ffbff7c997278bfb8cb2521f1df`,
+  versionCode 113 / versionName 4.82, keystore SAMA — menimpa v4.81
+  MD5 `460d14140d55b5273cd89f01e143f757` tidak tertimpa).
+- Laporan Fun 2026-12-13 04:19 WIB: upload ori
+  `Modding_Tools_v4.81_101_k3gc.apk` (MD5 identik v4.81 asli) dan
+  edit/kill `Modding_Tools_v4.81_kill_102_d196.apk` sebagai
+  perbandingan; v4.81 asli malah terdeteksi tidak resmi di HP.
+- Diagnosis diff ori vs edit + kode: ori 35 entri bersih, sertifikat
+  v2+v3 asli 3517d5c7... lolos simulasi verifikasi berkas native;
+  kill 41 entri (classes3.dex, libSignatureKiller.so 4 ABI,
+  assets/SignatureKiller/origin.apk, sertifikat a40da80a...).
+  Akar false positive di lapis baru v4.81: libkx.so dibangun
+  -nostdlib TANPA DT_NEEDED, tetapi compiler -O2 mengubah loop
+  panjang string menjadi panggilan `strlen` — simbol tak
+  terdefinisi dengan BIND_NOW (terbukti `nm -D -u` keempat ABI
+  v4.81: `U strlen`). Di namespace linker Android resolusi itu
+  bisa gagal -> System.loadLibrary gagal -> NATIVE_OK=false.
+  v4.80 fail-open menutupi cacat ini (lapis raw native tidak
+  pernah jalan, kill tembus); v4.81 fail-closed pada native tak
+  termuat membuatnya menolak aplikasi ASLI.
+- Perbaikan: build native `-fno-builtin -ffreestanding`,
+  implementasi strlen/memcpy/memset sendiri di kx.c, guard build
+  `nm -D -u` wajib kosong (build berhenti bila ada simbol tak
+  terdefinisi), `extractNativeLibs="true"` eksplisit, libkx.so
+  STORED + zipalign -p (align halaman). Pengaman tambahan anti
+  false positive: path base.apk turunan maps hanya package
+  sendiri (base.apk WebView/trichrome/GMS di proses tidak
+  diverifikasi), foreign-lib hanya folder lib aplikasi sendiri.
+  Fail-closed v4.81 dipertahankan: native kini benar-benar
+  termuat, kill tetap ditolak superclass/killer-class/maps +
+  entri/sertifikat syscall native.
+- Protect diperbarui sejalan (aturan Protect baru): stub Qx dan
+  mode CryptoCore/DexUmpan/ArmorDex/ARSC/Verifikasi Tanda
+  Tangan/Pairip memakai cek hook yang sama; tidak ada native
+  tak-termuat di stub sehingga tidak kena cacat ini.
+- Verifikasi host: nm -D -u kosong 4 ABI, host load libkx
+  x86_64 OK, reproduksi dua arah (v4.82 ori 35 entri bersih
+  sertifikat asli; kill v4.81 6 entri penanda + sertifikat beda
+  ditolak), SignatureHardeningTest 103 OK, SafeProtectTest
+  20 OK, VirusTotalTransparencyTest 13 OK, badging 113/4.82,
+  apksigner v2/v3 true, zipalign -p OK, unzip bersih.
+- Batas jujur: belum diuji HP/VirusTotal/MT Manager ulang — Fun
+  perlu install menimpa v4.81 dan buka normal (tidak boleh ada
+  notif tidak resmi), coba lagi kill pakai MT Manager, dan uji
+  mode Protect baru pada APK kecil Sign/Simpan/Install/buka.
+  Cek client-side tetap bisa ditembus analis yang mempatch
+  dex+.so+gerbang konsisten lalu sign ulang.
+
+# PATCH NOTES — Modding Tools v4.81 (SELESAI — kill v4.80 ditutup fail-closed berlapis)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.81.apk` (3.836.370 byte,
+  MD5 `460d14140d55b5273cd89f01e143f757`,
+  SHA-256 `40f4684af3566c6b6c337516a3ae6baa23bf7bfb546d5f144050f793f1df1b46`,
+  versionCode 112 / versionName 4.81, keystore SAMA — menimpa v4.80
+  MD5 `dd9a0b72caed28d1bd693b470271b6ea` tidak tertimpa).
+- Laporan Fun 2026-12-13 04:05 WIB: v4.80 masih tembus, upload
+  `Modding_Tools_v4.80_kill_100_46qn.apk`; 04:06 minta cek detail
+  mendalam kill vs asli semua lapis sebelum patch.
+- Diagnosis diff menyeluruh kill vs v4.80 asli (35 -> 41 entri):
+  manifest/arsc/res/assets/classes2.dex/libkx.so identik CRC;
+  classes.dex 1901 class sama persis, SATU-SATUNYA perubahan
+  struktural: superclass MtApplication diganti
+  bin.mt.signature.KillerApplication (clinit: killPM palsukan
+  PackageInfo.CREATOR + killOpen loadLibrary SignatureKiller,
+  ekstrak assets/SignatureKiller/origin.apk = v4.80 asli utuh ke
+  data dir, xhook PLT openat alihkan path base.apk -> origin);
+  classes3.dex baru (KillerApplication+HiddenApiBypass),
+  libSignatureKiller.so 4 ABI, sign ulang sertifikat Android
+  a40da80a... (asli 3517d5c7...). Bytecode enforce/Kx.x identik.
+  Celah v4.80 yang tersisa: lapis raw native masih fail-open pada
+  ERROR (native tak termuat/arsitektur tak dikenal -> ERROR ->
+  gerbang terbuka), maps dipotong buffer 256KB (baris killer di
+  alamat tinggi bisa di luar potongan), dan hanya percaya path
+  Java getPackageCodePath.
+- Penutup fail-closed berlapis independen: (1) MtApplication +
+  SignatureCheck.hookTraceFound: superclass wajib
+  android.app.Application persis + nama Application persis +
+  kelas bin.mt.signature.KillerApplication ada = mismatch +
+  pindai /proc/self/maps streaming penuh (killer/origin.apk),
+  maps tak terbaca = mismatch; (2) raw ERROR = MISMATCH,
+  native tak termuat = mismatch (libkx ada semua ABI Android);
+  (3) native kx_maps_scan streaming tanpa potong + fail-closed,
+  path base.apk diturunkan dari maps sendiri dan wajib lolos
+  verifikasi syscall yang sama bila beda dari path Java (anti
+  spoof getPackageCodePath ke origin hasil ekstrak).
+- Protect diperbarui sejalan (aturan Protect baru): stub Qx
+  hookTraceFound cek rantai superclass Application + kelas
+  killer + maps fail-closed; mode CryptoCore/DexUmpan/ArmorDex/
+  ARSC/Verifikasi Tanda Tangan/Pairip memakai stub yang sama.
+- Reproduksi host: pola kill v4.80 (superclass killer, classes3,
+  origin, libSignatureKiller, cert beda) ditolak lapis baru;
+  APK final superclass Application persis, 35 entri tanpa
+  penanda kill, simbol Kx_j ada. Tes: SignatureHardeningTest
+  98 OK, SafeProtectTest 20 OK, VirusTotalTransparencyTest
+  13 OK. Badging 112/4.81, apksigner v2/v3 true, zipalign OK,
+  unzip bersih.
+- Batas jujur: belum diuji HP/VirusTotal/MT Manager ulang — Fun
+  perlu install menimpa v4.80 buka normal, coba lagi kill pakai
+  MT Manager, uji mode Protect baru. Cek client-side tetap bisa
+  ditembus analis yang mempatch dex+.so+gerbang konsisten lalu
+  sign ulang; pola SignatureKiller standar sekarang ditolak di
+  banyak lapis independen, bukan satu titik.
+
+# PATCH NOTES — Modding Tools v4.80 (SELESAI — anti SignatureKiller pola kill MT Manager)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.80.apk` (3.832.274 byte,
+  MD5 `dd9a0b72caed28d1bd693b470271b6ea`,
+  SHA-256 `4b94da233a35dbeb7fa69137b95f4d8740cb4b31b50d32454709e64cd7ed96a3`,
+  versionCode 111 / versionName 4.80, keystore SAMA — menimpa v4.79
+  MD5 `4c98803367faa75e8b9169a2dc2bcc6e` tidak tertimpa).
+- Laporan Fun 2026-12-13 03:55 WIB: v4.79 masih tembus, upload hasil
+  edit `Modding_Tools_v4.79_kill_99_e5yl.apk` untuk dipelajari supaya
+  hasil edit tidak tembus; Protect diperbarui sejalan.
+- Diagnosis terbukti diff menyeluruh kill vs v4.79 asli (35 -> 41
+  entri): manifest/arsc/res/assets/libkx identik CRC; yang berubah
+  classes.dex (2.221.428 -> 2.473.628, memanggil
+  bin.mt.signature.KillerApplication), classes3.dex baru (KillerApplication
+  + HiddenApiBypass), libSignatureKiller.so 4 ABI (xhook mengait
+  openat/open64 libc), assets/SignatureKiller/origin.apk = APK v4.79
+  asli utuh (MD5 sama persis), tanda tangan ulang sertifikat lain
+  (a40da80a...). Jalur tembus: hook openat mengalihkan SEMUA baca
+  berkas APK sendiri (ZipFile/RandomAccessFile) ke origin.apk dan
+  PackageManager dipalsukan, jadi cek whitelist/hash/signing-block
+  Java membaca APK ASLI, bukan APK terpasang.
+- Penutup: lapis native baru Kx.j membaca APK terpasang lewat
+  syscall LANGSUNG (svc/syscall/int 0x80, melewati hook PLT libc)
+  di libkx.so: daftar entri central directory wajib pola build
+  resmi (classes3.dex/origin.apk/libSignatureKiller.so/arsip
+  bersarang = mismatch), sertifikat signing block v2+v3 wajib
+  sidik jari asli (SHA-256 CryptoCore native), /proc/self/maps
+  bersih dari SignatureKiller/origin.apk/library asing folder lib
+  aplikasi. enforce() memanggilnya pertama; native tak tersedia
+  (build tanpa clang) = ERROR lapis lain tetap jalan, native ada
+  tapi gagal/beda = mismatch fail-closed.
+- Protect diperbarui sejalan: stub Pairip (Qx) memindai jejak hook
+  (assets killer + /proc/self/maps SignatureKiller/origin.apk)
+  sebelum cek signature; mode Protect baru memakai stub yang sama.
+- Reproduksi host: entri penanda kill 6 entri ditolak whitelist
+  native, v4.80 35 entri tanpa penanda; origin.apk di dalam kill
+  MD5 = v4.79 asli; sertifikat kill beda, v4.80 asli 3517d5c7....
+  Tes: SignatureHardeningTest 93 OK, SafeProtectTest 20 OK,
+  VirusTotalTransparencyTest 13 OK. Badging 111/4.80, apksigner
+  v2/v3 true, zipalign OK, unzip bersih.
+- Batas jujur: belum diuji HP/VirusTotal/MT Manager ulang — Fun
+  perlu install menimpa v4.79 buka normal, coba lagi kill pakai
+  MT Manager, dan uji mode Protect baru. Cek client-side tetap
+  bisa ditembus analis yang mempatch dex+.so+gerbang konsisten
+  lalu sign ulang; pola SignatureKiller standar sekarang ditolak
+  di lapis syscall native.
+
+# PATCH NOTES — Modding Tools v4.79 (SELESAI — assets/penanda/origin diperketat, gerbang terdistribusi)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.79.apk` (3.819.986 byte,
+  MD5 `4c98803367faa75e8b9169a2dc2bcc6e`,
+  SHA-256 `5857b3c1b171c7075f1285614c40543b95606c9b0bc513a18cbf6c2e2216b0d4`,
+  versionCode 110 / versionName 4.79, keystore SAMA — menimpa v4.78
+  MD5 `6cc04d619f7fdd1dd3a30a159ad77038` tidak tertimpa).
+- Laporan Fun 2026-12-13 03:36 WIB: masih tembus pakai MT Manager,
+  APK hasil edit bisa masuk; perketat assets/nama penanda/origin
+  (origin.apk/apks/apkm); Protect diperbarui sejalan.
+- Diagnosis jalur patch: titik enforce bisa dinetralkan sekali,
+  label SignatureCheck + kunci resource penanda masih di arsc,
+  stub Pairip di assets masih bernama PairipCheck/EXPECTED_SHA256,
+  whitelist res longgar, daftar penanda itu sendiri polos di dex.
+- Penguatan terdistribusi: token gerbang Kx hanya dibuka enforce
+  sesudah signature+dex+APK menyeluruh lolos; endpoint terikat
+  terkunci tanpa token, dispatch showScreen enforce ulang, fungsi
+  inti Protect (SafeProtect.apply) requireGate. Whitelist ketat:
+  nama penanda/origin/stub di folder mana pun ditolak, arsip
+  bersarang apk/apks/apkm/xapk/aab/jar/zip ditolak, res hanya pola
+  resource resmi, assets/lib/META-INF persis pola build.
+- Penanda diacak total: label fitur SignatureCheck menjadi
+  Verifikasi Tanda Tangan (14 bahasa), kunci resource mode baru
+  prot_mode_9..13, stub Pairip menjadi a.b.Qx method a field F,
+  daftar penanda dirakit runtime. Protect sejalan: SafeProtect
+  membuang origin.apk/apks/apkm asing, PairipInjector memakai
+  stub teracak.
+- Reproduksi host: APK asli sidik jari 3517D5C7... lolos parse
+  ketat; salinan ditambah assets/origin.apk + tanda tangan ulang
+  kunci lain sidik jari beda (126a2aff...) ditolak logika verify
+  + whitelist. Tes: SignatureHardeningTest 90 OK, SafeProtectTest
+  20 OK, KxTest 76 OK, VirusTotalTransparencyTest 13 OK,
+  TranslationAuditTest 230 OK. Badging 110/4.79, apksigner v2/v3
+  true, zipalign OK, unzip bersih, 35 entri tanpa arsip bersarang,
+  penanda SignatureCheck/PairipCheck/mtprotect tidak di dex/arsc/m2.
+- Batas jujur: belum diuji HP/VirusTotal/MT Manager ulang. Cek
+  client-side tetap bisa ditembus analis yang mempatch dex+.so+
+  aset+gerbang konsisten lalu sign ulang; sekarang harus
+  mengutak-atik banyak titik menyatu, bukan satu enforce.
+
+# PATCH NOTES — Modding Tools v4.78 (SELESAI — celah tembus parser v4.77 ditutup, aplikasi asli tetap lolos)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.78.apk` (3.819.986 byte,
+  MD5 `6cc04d619f7fdd1dd3a30a159ad77038`,
+  SHA-256 `e501a8c97e6502481eb879b06c9668fc501842a122892d2f6eea71938565cac7`,
+  versionCode 109 / versionName 4.78, keystore SAMA — menimpa v4.77
+  MD5 `7f09be02f04371e6c7b1386e7cdbb756` tidak tertimpa).
+- Laporan Fun 2026-12-13 03:20 WIB: sesudah v4.77 malah tembus;
+  sebelumnya tidak tembus tapi aplikasi asli kedetek. Tambahan
+  03:21: fitur Protect yang baru ditambahkan
+  (CryptoCore/DexUmpan/ArmorDex/ARSC/SignatureCheck/Pairip)
+  diperbaiki/diperbarui sejalan.
+- Diagnosis celah yang dibuka perbaikan parser v4.77: parser
+  longgar (panjang di-clamp Math.min, pembungkus signer opsional,
+  pasangan/signer/sertifikat tambahan diterima, any-match satu
+  sertifikat cocok cukup, fallback signingCertificateHistory,
+  error baca fileFps=null fail-open ke PackageManager yang bisa
+  di-spoof, PM kosong = ERROR fail-open). Blok palsu berisi
+  sertifikat asli / blok rusak pemaksa fallback bisa tembus,
+  sementara v4.76 menolak semuanya termasuk yang asli.
+- Penutupan: parser KETAT — tepat satu pasangan v2 + satu v3,
+  tepat satu signer + satu sertifikat DER utuh per skema, semua
+  panjang persis tanpa clamp, pasangan duplikat ditolak;
+  verify fail-closed — PackageManager DAN berkas wajib terbaca,
+  SEMUA sidik jari wajib cocok, set PM = set berkas, tanpa
+  fallback riwayat, error baca = MISMATCH; integritas dex/APK
+  error baca = MISMATCH (native tak termuat tetap ERROR, lapis
+  Java hash .so/package/signature tetap jalan).
+- Protect diperbarui sejalan: PairipCheck runtime kini parser
+  ketat berkas yang sama + fail-closed + tanpa riwayat; APK
+  hasil protect asli sign V1 saja lolos lewat sertifikat JAR,
+  V2/V3 lewat signing block. Mode CryptoCore/DexUmpan/
+  ArmorDex/ARSC/SignatureCheck memakai PairipCheck yang sama.
+- Reproduksi host dua arah: APK asli v4.78 strict-parse sidik
+  jari asli v2+v3 LOLOS; APK sama ditandatangani ulang kunci
+  lain DITOLAK (sidik jari beda). Tes: SignatureHardeningTest
+  86 OK, SafeProtectTest 19 OK, VirusTotalTransparencyTest
+  13 OK, DexStringCryptoTest 74 OK. Badging 109/4.78,
+  apksigner v2/v3 true, zipalign OK, unzip bersih.
+- Batas jujur: belum diuji HP/VirusTotal/MT Manager ulang —
+  Fun perlu install menimpa v4.77 buka normal, coba lagi
+  tembus editor/clone, dan uji mode Protect baru pada APK
+  kecil Sign/Simpan/Install/buka. Cek client-side tetap bisa
+  ditembus analis yang mempatch dex+.so+aset konsisten.
+
+# PATCH NOTES — Modding Tools v4.77 (SELESAI — fix false positive SignatureCheck aplikasi asli)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.77.apk` (3.815.890 byte,
+  MD5 `7f09be02f04371e6c7b1386e7cdbb756`,
+  SHA-256 `032bcaa1739a63678544d31bfee3643d6ddd66e1602149f8fd5f862fd72b0efc`,
+  versionCode 108 / versionName 4.77, keystore SAMA — menimpa v4.76
+  MD5 `3a3117792591fbcbe4a18f5c7fc77ecd` tidak tertimpa).
+- Laporan Fun 2026-12-13 03:08 WIB: install pertama berhasil, tanda
+  tangan + APK asli, tetapi dibuka muncul "This app has been modified /
+  unknown signature" dan aplikasi tidak bisa terbuka. Tambahan 03:12:
+  perbarui juga fitur Protect baru (CryptoCore/SignatureCheck/Pairip/
+  DexUmpan/ArmorDex/ARSC) supaya APK hasil protect asli tidak false
+  positive/crash.
+- Diagnosis terbukti reproduksi host membaca APK final v4.76 persis
+  jalur runtime: whitelist entri bersih, hash dex + hash APK
+  menyeluruh cocok nilai tertanam native, hash libkx.so 4 ABI cocok
+  aset integritas — tetapi sertifikat dari APK Signing Block
+  terparse jadi hash sampah. Penyebab: signer apksigner punya satu
+  length-prefix pembungkus tambahan (panjang = sisa signer - 4)
+  sebelum signed-data; parser v4.76 `collectSignerCerts` melewatkannya
+  sehingga sertifikat dibaca di offset salah dan aplikasi ASLI
+  dinyatakan MISMATCH. Algoritma yang diperbaiki pada APK v4.76 yang
+  sama menghasilkan sidik jari asli dari blok v2 DAN v3.
+- Perbaikan: parser melewati pembungkus signer + validasi DER
+  SEQUENCE sertifikat, di SignatureCheck DAN sibling StorageFileOps
+  (bug sama). Fitur Protect: PairipCheck runtime memakai
+  PackageManager + fail-open (tanpa parse signing block, tidak kena
+  bug ini); SafeProtect (CryptoCore/SignatureCheck/DexUmpan/
+  ArmorDex/ARSC) menghitung integritas atas hasil akhir sebelum
+  sign — sign/zipalign tidak mengubah isi entri, jadi APK hasil
+  protect asli tidak false positive dari jalur ini.
+- Guard test jalur runtime final: SignatureHardeningTest memparse
+  signing block APK final persis algoritma runtime dan mewajibkan
+  sidik jari asli ketemu (84 OK); SafeProtectTest 19 OK,
+  VirusTotalTransparencyTest 13 OK, DexStringCryptoTest 74 OK.
+  Badging 108/4.77, apksigner v2/v3 true, zipalign OK, unzip bersih.
+- Batas jujur: belum diuji HP sungguhan — Fun perlu install menimpa
+  v4.76 dan buka aplikasi (harus terbuka normal), lalu uji mode
+  Protect baru pada APK kecil Sign/Simpan/Install/buka.
+
+# PATCH NOTES — Modding Tools v4.76 (SELESAI — SignatureCheck menyeluruh CryptoCore Native + mode Protect SignatureCheck + Pairip-style sendiri)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.76.apk` (3.815.890 byte,
+  MD5 `3a3117792591fbcbe4a18f5c7fc77ecd`,
+  SHA-256 `6775efc62bdce06d3a177db811f8c19be3fc8d08a5fbfa749849b6ea9d20a1ee`,
+  versionCode 107 / versionName 4.76, keystore SAMA — menimpa v4.75
+  MD5 `b1f03bc40aba04043ba5c6aa93e70395` tidak tertimpa).
+- Permintaan Fun 2026-12-13 02:44-02:55 WIB: SignatureCheck masih
+  tembus; cek assets/nama penanda/isi file mis. origin.apk; semua SHA/
+  integritas di CryptoCore Native; fitur CryptoCore Protect diperbarui;
+  fitur baru Protect bernama SignatureCheck; tambahkan Pairip
+  (referensi https://github.com/Solaree/pairipcore — repo riset,
+  root hanya README tanpa file lisensi, kode TIDAK disalin;
+  implementasi Pairip-style buatan sendiri, bukan bypass lisensi).
+- Diagnosis: nama penanda proteksi mudah dicari editor
+  (DexStringCrypto, nativeVerify*, libmtprotect.so, mt-integrity.txt,
+  fd/pairip/obf/jiagu-stub.dex, decoy, log SignatureCheck/MISMATCH);
+  PackageManager bisa di-spoof artefak origin.apk; integritas bisa
+  dihitung ulang attacker; simbol JNI awal v4.76 sempat tidak cocok
+  Java a-i vs .so nama lama — ditemukan audit final dan diperbaiki.
+- Penguatan sendiri: class Kx, metode native a-i, libkx.so,
+  assets m1-m5.bin + effects/loop.bin, decoy Z1/Z2, log penanda
+  dihapus; sertifikat dibaca langsung APK Signing Block file
+  terinstall; whitelist entri ketat (duplikat/asing/arsip bersarang
+  .apk/.apks/.xapk/.aab = mismatch); semua SHA (sertifikat, dex,
+  APK menyeluruh, .so per ABI) dihitung CryptoCore native dan
+  dibandingkan native, nilai pembanding XOR/AES, Java fallback
+  hanya tanpa .so.
+- Protect user: CryptoCore diperbarui (SHA native, manifes
+  assets/m9/i.bin, entri asing/duplikat dibuang); mode baru 12
+  SignatureCheck (cek signature menyeluruh + enkripsi string +
+  integritas CryptoCore native + entri asing dibuang); mode Pairip
+  (2) tetap tampil jelas sebagai proteksi Pairip-style buatan
+  sendiri. Label 14 bahasa, tema mengikuti spinner Protector.
+- Tes host: SignatureHardeningTest 78 OK, SafeProtectTest 19 OK,
+  VirusTotalTransparencyTest 13 OK, TranslationAuditTest 230 OK
+  (1796 string x14). Verifikasi final: badging 107/4.76,
+  apksigner v2/v3 true, zipalign OK, unzip bersih, 35 entri sesuai
+  whitelist, pindai penanda dex/arsc/assets/lib bersih kecuali label
+  mode SignatureCheck di resources.arsc (nama fitur yang diminta).
+- Batas jujur: cek sisi klien tetap bisa ditembus analis yang
+  mempatch dex + .so + aset integritas konsisten lalu sign ulang;
+  belum diuji HP/VirusTotal/MT Manager — Fun uji buka normal,
+  clone/editor MT Manager, upload VirusTotal, mode Protect
+  SignatureCheck/Pairip/CryptoCore lalu Sign/Simpan/Install.
+
+# PATCH NOTES — Modding Tools v4.75 (SELESAI — Fitur Protect baru aman VirusTotal: CryptoCore Native + DexUmpan Aman + ArmorDex Aman + Amankan ARSC/Assets/Res)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.75.apk` (3.815.949 byte,
+  MD5 `b1f03bc40aba04043ba5c6aa93e70395`,
+  SHA-256 `7dd7cb943709d582c15e3d159cb90402b44eff5c7bc651b872a710fedf78cd2b`,
+  versionCode 106 / 4.75, keystore sama menimpa v4.74; v4.74 tidak
+  ditimpa MD5 `6f9196cc459fb38bb7aa1f339adf292d`).
+- Permintaan Fun 02:38 WIB: fitur baru di Protect seperti CryptoCore
+  dan FakeDev/Jiagu versi aman, nama FakeDev/Jiagu terbaru dibuat
+  beda, serta fitur amankan ARSC/Assets/Res. Fitur Protector untuk
+  APK user. Aman VirusTotal tanpa pola packer dex utuh terenkripsi
+  + injeksi runtime. 14 bahasa, tema/label/bagian mengikuti pola
+  Mode Protect yang ada (spinner mode + log + Sign/Simpan sama).
+- Mode baru (indeks lama tidak berubah):
+  8. CryptoCore Native — cek signature (Pairip buatan sendiri) +
+     enkripsi string sensitif + manifes integritas SHA-256
+     XOR-encoded `assets/cryptocore/integrity.txt` atas
+     dex/arsc/res/assets/lib/manifest hasil akhir.
+  9. Mode Perlindungan DexUmpan Aman (gaya FakeDex aman, nama
+     beda) — enkripsi string + dex umpan/decoy classesN.dex
+     (asset decoy.dex baru); kode asli tetap classes.dex terbaca
+     pemindai, decoy hanya misdirection ringan.
+  10. Mode Perlindungan ArmorDex Aman (gaya Jiagu aman, nama
+     beda) — rename identifier + cek signature + enkripsi string
+     + decoy + integritas.
+  11. Amankan ARSC/Assets/Res — rename kunci resources.arsc hasil
+     obfuscation (ArscEditor.renameObfuscatedKeys) + integritas
+     atas resources.arsc/res/assets. Resource UI tetap terbaca
+     sistem Android (wajib), dilindungi integritas + rename,
+     bukan dienkripsi utuh.
+- Mesin baru `SafeProtect.java`: rakit APK hasil (META-INF lama
+  dibuang, dedupe keep-last), penggantian + entri tambahan,
+  hitung integritas, hitungan dex/arsc/res/assets/lib.
+  build.sh: assets/decoy.dex ikut APK + hash APK menyeluruh
+  v4.74 (entri baru terdaftar di hash, SignatureCheck tetap cocok).
+- String 1795 x14 (10 baru). Uji host: SafeProtectTest 19 ALL OK
+  (APK sintetis: decoy, integritas arsc/res/assets/dex, XOR,
+  utak-atik mengubah manifes, APK final decoy ada tanpa dex.enc);
+  VirusTotalTransparencyTest 13, SignatureHardeningTest 55,
+  TranslationAuditTest 230 ALL OK. Badging 106/4.75, apksigner
+  v2/v3 true, zipalign OK, unzip -t bersih.
+- Batas jujur: belum diuji HP/VirusTotal ulang. Mode aman tidak
+  menyembunyikan kode dari pemindai (itu sebabnya aman); kekuatan
+  di rename/enkripsi string/cek signature/integritas/decoy.
+  CryptoCore di APK user adalah inti SHA-256 + cek signature,
+  bukan native .so suntikan (target bisa tanpa lib/<abi> yang
+  cocok); native CryptoCore aplikasi sendiri tetap v4.74.
+  Rename ArmorDex bisa merusak reflection — uji target di HP.
+
+# PATCH NOTES — Modding Tools v4.74 (SELESAI — SignatureCheck integritas menyeluruh + Protect CryptoCore Native)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.74.apk` (3.803.599 byte,
+  MD5 `6f9196cc459fb38bb7aa1f339adf292d`,
+  SHA-256 `20c36d03d4089b5fa1efcb0308a1b4f1e846ddf0ecac73a9e7a3797f2ce8d231`,
+  versionCode 105 / 4.74, keystore sama menimpa v4.73; v4.73 tidak
+  ditimpa MD5 `55d1ce330a598e880cb268812dde7c6a`).
+- Permintaan Fun 02:32-02:33 WIB: SignatureCheck masih tembus lewat
+  MT Manager clone MOD (referensi `bin.mt.plus.canary`
+  2.14.5-clone-MOD, MD5 `a71a2c31fcd3f41fbf2f2f83801dd256`, hanya
+  fingerprint untuk memahami jalur edit, kode tidak disalin);
+  perkuat lagi, cek assets dan libs atau apa pun yang bisa
+  mengelabui protect; tambah Protect CryptoCore (Native).
+  Proteksi aplikasi sendiri, bukan menu/fitur; mode Protect APK
+  lain TIDAK di-edit.
+- Diagnosis celah v4.73: integritas hanya classes*.dex. Assets
+  (stub dex Protector, effects), libs, resources.arsc, res,
+  AndroidManifest bisa diubah tanpa terdeteksi; libmtprotect.so
+  bisa dipatch/dihapus lalu lapis native fail-open (ERROR);
+  package clone tidak dicek.
+- Perbaikan:
+  1. Integritas MENYELURUH: SHA-256 nama+isi semua entri APK
+     (manifest, arsc, res, assets, lib lain, dex) kecuali META-INF,
+     libmtprotect.so (sirkular) dan assets/mt-integrity.txt.
+     Entri ditambah/dihapus/diduplikat/diubah mengubah hash.
+     Hash hasil build XOR-encoded di .so, dibandingkan CryptoCore.
+  2. libmtprotect.so tiap ABI di-hash dan dibandingkan dengan
+     assets/mt-integrity.txt (XOR-encoded, digenerate build sesudah
+     .so dikompilasi), perbandingan Java + CryptoCore native.
+     .so dipatch/diganti -> terbukti beda -> ditolak.
+  3. Fail-closed baru: libmtprotect.so tidak ada di APK atau aset
+     integritas hilang -> MISMATCH (build resmi selalu menyertakan
+     4 ABI + aset). .so asli tapi tidak termuat di perangkat (ABI
+     lain) tetap fail-open lapis native supaya user sah tidak
+     terkunci; lapis Java (.so hash/package/signature) tetap jalan.
+  4. Anti clone-package: package dicek Java + CryptoCore native.
+  5. Protect CryptoCore (Native): inti SHA-256 (FIPS 180-4) +
+     perbandingan constant-time + dekode XOR di libmtprotect.so;
+     hash menyeluruh dihitung Java DAN native, harus sama. Java
+     hanya pemanggil tipis (streaming entri + gerbang enforce di
+     titik masuk yang sama seperti v4.73).
+  Tetap transparan VirusTotal: dex/arsc/res terbaca pemindai,
+  tanpa dex terenkripsi/injeksi runtime/pola packer.
+- Uji host: SHA-256 native cocok vektor kosong/"abc"/1MB chunked
+  vs hashlib; SignatureHardeningTest 55 ALL OK (termasuk hash
+  menyeluruh hitung ulang tertanam XOR di .so final + hash .so
+  cocok aset integritas 4 ABI); VirusTotalTransparencyTest 13
+  ALL OK; DexStringCryptoTest 74 ALL OK. Simulasi utak-atik 1 byte
+  assets/fd-stub.dex, resources.arsc, AndroidManifest.xml,
+  res/layout, classes.dex semuanya mengubah hash menyeluruh.
+  Badging 105/4.74, apksigner v2/v3 true, zipalign OK, unzip -t
+  bersih.
+- Batas jujur: belum diuji HP/VirusTotal ulang/MT Manager ulang.
+  Analis yang mempatch dex + .so + aset integritas sekaligus lalu
+  tanda tangan ulang tetap bisa tembus (cek client-side), tapi
+  sekarang harus mengutak-atik semuanya konsisten, bukan satu
+  bagian saja. Hasil VirusTotal hanya terbukti sesudah unggah ulang.
+
+# PATCH NOTES — Modding Tools v4.73 (SELESAI — SignatureCheck diperkuat berlapis + Protect khusus .dex sendiri gaya FakeDex/Jiagu versi aman)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.73.apk` (3.795.338 byte,
+  MD5 `55d1ce330a598e880cb268812dde7c6a`,
+  SHA-256 `7fe813b60a087c9a966d250c34804f8c0fb1f3d2f03ab127852bb17e48cf5cac`,
+  versionCode 104 / 4.73, keystore sama menimpa v4.72; v4.72 tidak
+  ditimpa MD5 `66a285b23878239a19e1d44236612a18`).
+- Permintaan Fun 02:11-02:19 WIB: SignatureCheck diperkuat (dicoba
+  diakali pakai MP Manager masih tembus), berlaku menghadapi semua
+  aplikasi/patcher/editor APK lain; Protect khusus .dex Modding
+  Tools sendiri gaya FakeDex/Jiagu/Smob/Obfuscator yang aman
+  VirusTotal; BUKAN tambah menu/fitur, hanya keamanan aplikasi
+  sendiri; mode Protect APK lain TIDAK di-edit.
+- Diagnosis jalur bypass lama: cek hanya SATU titik
+  MainActivity.onCreate, satu return verify() mudah dipatch,
+  error baca fail-open bisa dipaksa, matches() Java satu-satunya
+  pembanding.
+- Lapisan baru (umum, bukan anti satu aplikasi):
+  1. MtApplication (titik paling awal, manifest + keep R8) +
+     enforce() di ModFileProvider, MainActivity onCreate+onResume,
+     InstallReceiver, UpdateScheduleReceiver, TransferService,
+     PowerAccessibilityService. Sekali terbukti beda tetap terblokir
+     di proses itu (blockedCache).
+  2. Verifikasi sidik jari Java DAN native libmtprotect.so
+     (nativeVerifyFingerprint, XOR-encoded, constant-time).
+  3. Integritas dex anti-patch: SHA-256 nama+isi classes*.dex
+     digenerate build.sh sesudah R8 ke header XOR-encoded,
+     dibandingkan native (nativeVerifyDexHash) — patch smali/dex
+     editor apa pun terbukti beda -> ditolak.
+  4. Kunci endpoint DexStringCrypto terikat sidik jari penanda
+     aktual (ciphertext endpoint di-re-encrypt) — tanda tangan
+     ulang keystore lain membuat endpoint terdekripsi sampah walau
+     cek Java dipatch.
+  5. Protect khusus .dex sendiri gaya FakeDex/Jiagu VERSI AMAN:
+     dex umpan decoy classes2.dex (utilitas tidak berbahaya, tidak
+     dipanggil kode utama) + obfuscation/renaming R8 gaya Smob +
+     enkripsi string sensitif + kunci/verifikasi native +
+     SignatureCheck berlapis. FakeDex/Jiagu dex UTUH terenkripsi +
+     stub/injeksi runtime TIDAK dipakai aplikasi sendiri karena
+     pola packer itu yang memicu Tamiza 1/66 pada v4.67; kode asli
+     tetap utuh terbaca pemindai di classes.dex, decoy tidak
+     menyembunyikan apa pun dari pemindai (misdirection ringan saja).
+- Fail-closed hanya untuk signature/dex TERBUKTI beda; error baca /
+  native tidak tersedia tetap fail-open per lapis supaya user sah
+  tidak terkunci.
+- Uji host: SignatureHardeningTest 36 ALL OK,
+  VirusTotalTransparencyTest 13 ALL OK, DexStringCryptoTest 74
+  ALL OK, SignatureCheckTest 21/21 ALL OK. Verifikasi final:
+  badging 104/4.73, MtApplication di manifest+dex final, hash dex
+  APK final cocok header native, plaintext fingerprint/endpoint
+  tidak ada di dex/.so, apksigner v2/v3 true, zipalign OK,
+  unzip -t bersih.
+- Batas jujur: belum diuji HP/VirusTotal ulang. Aplikasi terbuka
+  normal = MtApplication + native + hash dex lolos. Analis serius
+  yang mempatch semua lapisan + .so sekaligus tetap bisa tembus
+  (cek client-side); ini jauh lebih ketat dari satu cek Java,
+  bukan perlindungan mutlak. Hasil VirusTotal hanya terbukti
+  sesudah unggah ulang.
+
+# PATCH NOTES — Modding Tools v4.72 (SELESAI — enkripsi semua endpoint + arsc/res/assets sensitif + native .so)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.72.apk` (3.791.184 byte,
+  MD5 `66a285b23878239a19e1d44236612a18`,
+  SHA-256 `b9797f68c4a2c2fb4c9e4f8c0e9ac93a8959b483c97ab4342d1f3154fb4e1300`,
+  versionCode 103 / 4.72, keystore sama menimpa v4.71; v4.71 tidak
+  ditimpa MD5 `2de115b893c3bda5f3073cf07f60d714`).
+- Permintaan Fun 01:52-01:59 WIB: encrypt alamat endpoint/link lain +
+  yang sensitif di .dex; encrypt resources.arsc/res/assets; dex/arsc/
+  res/assets jadi .so terenkripsi bila bisa; fitur Protect JANGAN
+  di-edit — fungsi fitur Protect masih sama seperti sebelumnya.
+- Audit endpoint dex: selain fingerprint + endpoint update (v4.71),
+  kini terenkripsi AES-256-CTR DexStringCrypto: codeload GitHub,
+  API GitHub repos, marker github.com/ + git@github.com:, header
+  Accept GitHub, API translate MyMemory, 8 URL bahan compile
+  (android.jar/ECJ/R8/aapt2/Gradle/Kotlin/NDK/Flutter), 4 URL bahan
+  offline raw, dan URL contoh repo. Plaintext host terbukti TIDAK
+  ada di dex final (guard membaca APK final). Sisa plaintext hanya
+  namespace XML standar Android/W3C (bukan endpoint/sensitif).
+- arsc/res/assets: URL contoh repo dikeluarkan dari strings.xml
+  14 bahasa (placeholder %1$s, diisi dari ciphertext dex); audit
+  resources.arsc/res/assets final tanpa plaintext endpoint sensitif.
+  Resource UI biasa tetap terbaca sistem (mengenkripsi arsc/res utuh
+  merusak resource Android). Assets efek WAV + stub Protector tetap.
+- Native .so: libmtprotect.so (arm64-v8a/armeabi-v7a/x86_64/x86,
+  jni-src/mtprotect.c) menyimpan potongan kunci XOR-encoded,
+  didekode via JNI nativeSeedPart; fallback Java bila .so/clang
+  tidak tersedia. Batas jujur: membungkus dex/arsc/res/assets
+  terenkripsi di .so lalu memuat runtime = pola packer pemicu
+  VirusTotal + resource harus terbaca sistem, jadi bentuk aman
+  terdekat ini yang diterapkan; dex tetap classes.dex terbaca
+  pemindai, tanpa dex.enc/fake dex/injeksi dex.
+- Fitur Protect TIDAK di-edit: fungsi Protector untuk APK user sama
+  persis seperti sebelumnya; yang dikerjakan hanya proteksi aplikasi
+  sendiri/endpoint/arsc/res/assets/.so sensitif.
+- Uji host: DexStringCryptoTest 62 ALL OK, VirusTotalTransparencyTest
+  13 ALL OK. GithubBuildTest/OfflineSourceTest: cek fungsional jalan,
+  FAIL hanya cek versi/string lama basi (92/4.61, 1703 string) bukan
+  perubahan ini. Badging 103/4.72, apksigner v2/v3 true, zipalign OK,
+  unzip -t bersih. Belum diuji HP/VirusTotal ulang: aplikasi terbuka
+  normal berarti JNI seed + signature check lolos; uji cek update,
+  Build Source GitHub, bahan offline, translate, contoh repo tampil.
+
+# PATCH NOTES — Modding Tools v4.71 (SELESAI — enkripsi string sensitif di dalam .dex, tetap aman)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.71.apk` (3.782.699 byte,
+  MD5 `2de115b893c3bda5f3073cf07f60d714`,
+  SHA-256 `41b133d6c905c2c8c8232f69d9e45fda190a9769a0c593897dad8f451cf5e1bd`,
+  versionCode 102 / 4.71, keystore sama menimpa v4.70; v4.70 tidak
+  ditimpa MD5 `be5669eb8afa77459d9471f3fae9dec0`).
+- Permintaan Fun 01:44 WIB: encrypt file dex dan buat tetap aman.
+- Trade-off jujur: enkripsi dex UTUH + injeksi runtime adalah pola
+  packer pemicu VirusTotal 1/66 (Tamiza ML generik, v4.67). Jadi dex
+  tetap classes.dex biasa 2.206.596->2.207.260 byte terbaca pemindai
+  statis, dan yang dienkripsi isi sensitif DI DALAM dex:
+  DexStringCrypto AES-256-CTR (IV per string) untuk sidik jari
+  sertifikat signature check + endpoint GitHub Releases update.
+  Plaintext keduanya terbukti TIDAK ada di dex final (guard test
+  membaca APK final). R8 obfuscation + signature check tetap.
+- Batas jujur: kunci diturunkan dari potongan string di kode, analis
+  serius tetap bisa mendekripsi — menghambat pembacaan string kasual,
+  bukan perlindungan mutlak. 0/66 hanya terbukti sesudah Fun unggah
+  v4.71 ke VirusTotal; belum diuji HP sungguhan.
+- Uji host: DexStringCryptoTest 12 ALL OK, VirusTotalTransparencyTest
+  13 ALL OK. UpdateCheckTest: cek repo rilis diperbarui ke nilai
+  terdekripsi OK; 3 FAIL lama basi (string/manifest/build.sh versi
+  lama) bukan perubahan ini. Badging 102/4.71, apksigner v2/v3 true,
+  zipalign OK, unzip -t bersih, tanpa assets/dex.enc.
+
+# PATCH NOTES — Modding Tools v4.70 (SELESAI — proteksi .dex standar/transparan)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.70.apk` (3.782.699 byte,
+  MD5 `be5669eb8afa77459d9471f3fae9dec0`,
+  SHA-256 `db5253107f95858a28bce6d318d295a7c75223a608d358f981f2a10fe57b5ca2`,
+  versionCode 101 / 4.70, keystore sama menimpa v4.69; v4.69 tidak
+  ditimpa MD5 `85d30d4da9b5746c6aaf3b2e7bd03775`).
+- Permintaan Fun 01:39-01:40 WIB: protect kembali (koreksi: bagian
+  .dex, bukan index) tetapi tetap aman tidak terdeteksi virus.
+- Proteksi standar/transparan dikembalikan: obfuscation nama R8 aktif
+  lagi (shrink+optimize tetap; komponen manifest + custom view XML
+  Splash/Tiger/OfflineAnimal di-keep supaya tidak crash), signature
+  check aktif di MainActivity.onCreate sebelum UI (MISMATCH terbukti
+  ditolak+finish, ERROR baca fail-open).
+- TANPA pola packer pemicu VirusTotal: dex tetap classes.dex biasa
+  2.206.596 byte terbaca pemindai statis, tanpa assets/dex.enc, tanpa
+  fake dex, tanpa StubApplication/injeksi dex runtime.
+- Audit heuristik aturan tetap VirusTotal tiap build; guard
+  VirusTotalTransparencyTest 11 ALL OK (proteksi+transparansi+APK final).
+- Batas jujur: 0/66 hanya terbukti sesudah Fun mengunggah v4.70 ke
+  VirusTotal; belum diuji HP sungguhan (aplikasi terbuka normal =
+  signature check lolos, fitur utama jalan).
+
+# PATCH NOTES — Modding Tools v4.69 (SELESAI — build transparan anti false-positive VirusTotal)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.69.apk` (3.799.083 byte,
+  MD5 `85d30d4da9b5746c6aaf3b2e7bd03775`,
+  SHA-256 `5d52439963d871a9d87236de7a37060d81311dff01934ceb2f784da1fd38f9ae`,
+  versionCode 100 / 4.69, keystore sama menimpa v4.68; v4.68 tidak
+  ditimpa MD5 `8dbfe41885d055f38b9e0c006940589c`).
+- Laporan Fun 01:33 WIB: VirusTotal v4.67 = 1/66 Tamiza
+  ML:AndroidOS/Generic.T5; 65 vendor Undetected termasuk Google,
+  Microsoft, Kaspersky. Deteksi generik ML 1 vendor = kemungkinan
+  besar false positive, BUKAN bukti virus.
+- Audit pemicu heuristik: dex asli terenkripsi assets/dex.enc
+  (2,2 MB) + fake dex classes.dex kecil + StubApplication yang
+  mendekripsi & menyuntik dex saat runtime + obfuscation nama R8
+  = pola packer klasik pemicu ML generik. Izin sensitif
+  (MANAGE_EXTERNAL_STORAGE, REQUEST_INSTALL_PACKAGES,
+  QUERY_ALL_PACKAGES, Accessibility power) semuanya fungsional
+  dan dipertahankan; accessibility canRetrieveWindowContent=false.
+- Perbaikan sah/transparan (bukan evasi): dex asli langsung
+  classes.dex (2.270.324 byte), assets/dex.enc + fake dex +
+  StubApplication dihapus dari build/manifest, R8 -dontobfuscate
+  (shrink+optimize tetap). Fungsi tidak dihilangkan; stub
+  Protector di assets tetap karena fitur untuk APK user.
+  Konsekuensi jujur: kode aplikasi sendiri kini lebih mudah
+  didekompilasi (proteksi diri berkurang) demi transparansi.
+- ATURAN TETAP Fun 01:34 WIB (masa mendatang, fitur apa pun):
+  setiap fitur baru dijaga tidak memicu deteksi virus/false
+  positive VirusTotal; audit heuristik (izin, dex, string,
+  perilaku) tiap build; guard test bila bisa
+  (VirusTotalTransparencyTest). Tanpa teknik evasi antivirus.
+- Uji host: VirusTotalTransparencyTest 8 ALL OK. Badging 100/4.69,
+  apksigner v2/v3 true, zipalign OK, unzip -t bersih, APK final
+  tanpa assets/dex.enc.
+- Batas jujur: TIDAK bisa menjamin 0/66 — hasil hanya terbukti
+  sesudah Fun unggah v4.69 ke VirusTotal. Belum diuji HP.
+
+# PATCH NOTES — Modding Tools v4.68 (SELESAI — Ask About bisa diketik + fitur So Editor di halamannya + angka Boost terlihat)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.68.apk` (5.113.959 byte,
+  MD5 `8dbfe41885d055f38b9e0c006940589c`,
+  SHA-256 `00fe3ad11f42f619d11253c2ab7266cde31e3d1014c8254954d004ef6cc90de5`,
+  versionCode 99 / 4.68, keystore sama menimpa v4.67).
+- Diagnosis Ask: tombol kecil memakai minWidth bawaan Button
+  (~88dp) sehingga kolom Ask terjepit sempit vertikal di antara
+  tombol menu/kirim. Sekarang kolom Ask lebar penuh baris sendiri
+  (minHeight 56dp, bisa diketik), tombol menu/kirim proporsional
+  di baris bawah; soSmallButton minWidth 48dp.
+- Diagnosis fitur halaman: buildSoScreen hanya membangun root
+  panel dialog bila dibuka dari halaman lain, halaman So Editor
+  tetap "No file opened". Sekarang buildSoInto membangun halaman
+  So Editor sendiri DAN panel; tab INDEX/CODE/HISTORY/SEARCH/
+  CONSTANTS/AI + Rebuild&Sign tersedia langsung di halaman So
+  Editor sesudah pick/buka .so; panel ditutup halaman terisi.
+- Diagnosis angka Boost 8 hilang: teks terpilih accent di atas
+  latar accent. Sekarang accentText kontras + minWidth 0/padding 0,
+  angka 1-8 selalu terlihat termasuk terpilih.
+- Uji host: SoEditorTest 32 ALL OK, TranslationAuditTest 230 ALL OK.
+  Badging 99/4.68, apksigner v2/v3 true, zipalign OK, unzip -t bersih.
+- Belum diuji HP sungguhan.
+
+# PATCH NOTES — Modding Tools v4.67 (SELESAI — So Editor dari APK/APKS/APKM + rebuild/sign + Part 3/4 ke Player Menu)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.67.apk` (5.113.959 byte,
+  MD5 `7be114ef908f84d7d25f5a440f75f5bd`,
+  SHA-256 `628f3e8867671c1d134005fd24b8edcdd48ca84605ef3ec164b034e60d370821`,
+  versionCode 98 / 4.67, keystore sama — menimpa v4.66; v4.66 tidak
+  ditimpa MD5 `ef79f5a89afadec53f98f283cc1f614f`).
+- Fun 01:03 WIB: So Editor pick diubah — ambil APK/APKS/APKM,
+  cek isi arsip, cari .so (termasuk split bersarang APKS/APKM),
+  ketuk .so dibuka tab INDEX/CODE/HISTORY/SEARCH/CONSTANTS/AI
+  tetap di halaman So Editor; .so langsung tetap bisa.
+  Mesin SoEditor.scanArchive/rebuildArchive (rantai split).
+- Fun 01:04 WIB: sehabis edit .so -> Build Ulang APK (masukkan
+  .so edit ke arsip asal, split lain utuh) -> Sign V1-V4
+  terpisah (bundle: tiap split kunci sama, bungkus ulang) ->
+  Install (satu session) / Simpan Hasil (+.idsig V4).
+- Fun 01:06+01:10 WIB: Part 3/4 Video (Subtitle&Translate +
+  Pengaturan Putar) dan Music (Lirik&Translate + Pengaturan
+  Putar) dipindah ke Player Menu overlay; halaman tinggal
+  Part 1/2, isi sama di dialog scroll Menu Pemutar.
+- Fun 01:08+01:13+01:15 WIB: akses So Editor penuh dari
+  Storage (tap/long-press .so/APK/APKS/APKM + entri .so arsip),
+  Rebuild (tap .so proyek), Libil2cpp (tombol Buka di So
+  Editor). Dibuka sebagai dialog/panel DI ATAS halaman aktif
+  (soActiveRoot), tutup kembali ke halaman itu — tidak pindah
+  layar, berlaku semua halaman.
+- String 1785x14. Tes: SoEditorTest 29, TranslationAuditTest
+  230, VideoPlayerTest 126, MusicPlayerTest 158 ALL OK;
+  HardcodedTextAudit 1 FAIL lama (literal « » v4.65, bukan
+  perubahan ini). Badging 98/4.67, apksigner v2/v3 true,
+  zipalign OK, unzip -t bersih.
+- Batas jujur: belum diuji HP sungguhan.
+
+# PATCH NOTES — Modding Tools v4.66 (SELESAI — tombol abu sesudah ganti quality)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.66.apk` (5.089.383 byte,
+  MD5 `ef79f5a89afadec53f98f283cc1f614f`,
+  SHA-256 `c32a56ad2533c0ff09323c5b307650ed52ebd4e1444dd6d659fbbc9a0581fb02`,
+  versionCode 97 / 4.66, keystore sama — menimpa v4.65; v4.65 tidak
+  ditimpa MD5 `5041fe82c4768f05d926f4da3b903cc2`).
+- Foto Fun 00:57 WIB Video Player v4.65 Part 4: sehabis ganti
+  quality semua tombol abu (MUTE/SPEED/QUALITY/MATERIALS).
+- Diagnosis dari kode: showVideoQuality -> buildVideoScreen()
+  membuat tombol polos `new Button` via videoButton() tanpa
+  styling; pewarnaan tema hanya walk applyTheme di refreshTheme
+  yang berjalan SEBELUM layar dinamis dibangun ulang, jadi tombol
+  baru tampil abu bawaan sistem walau aktif.
+- Perbaikan otoritatif: styleDynamicButton() mewarnai tombol
+  langsung saat dibuat (ThemeManager.styleView) — videoButton
+  (Video/Music/Rebuild/GitHub/Boost/So), tombol Speed Video+Music,
+  tombol berkas Rebuild, angka Boost, soSmallButton. Akhir
+  buildRebuildScreen applyTheme lagi sesudah setEnabled (disabled
+  tetap abu, aktif berwarna), pola buildGithubScreen.
+- Uji host: VideoPlayerTest 125 ALL OK (guard recolor baru),
+  MusicPlayerTest 157 ALL OK, TranslationAuditTest 230 ALL OK.
+  Badging 97/4.66, apksigner v2/v3 true, zipalign OK, unzip -t bersih.
+- Batas jujur: belum diuji HP; Fun uji ganti quality lalu tombol
+  Part 4 berwarna lagi + Music/Rebuild/Boost/So.
+
+# PATCH NOTES — Modding Tools v4.65 (SELESAI — So Editor + orientasi video + menu Music XPlayer)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.65.apk` (5.085.287 byte,
+  MD5 `5041fe82c4768f05d926f4da3b903cc2`,
+  SHA-256 `805c3b9ee5bd65ddf2a95345737fe8b1d3d7ad9e9c59fff51ff931670a29c639`,
+  versionCode 96 / 4.65, keystore sama — menimpa v4.64; v4.64 tidak
+  ditimpa MD5 `7c3780b50fda4df062a43c883561906e`).
+- Fun 00:43 WIB + 8 foto + UN Manager 5.32 (com.unmgr.un 2333,
+  26.640.489 byte, MD5 2536bb85a66f6f01cb9d1ceefd8007e5) referensi
+  nama/tampilan/fungsi saja: menu baru Menu Bar "So Editor" + label
+  fungsi. Sesudah buka .so: judul nama .so, undo/redo/save/menu,
+  tab INDEX (offset+fcn/aav, ketuk ke CODE) / CODE (disasm AArch64
+  subset + hex) / HISTORY / SEARCH (Functions, Start a new search,
+  dialog Search content + Search type Code/Immediate value/Symbol
+  name + Case sensitive/Regular expression/Exact match) /
+  CONSTANTS (ANALYZE) / AI (pesan index belum dibangun + INDEX,
+  Ask about this file, menu MCP Server/Conversation history/Model
+  config/Reasoning effort/System prompt/Edit in text editor),
+  menu Filter/Go to line/Go to address/Undo navigation/Save as
+  project, pensil edit byte. Mesin SoEditor.java implementasi
+  SENDIRI parser ELF32/64; AI lokal dari indeks berkas, jujur
+  tanpa server berbayar, tanpa unlock VIP/Premium.
+- Fun 00:49 WIB orientasi video: diagnosis fullscreen selalu
+  SENSOR_LANDSCAPE + wadah aspect selalu landscape + tidak ada
+  onConfigurationChanged. Perbaikan: deteksi orientasi asli video
+  (dimensi sesudah rotasi metadata), fullscreen SENSOR_PORTRAIT
+  untuk video portrait dan SENSOR_LANDSCAPE (kanan/kiri tegak)
+  untuk landscape, wadah aspect = layar sebenarnya,
+  onConfigurationChanged hitung ulang rasio.
+- Fun 00:50 WIB Music Player mirip XPlayer: overlay ☰ Menu Pemutar
+  Lagu Berikutnya/Sebelumnya, Acak, Ulang, Favorit, Riwayat
+  (tercatat tiap lagu diputar, ketuk putar lagi), Daftar Putar,
+  Semua Folder, Latar Belakang Putar. Implementasi sendiri.
+- String 1767 x14 bahasa (So Editor 46 + Music menu 8).
+- Uji host: SoEditorTest 18 ALL OK, TranslationAuditTest 230 ALL OK,
+  VideoPlayerTest 124 OK, MusicPlayerTest 157 OK. Badging 96/4.65,
+  apksigner v2/v3 true, zipalign OK, unzip -t bersih.
+- Batas jujur: belum diuji HP; disasm subset (bukan decompiler
+  penuh), AI lokal terbatas indeks berkas. Fun uji: buka .so,
+  semua tab/dialog/pensil/save; video portrait + landscape
+  kanan/kiri + fullscreen; menu Music ☰.
+
+# PATCH NOTES — Modding Tools v4.64 (SELESAI — Video hitam + fullscreen + menu XPlayer)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.64.apk` (5.040.231 byte,
+  MD5 `7c3780b50fda4df062a43c883561906e`,
+  SHA-256 `ca30469e327f7570cc74e751f19854c45eb575dd2b728f8f4bccde4cc47899c1`,
+  versionCode 95 / 4.64, keystore sama — menimpa v4.63; v4.63 tidak
+  ditimpa MD5 `fa7604e96f589abe69c67f66da2ba5ab`).
+- Foto Fun 00:33 WIB v4.63 masih hitam blank durasi jalan; fullscreen
+  tidak masuk tampilan video layar penuh seperti YouTube.
+- Diagnosis sangat dalam dari urutan addView/background: SurfaceView
+  DAN videoFrame diberi background hitam opaque (surface video di
+  belakang jendela/hole-punch tertutup gambar opaque di atasnya),
+  attachVideoSurface setDisplay berulang tiap surfaceChanged/resize,
+  applyVideoQualitySurface setSizeFromLayout di onPrepared sesudah
+  setDisplay. Overlay/subtitle bukan penutup (overlay bar bawah
+  semi-transparan, subtitle di bawah frame); holder tidak 0.
+- Perbaikan: SurfaceView+frame transparan, setZOrderMediaOverlay(true)
+  (di atas surface latar tema, di bawah overlay kontrol), setDisplay
+  hanya bila holder berubah, fixed size = ukuran video/kualitas pola
+  VideoView sebelum setDisplay+start, tanpa setSizeFromLayout.
+- Fullscreen sungguhan: videoFrame (SurfaceView+overlay) dipindah ke
+  wadah hitam MATCH_PARENT di decor view, landscape+immersive, Back/
+  tombol keluar mengembalikan frame ke kartu asal + portrait.
+- Referensi XPlayer 2.4.8.2 (video.player.videoplayer, 248200,
+  32.085.169 byte, MD5 d4aee256387630afd91230cbcfb659bf): player
+  native FFmpeg (libinxplayer/libinxffm), resource ter-obfuscate;
+  menu/fitur dari string: Semua Folder, Riwayat, Favorit, Daftar
+  Putar, AB Ulangi, Latar Belakang Putar, Kecerahan, Subtitle/AI
+  Subtitle Translation, rotasi. Implementasi SENDIRI, tanpa menyalin
+  kode dan tanpa unlock Premium: menu pemutar overlay (☰) Video
+  Berikutnya/Sebelumnya, Ulangi Video, Kunci/Buka Kunci Layar, Putar
+  Layar, Kecerahan, Favorit, Riwayat — 10 string baru x14 bahasa
+  (total 1713).
+- Uji host: VideoPlayerTest 120 ALL OK (guard surface transparan/
+  media-overlay/setDisplay sekali, fullscreen decor+kembali, menu).
+  Badging 95/4.64, apksigner v2/v3 true, zipalign OK, unzip -t bersih.
+- Batas jujur: belum diuji HP sungguhan; Fun perlu uji gambar tampil
+  tidak hitam, fullscreen landscape + overlay di dalam + keluar,
+  menu pemutar.
+
+
+- File: `~/workspace/your_files/Modding_Tools_v4.63.apk` (5.027.943 byte,
+  MD5 `fa7604e96f589abe69c67f66da2ba5ab`,
+  SHA-256 `c55ef9a3ad2a70fafb0ab8077e31f8fd83aaa9fbe6ad662e8d566765021869ab`,
+  versionCode 94 / 4.63, keystore sama — menimpa v4.62; v4.62 tidak
+  ditimpa MD5 `7efe40985a4f7cb4faa2e09e5a71889e`).
+- Foto Fun 00:24 WIB Video Player v4.62: area hitam besar blank,
+  durasi jalan 00:17/05:43, tidak ada gambar. Perbaikan v4.62 belum
+  terbukti.
+- Diagnosis lebih dalam: jalur TextureView v4.61-v4.62 memakai
+  setTransform rotasi + setDefaultBufferSize(resolusi sumber) di
+  onPrepared saat playback + setSurface berulang + bangun ulang layar
+  tiap refreshTheme/onResume menghancurkan surface. Kombinasi itu
+  paling mungkin membuat decoder tidak mengeluarkan frame ke layar
+  (hitam blank) walau audio/durasi jalan.
+- Perbaikan: sederhanakan ke SurfaceView standar jalur VideoView
+  terbukti — SurfaceHolder.Callback surfaceCreated/Changed ->
+  MediaPlayer.setDisplay(holder), surfaceDestroyed -> setDisplay(null);
+  tanpa transform, tanpa setDefaultBufferSize (kualitas: setFixedSize
+  hanya bila dipilih, Auto setSizeFromLayout); refreshTheme tidak
+  membangun ulang layar video saat player ada. Rasio asli dari layout,
+  overlay skip/fullscreen/PiP + gestur ketuk dua kali tetap.
+- Uji host: VideoPlayerTest 117 ALL OK (guard SurfaceView/setDisplay,
+  tanpa transform/buffer paksa, refreshTheme tidak hancurkan surface).
+  Badging 94/4.63, apksigner v2/v3 true, zipalign OK, unzip -t bersih.
+  Belum diuji HP sungguhan — Fun perlu uji gambar tampil; rotasi
+  metadata 90/270 pada SurfaceView mengikuti decoder perangkat.
+
+# PATCH NOTES — Modding Tools v4.62 (SELESAI — Fix gambar Video Player hilang)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.62.apk` (5.027.943 byte,
+  MD5 `7efe40985a4f7cb4faa2e09e5a71889e`,
+  SHA-256 `9aa9eefd47c75857329b145b2f4ee6e3f46f595683022cf325876efb3d9482fa`,
+  versionCode 93 / 4.62, keystore sama — menimpa v4.61; v4.61 tidak
+  ditimpa MD5 `d47f466dae928503c468b82b26b84c0b`).
+- Foto Fun 00:15 WIB Video Player v4.61: Now playing tampil, video
+  berjalan, tetapi area video putih kosong tidak menampilkan apa pun.
+- Diagnosis: buildVideoScreen() dipanggil ulang tiap refreshTheme
+  (termasuk onResume) dan selalu membuat TextureView BARU, membuang
+  surface MediaPlayer yang sedang jalan; frame video juga baru masuk
+  kartu sesudah overlay dibuat di dalam catch menyeluruh, sehingga
+  kegagalan overlay menghilangkan area video + sisa layar.
+- Perbaikan: TextureView yang sama dipertahankan antar bangun ulang
+  layar (opaque, surface dipasang ulang bila tersedia + di
+  onPrepared, destroyed hanya men-null surface yang sama); frame
+  hitam masuk kartu sebelum overlay (overlay gagal tidak lagi
+  menghilangkan video); tinggi frame mengikuti rasio asli video.
+  Rasio asli tidak gepeng + overlay skip/fullscreen/PiP tetap.
+- Uji host: VideoPlayerTest 116 ALL OK (guard TextureView
+  dipertahankan, frame sebelum overlay, frame hitam tinggi rasio).
+  Badging 93/4.62, apksigner v2/v3 true, zipalign OK, unzip -t
+  bersih. Belum diuji HP sungguhan.
+
+# PATCH NOTES — Modding Tools v4.61 (SELESAI — Video aspect + gestur/overlay YouTube + label Menu Bar + UI rapih)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.61.apk` (5.027.943 byte,
+  MD5 `d47f466dae928503c468b82b26b84c0b`,
+  SHA-256 `49eb65cffd3c0996cc14e1e8fa7717bfc72c2c73302039ad8dc55be52930950f`,
+  versionCode 92 / 4.61, keystore sama — menimpa v4.60; v4.60 tidak
+  ditimpa MD5 `81b80a0bf08145c43f6e82ba799d7321`).
+- Foto Fun 23:50 WIB Video Player v4.60: video gepeng/kecil.
+  Diagnosis: TextureView MATCH_PARENT x 220dp tetap, tanpa
+  OnVideoSizeChanged/transform/rotasi, fullscreen tinggi layar
+  penuh, PiP tetap 16:9 — buffer direntangkan ke view.
+- Perbaikan aspect: lebar mengikuti tampilan, tinggi rasio asli
+  (fitDisplaySize), rotasi metadata dihormati (dimensi tampil +
+  transform TextureView 90/180/270), fullscreen muat utuh
+  landscape, PiP rasio video asli dijepit batas Android, buffer
+  kualitas Auto dikembalikan ke resolusi sumber, thumbnail daftar
+  tidak lagi dipaksa 128x72.
+- Gestur seperti YouTube (implementasi sendiri): ketuk dua kali
+  sisi kiri/kanan Video + album Music mundur/maju durasi skip
+  pengaturan 5-30 detik, indikator lingkaran sisi, hanya saat
+  diputar; tengah video putar/jeda.
+- Overlay kontrol di dalam pemutar (bukan tombol terpisah luar):
+  Video skip/play/fullscreen/PiP, Music skip/play; muncul saat
+  diputar/diketuk, sembunyi sendiri 3 detik saat jalan, tetap
+  tampil saat jeda.
+- Label Menu Bar: 26 item nama fitur tebal + deskripsi singkat
+  fungsi di bawahnya dari string yang sudah diterjemahkan 14
+  bahasa, warna deskripsi tema aktif.
+- Perapihan UI: audit spacing/padding/tombol/kartu — tombol
+  48dp dan kartu 16dp sudah konsisten; drawer padding vertikal
+  10dp + line spacing 1.15, baris daftar video/musik padding
+  12/10dp, overlay sudut membulat. Fungsi benar tidak diubah.
+  Cakupan jujur: perapihan terarah drawer/daftar/overlay +
+  konsistensi yang sudah ada, bukan redesain semua halaman.
+- Uji host ALL OK: VideoPlayerTest 113, MusicPlayerTest 152,
+  TranslationAuditTest 230, PageSectionsTest 83,
+  DownloadCycleTest 18. String tetap 1703x14. Badging 92/4.61,
+  apksigner v2/v3 true, zipalign OK, unzip -t bersih.
+  Belum diuji HP sungguhan.
+
+# PATCH NOTES — Modding Tools v4.60 (SELESAI — Persen GitHub tanpa tanda ~)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.60.apk` (5.023.847 byte,
+  MD5 `81b80a0bf08145c43f6e82ba799d7321`,
+  SHA-256 `0bb0b0ef927702f53b737f2889ce314401548b16e26ee5551c4f78f99ca8c1fd`,
+  versionCode 91 / 4.60, keystore sama — menimpa v4.59; v4.59 tidak
+  ditimpa MD5 `23ebb96e6ee65efc1d44a73c4e082bc1`).
+- Foto Fun 23:39 WIB v4.59 Build Source GitHub: bar "~1.0%",
+  teks "~1% • 4.21M of ~211.00M (estimated)" — tanda ~ terbaca
+  seperti minus -1%.
+- Diagnosis: bukan persen negatif sungguhan (percent/
+  estimatedPercent clamp 0..100/0..99), melainkan penanda
+  perkiraan "~" di TigerLoadingView, DownloadControl.percentLabel,
+  dan string github_download_estimated 14 bahasa.
+- Perbaikan: tanda ~ dihapus dari persen di dalam bar, label
+  persen, dan total di teks bawah bar (14 bahasa); persen tampil
+  bersih "1.0%" / "1% • 4.21M of 211.00M • ... (estimated)".
+  Kata perkiraan/estimated tetap jujur. Audit halaman download
+  lain: penanda ~ hanya di jalur GitHub itu.
+- Uji host ALL OK: DownloadCycleTest 18 (guard string 14 bahasa
+  tanpa ~/- + bar bersih), TigerLoadingTest 123, GithubBuildTest
+  46, TranslationAuditTest 230, HardcodedTextAudit 5,
+  PauseDownloadTest 17, PageSectionsTest 79, UpdateCheckTest 57,
+  OfflineSourceTest 104. String tetap 1703x14. Badging 91/4.60,
+  apksigner v2/v3 true, zipalign OK, unzip -t bersih, resources
+  final github_download_estimated tanpa ~. Belum diuji HP.
+
+# PATCH NOTES — Modding Tools v4.59 (SELESAI — Siklus Pause/Resume/Cancel + persen akurat)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.59.apk` (5.023.847 byte,
+  MD5 `23ebb96e6ee65efc1d44a73c4e082bc1`,
+  SHA-256 `80ccac9d7ea3c98893f0c975d8d68de6e2d4300b67a6b1d4f4517dcbd2e8019b`,
+  versionCode 90 / 4.59, keystore sama — menimpa v4.58; v4.58 tidak
+  ditimpa MD5 `4acb09c464b07883e8ea3331e6110774`).
+- Foto Fun 23:20-23:22 WIB v4.57 GitHub ARMSX2: ~3% 7.62M/~211M,
+  lalu ~0% 458K, lalu bar indeterminate "..." 6.50M total unknown.
+  Siklus Pause->Resume berulang lalu Cancel membuat bar+persen
+  macet; persen -1%/tidak akurat.
+- Diagnosis terbukti: (1) tanpa ID sesi — Resume menghapus flag
+  sebelum thread lama membacanya, penunggu Resume tidak bisa
+  dibatalkan Pause/Cancel berikutnya, callback lama menimpa sesi
+  baru; (2) Cancel saat Pause hanya flag di GitHub/Offline;
+  (3) server menolak Range (codeload 200 chunked) -> Resume reset
+  0%; (4) estimasi total GitHub terhapus tiap Resume -> total
+  unknown + bar menyapu.
+- Perbaikan semua halaman download (Update/Bahan Offline/GitHub):
+  DownloadControl.Session generasi kontrol+sesi, penunggu Resume
+  batal oleh klik berikutnya, callback lama tidak menimpa,
+  Cancel saat Pause langsung bersih UI+parsial, Resume tanpa
+  Range melewati byte lama (skipFully) lanjut persen terakhir,
+  estimasi total per-repo dipertahankan, persen clamp 0..100
+  tidak pernah -1, label desimal di bawah 10% (0.2%/3.6%).
+  String tetap 1703x14.
+- Uji host: DownloadCycleTest 16 (siklus 5x, clamp, label,
+  skipFully), PauseDownloadTest 17, TigerLoadingTest 123,
+  GithubBuildTest 46, UpdateCheckTest 57, OfflineSourceTest 104,
+  TranslationAuditTest 230, HardcodedTextAudit 5, PageSectionsTest
+  79 — ALL OK. Badging 90/4.59, apksigner v2/v3 true, zipalign OK,
+  unzip -t bersih. Belum diuji HP sungguhan — uji siklus
+  Pause/Resume beberapa kali lalu Cancel di 3 halaman.
+
+# PATCH NOTES — Modding Tools v4.58 (SELESAI — Accessibility hanya di Menu Power)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.58.apk` (5.019.751 byte,
+  MD5 `4acb09c464b07883e8ea3331e6110774`,
+  SHA-256 `5cd4819447a649af378363ce822e876e8a85f0dc0b81f7357f6735250ea121a7`,
+  versionCode 89 / 4.58, keystore sama — menimpa v4.57; v4.57 tidak
+  ditimpa MD5 `e8ca4f70f58d0b4c8d6f134766cb3c1d`).
+- Permintaan Fun 23:18 WIB: hapus/sembunyikan Beri Izin Accessibility
+  di Access Permission/halaman apa pun; hanya ada di Menu Power.
+- Audit: item Accessibility ada di PermissionGate.ITEMS (opsional)
+  sehingga tampil di Access Permission DAN ikut remainingGrantable
+  gerbang ketat awal; tombol Menu Power justru mengarah ke Access
+  Permission. Tempat lain: tidak ada (hanya status Power).
+- Perbaikan: item+ID_ACCESSIBILITY+string perm_item_accessibility*
+  (14 bahasa) dihapus, inventaris Access Permission 5 item
+  (2 wajib+2 opsional+1 normal), gerbang awal tidak lagi
+  mewajibkan Accessibility; tombol Beri Izin Aksesibilitas di Menu
+  Power membuka Pengaturan Accessibility sistem langsung
+  (PermissionGate.accessibilitySettingsIntent, fallback Pengaturan).
+  Izin terpusat lain tetap. String 1703x14.
+- Uji host: AccessPermissionTest 48, PermissionGateTest 1364,
+  PowerMenuTest 63, TranslationAuditTest 230, HardcodedTextAudit 5,
+  PageSectionsTest 79, PermSectionTest 114 — ALL OK. Guard:
+  Accessibility tidak di Access Permission/gerbang, hanya Menu Power.
+  Badging 89/4.58, apksigner v2/v3 true, zipalign OK, unzip -t bersih,
+  resources final 0 perm_item_accessibility, power_grant_button ada.
+  Belum diuji HP sungguhan.
+
+# PATCH NOTES — Modding Tools v4.57 (SELESAI — Pause Download seketika di semua halaman)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.57.apk` (5.023.847 byte,
+  MD5 `e8ca4f70f58d0b4c8d6f134766cb3c1d`,
+  SHA-256 `6f14a4401879329e3a44127c1babb4c02cc65a459293b651fdcaec09d544ba5e`,
+  versionCode 88 / 4.57, keystore sama — menimpa v4.56; v4.56 tidak
+  ditimpa MD5 `350ea9181b64c8b3d54290ff2ed127da`).
+- Laporan Fun 17:33 (Update v4.55) + penegasan 17:34: SEMUA tombol
+  Pause Download di SEMUA halaman. Audit menyeluruh: hanya 3 halaman
+  punya Pause/Resume/Cancel download — Update
+  (btnUpdatePauseDownload), Bahan Offline (btnOfflinePause), Build
+  Source GitHub (github_pause programatis). openConnection lain hanya
+  metadata/API kecil (cek rilis, Trees API, translate teks).
+- Diagnosis terbukti dari kode: (1) Jeda hanya menyetel flag +
+  memutus koneksi tunggal pemanggil yang null saat Boost, jadi 8
+  koneksi paralel tetap membaca; UI jeda baru tampil sesudah semua
+  thread join; saveState tiap 64KB dari 8 thread berebut berkas tmp;
+  flag pause GitHub tidak volatile. (2) Resume langsung selesai:
+  parsial Boost dipra-alokasi setLength(total) sehingga
+  part.length()==total selalu dan jalur Update menganggapnya utuh
+  walau berlubang nol; persen awal harimau juga dari panjang itu.
+- Perbaikan: BoostDownload.Control memegang semua koneksi+stream
+  aktif, requestStop() memutus semuanya saat itu juga; buffer 16KB;
+  saveState maks 2x/detik + final; UI jeda langsung di 3 halaman;
+  Resume menunggu thread berhenti lalu lanjut dari persen terakhir;
+  byte nyata dari sidecar (completedBytes/existingBytes/isComplete)
+  di 3 halaman; sidecar ada = Boost dipaksa (parsial berlubang tidak
+  di-append tunggal); 416 GitHub hanya utuh untuk parsial tunggal.
+- Uji host: PauseDownloadTest 17 (audit 3 halaman + sidecar sebagian
+  tidak utuh + requestStop melepas read terblokir 0-1ms; loopback
+  HTTP Java VM terintersep egress jadi jaringan nyata tidak diuji
+  host), UpdateCheckTest 57, OfflineSourceTest 104, GithubBuildTest
+  46, TigerLoadingTest 123, PageSectionsTest 79, TranslationAudit
+  230, HardcodedTextAudit — ALL OK. String tetap 1705x14. Badging
+  88/4.57, apksigner v2/v3 true, zipalign OK, unzip -t bersih.
+  Belum diuji HP sungguhan.
+
+# PATCH NOTES — Modding Tools v4.56 (SELESAI — Persen bar GitHub seperti Update + gerak harimau mengikuti persen/kecepatan + reset Cancel)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.56.apk` (5.019.751 byte,
+  MD5 `350ea9181b64c8b3d54290ff2ed127da`,
+  SHA-256 `5a69997104a85d96d6302a1afdbc6d26abd988fb19194e7d18105f8e4ee68cad`,
+  versionCode 87 / 4.56, keystore sama — menimpa v4.55; v4.55 tidak
+  ditimpa MD5 `d3292630d83cb49fa71cac7136fdf627`).
+- Diagnosis persen "..." (foto Fun 17:18): codeload zip chunked tanpa
+  Content-Length/Range (terbukti HEAD+Range 200 chunked) -> indeterminate.
+  Perbaikan: total dicari dulu (probe Range/Content-Length), bila tidak ada
+  estimasi jujur Trees API (jumlah blob x 0,55), persen "~42%" di dalam bar
+  bergerak seperti Update, dibatasi 99% sampai selesai, teks ~persen •
+  terunduh dari ~total • kecepatan (perkiraan), string baru x14 total 1705.
+- Gerak harimau (Fun 17:22-17:23): posisi kaki persis tepi isian = persen
+  (margin 56dp, tanpa clamp), gerak halus mengejar persen, kecepatan
+  langkah sebanding laju persen (cepat=cepat, 0,1%->1% pelan=pelan,
+  pause/tanpa progress=berhenti), bukan animasi waktu tetap. Audit 3 bar
+  harimau (GitHub/Update/Bahan Offline, view sama).
+- Cancel (foto Fun 17:25): progress/bar/teks direset konsisten, Download
+  aktif berwarna, Pause/Resume/Cancel sesuai keadaan, warna refresh tema.
+- Uji host: TigerLoadingTest 123, GithubBuildTest 46, TranslationAuditTest
+  230, HardcodedTextAudit, PageSectionsTest 79 ALL OK. ThemeAuditTest tidak
+  jalan di classpath host (ThemeManager Android) — tidak diklaim.
+  apksigner v2/v3 true, unzip -t bersih. Belum diuji HP.
+
+# PATCH NOTES — Modding Tools v4.55 (SELESAI — Harimau utuh + progress GitHub + bahan Offline berbab + Edit Full/Basic + VIEW Storage + batal install senyap)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.55.apk` (5.015.655 byte,
+  MD5 `d3292630d83cb49fa71cac7136fdf627`,
+  SHA-256 `2a53aba8386ad5d2675cd09f2b5ce295759d497cc698cfdc321b014b51fc0397`,
+  86/4.55 keystore sama menimpa v4.54; v4.54 tidak ditimpa).
+- Diagnosis harimau terpotong (foto 16:26): view GitHub 56dp, geometri
+  harimau butuh ~97dp di atas bar. Fix tinggi minimum 116dp onMeasure,
+  XML Update/Offline 116dp, GitHub 116dp, skala 1.15x, clamp ekor/kepala,
+  outline badan/kepala. Audit 3 halaman bar harimau.
+- Diagnosis progress 0% (foto 16:28-16:30): codeload tanpa Content-Length/
+  Range, total=-1, callback hanya bila total>0. Fix progress selalu:
+  persen+ukuran+kecepatan bila total diketahui; ukuran+kecepatan+bar
+  indeterminate bila tidak. Probe Content-Length 200. Pause/Resume/Cancel tetap.
+- Repo/branch kosong lagi sesudah halaman ditinggalkan/keluar (koreksi
+  16:34, bukan persistensi); contoh valid XDiaoXuanX/Modding-Tools + main.
+- Bahan compile GitHub pindah Offline Material bab Bahan Compile GitHub;
+  katalog 20 berbab Compile/Video/Music/Umum; GitHub hanya petunjuk +
+  status siap; compile membaca folder Offline yang sama, migrasi lama,
+  android.jar diekstrak sesudah unduh Offline. Aturan tetap bahan offline
+  baru masuk Offline Material.
+- Pensil Edit Manifest Entries: Edit Full = teks XML bebas (MP Manager
+  referensi), Edit Basic = form atribut (pemetaan final 16:57).
+- VIEW Storage tetap Storage penjelajah arsip, bukan APK Editor.
+- Batal install pengguna (ABORTED/User rejected) tanpa toast/log gagal;
+  gagal sungguhan/storage/incompatible tetap tampil.
+- String total 1704 x14. Uji host relevan ALL OK: TigerLoadingTest 97,
+  PageSectionsTest 79, OfflineSourceTest 104, GithubBuildTest 46,
+  TranslationAuditTest 230, HardcodedTextAudit, ThemeAuditTest 39,
+  UpdateCheckTest 57, InstallConfirmTest, StorageLongPressTest 66.
+  Regresi penuh paralel tidak selesai (suite berat timeout CPU/memori);
+  jangan klaim 86/86. Badging 86/4.55, apksigner v2/v3 true,
+  zipalign OK, unzip -t OK. Belum diuji HP.
+
 # PATCH NOTES — Modding Tools v4.54 (SELESAI — Bagian Halaman Panjang + Boost Tetap + Fix GitHub)
 
 ## v4.54 — sisa pembagian halaman panjang (aturan Fun 2026-12-12 11:06 WIB)
