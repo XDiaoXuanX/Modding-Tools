@@ -6245,3 +6245,38 @@ tampilan tidak fullscreen seperti VirusTotal.
   di atas tidak menutupi tampilan, tombol unggah hanya satu),
   ulangi VirusTotal; Batalkan/Sembunyikan/Keluar, fullscreen,
   Lihat Hasil Hash tetap bekerja.
+
+## v5.54 — Perbaikan CI layout app/src/main (2026-12-14)
+- CI gagal FileNotFoundError SlideEffectView.java dan
+  BuildInfo terbaca v4.91: build.sh masih membaca layout
+  lama root (src/res/assets/jni-src/AndroidManifest.xml)
+  lewat symlink lokal, padahal source sejak v5.48 kanonik
+  di app/src/main. Di ZIP/repo symlink hilang atau sisa
+  layout lama menimpa.
+- build.sh kini hanya membaca path kanonik app/src/main
+  (java/res/assets/jni/stubs/manifest), app/libs, dan
+  app/proguard-rules.pro; preflight mewajibkan
+  SlideEffectView.java/Kx.java/kx.c; versionCode/
+  versionName + nama OUT_APK diturunkan dari manifest
+  kanonik (tidak hardcoded); staging build/obf disalin
+  dari path kanonik. KEYSTORE_PASSWORD dari CI dipakai
+  untuk signing, JAVA_HOME dipakai untuk jni.h.
+- build.yml menambah guard layout kanonik sesudah decrypt:
+  manifest + SlideEffectView + kx.c wajib ada, lalu sisa
+  layout lama root dibersihkan hanya di checkout CI.
+- encrypt-sources.sh/encrypt-java.sh menolak sisa layout
+  lama; update-repo-modding-tools.sh memverifikasi ZIP
+  kanonik (termasuk SlideEffectView + versi manifest)
+  sebelum menghapus daftar tertutup sisa layout lama,
+  lalu enkripsi dan cek 0 plaintext/0 layout lama.
+- Simulasi ZIP bersih tanpa symlink root/keystore:
+  build CI-style signer baru SELESAI, BuildInfo v5.54
+  (185), badging 185/5.54, zipalign OK, 35 entri,
+  apksigner v2+v3 true. Simulasi repo lama v4.91:
+  update script menghapus layout lama, mengenkripsi
+  source kanonik, commit+push ke origin simulasi OK;
+  clone terenkripsi didekripsi 273 berkas dan guard
+  workflow membersihkan sisa lama yang disuntikkan lagi.
+- Versi aplikasi tidak naik (tetap 185/5.54); APK resmi
+  v5.54 tidak diganti. Signer CI tetap beda dari resmi
+  kecuali secret keystore asli dipasang.

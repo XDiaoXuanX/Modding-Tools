@@ -1,10 +1,20 @@
 #!/bin/bash
-# Enkripsi semua file .java di repo ini -> .java.enc (AES-256-CBC, PBKDF2).
-# Jalankan dari folder clone repo di Termux:  bash encrypt-java.sh
+# Cadangan: enkripsi semua file .java -> .java.enc (AES-256-CBC, PBKDF2).
+# Paket utama memakai encrypt-sources.sh (mengenkripsi .java/.xml/.sh/.jar/.c/.pro).
+# Jalankan dari folder clone repo struktur app/src/main di Termux.
 # Kata sandi HARUS sama persis dengan secret SOURCE_KEY di GitHub.
 set -e
-if [ ! -f AndroidManifest.xml ]; then
-  echo "Jalankan script ini dari folder clone repo (ada AndroidManifest.xml). Batal."
+if [ ! -f app/src/main/AndroidManifest.xml ] && [ ! -f app/src/main/AndroidManifest.xml.enc ]; then
+  echo "Jalankan script ini dari folder clone repo struktur app/src/main. Batal."
+  exit 1
+fi
+LEGACY=""
+for legacy in src res assets jni-src stub-src decoy-src prot-stub-src prot-pairip-src prot-obfuscator-src prot-jiagu-src libs test AndroidManifest.xml proguard-rules.pro; do
+  if [ -e "$legacy" ] || [ -L "$legacy" ]; then LEGACY="$LEGACY $legacy"; fi
+done
+if [ -n "$LEGACY" ]; then
+  echo "Sisa layout lama masih ada:$LEGACY"
+  echo "Jalankan update-repo-modding-tools.sh versi terbaru untuk membersihkannya dengan aman. Batal."
   exit 1
 fi
 while true; do
@@ -12,7 +22,6 @@ while true; do
   read -s KEY; echo
   printf "Ulangi kata sandi: "
   read -s KEY2; echo
-  # Buang spasi/CR tak sengaja di ujung (sering dari keyboard HP/tempel)
   KEY=$(printf '%s' "$KEY" | sed 's/[[:space:]]*$//')
   KEY2=$(printf '%s' "$KEY2" | sed 's/[[:space:]]*$//')
   if [ "$KEY" = "$KEY2" ]; then break; fi
@@ -24,6 +33,6 @@ while IFS= read -r -d '' f; do
   openssl enc -aes-256-cbc -pbkdf2 -salt -pass pass:"$KEY" -in "$f" -out "$f.enc"
   rm "$f"
   COUNT=$((COUNT+1))
-done < <(find . -name '*.java' -not -path './build/*' -not -path './.git/*' -print0)
+done < <(find . -name '*.java' -not -path './build/*' -not -path './.git/*' -not -path './.github/*' -not -path './releases-archive/*' -print0)
 echo "Selesai: $COUNT file .java dienkripsi menjadi .java.enc"
 echo "Lanjut: git add -A && git commit -m 'Encrypt Java sources' && git push"
