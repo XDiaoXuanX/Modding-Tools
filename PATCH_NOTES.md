@@ -6280,3 +6280,24 @@ tampilan tidak fullscreen seperti VirusTotal.
 - Versi aplikasi tidak naik (tetap 185/5.54); APK resmi
   v5.54 tidak diganti. Signer CI tetap beda dari resmi
   kecuali secret keystore asli dipasang.
+
+## v5.54 — Perbaikan CI R8 class major 69 (2026-12-14)
+- CI gagal di R8: Unsupported class file major version 69
+  (AdRemover$1.class). setup-java sudah JDK17, tetapi
+  build.sh memaksa JAVA/JAVAC=/usr/bin/* sehingga javac
+  runner Java 25 yang dipakai, menghasilkan class major
+  69 yang ditolak R8 8.3.37 (maks major 61/Java 17).
+- build.sh kini memilih JAVA_HOME (CI) lebih dulu, lalu
+  JDK17 lokal tools, /usr/bin terakhir; semua 6 panggilan
+  javac dipin -source 17 -target 17; guard sesudah javac
+  utama gagal cepat bila ada class major >61.
+- build.yml menambah Verify JDK 17 pin + Pin build.sh to
+  JDK 17 (sed checkout CI) supaya build.sh lama hasil
+  decrypt pun memakai JAVA_HOME. Ini yang bisa langsung
+  dipush konektor; build.sh di repo terenkripsi dan
+  SOURCE_KEY hanya di Termux Fun.
+- Simulasi ZIP bersih signer CI baru: JDK 17.0.21.1,
+  BuildInfo v5.54 (185), Class major guard OK <=61,
+  R8 lolos, build SELESAI, apksigner v2+v3 true.
+- Versi aplikasi tidak naik (tetap 185/5.54); APK resmi
+  v5.54 tidak diganti.
