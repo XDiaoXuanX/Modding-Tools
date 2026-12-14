@@ -43,6 +43,28 @@ jobs:
           done < <(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' -o -name '*.c.enc' -o -name '*.pro.enc' \) -not -path './build/*' -print0)
           echo "Decrypted $COUNT source files."
 
+      # Canonical Android layout guard + legacy cleanup (CI checkout only).
+      # Old root layout (src/res/assets/jni-src/...) must never shadow
+      # app/src/main again: it caused missing SlideEffectView.java and a
+      # stale BuildInfo version. Delete known legacy paths only after the
+      # canonical manifest + SlideEffectView are proven present.
+      - name: Verify canonical source layout
+        run: |
+          test -f app/src/main/AndroidManifest.xml || { echo "::error::app/src/main/AndroidManifest.xml hilang; ZIP/repo belum memakai struktur baru."; exit 1; }
+          test -f app/src/main/java/com/moddingtools/patcher/SlideEffectView.java || { echo "::error::SlideEffectView.java hilang dari app/src/main/java."; exit 1; }
+          test -f app/src/main/jni/kx.c || { echo "::error::app/src/main/jni/kx.c hilang."; exit 1; }
+          grep -q 'APP_MAIN="app/src/main"' build.sh || { echo "::error::build.sh belum versi layout kanonik app/src/main."; exit 1; }
+          for legacy in src res assets jni-src stub-src decoy-src prot-stub-src prot-pairip-src prot-obfuscator-src prot-jiagu-src libs test AndroidManifest.xml proguard-rules.pro; do
+            if [ -e "$legacy" ] || [ -L "$legacy" ]; then
+              echo "Menghapus sisa layout lama dari checkout CI: $legacy"
+              rm -rf -- "$legacy"
+            fi
+          done
+          VN=$(grep -o 'android:versionName="[^"]*"' app/src/main/AndroidManifest.xml | head -1 | cut -d'"' -f2)
+          VC=$(grep -o 'android:versionCode="[^"]*"' app/src/main/AndroidManifest.xml | head -1 | cut -d'"' -f2)
+          test -n "$VN" && test -n "$VC" || { echo "::error::versionName/versionCode tidak terbaca dari manifest kanonik."; exit 1; }
+          echo "Layout kanonik OK: Modding Tools v$VN ($VC)"
+
       - name: Setup JDK 17
         uses: actions/setup-java@v5
         with:
