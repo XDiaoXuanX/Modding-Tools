@@ -71,6 +71,36 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # R8 8.3.37 rejects class file major >61. The runner's
+      # /usr/bin/javac can be a newer JDK (Java 25 = major 69), so
+      # build.sh must use JAVA_HOME from setup-java, never /usr/bin.
+      - name: Verify JDK 17 pin
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME"
+          "$JAVA_HOME/bin/java" -version
+          "$JAVA_HOME/bin/javac" -version
+          "$JAVA_HOME/bin/javac" -version 2>&1 | grep -Eq 'javac 17(\.|$)' || {
+            echo "::error::javac JAVA_HOME bukan 17; R8 8.3.37 akan menolak class major >61."
+            exit 1
+          }
+
+      # build.sh lama memaksa JAVA/JAVAC=/usr/bin/* (runner Java 25,
+      # class major 69) menimpa setup-java 17. Arahkan ke JAVA_HOME
+      # dan pin -source/-target 17 di checkout CI ini saja; source
+      # ZIP terbaru sudah memuat pin yang sama secara permanen.
+      - name: Pin build.sh to JDK 17
+        run: |
+          sed -i \
+            -e 's|^JAVA=/usr/bin/java$|JAVA="$JAVA_HOME/bin/java"|' \
+            -e 's|^JAVAC=/usr/bin/javac$|JAVAC="$JAVA_HOME/bin/javac"|' \
+            -e 's|export PATH="$HOME/workspace/tools/jdk17/jdk-17.0.21.1+2/bin:/usr/bin:$PATH"|export PATH="$JAVA_HOME/bin:$PATH"|' \
+            build.sh
+          grep -q 'JAVA_HOME/bin/javac' build.sh || {
+            echo "::error::Pin JDK17 build.sh gagal."
+            exit 1
+          }
+          echo "build.sh dipin ke JDK17 JAVA_HOME"
+
       - name: Install Android SDK packages
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
