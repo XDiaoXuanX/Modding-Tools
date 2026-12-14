@@ -1,0 +1,3 @@
+// Layout standar Android. Build resmi/CI tetap build.sh supaya
+// pipeline proteksi (samarkan q0-qc, integritas, native libkx,
+// enkripsi source) tidak berubah.

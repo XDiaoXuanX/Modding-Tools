@@ -1,34 +1,30 @@
-# Modding Tools — IL2CPP Patcher
+# Modding Tools
 
-Aplikasi Android untuk modding game/aplikasi: patch offset fitur di `libil2cpp.so` + `global-metadata.dat`, editor DEX/APK/XML, protector (R8, FakeDex, Pairip buatan sendiri, Obfuscator, OLLVM strip, Smob, Jiagu), Tool Lain, Editor APK, APK Extractor, Anti-Split, Transfer Cepat, Penyimpanan, dan lainnya.
+Aplikasi Android Java murni (tanpa AndroidX/Kotlin).
 
-- Package: `com.moddingtools.patcher`
-- Bahasa antarmuka: 14 bahasa
-- Murni Java, tanpa AndroidX. Build manual (tanpa Gradle): lihat `build.sh`
-- Riwayat perubahan lengkap: `PATCH_NOTES.md`
-- Pembuat: XFunX
+## Struktur repo (standar Android)
 
-## Catatan build
+- `app/src/main/java/` — source Java utama
+- `app/src/main/res/` — resource + 14 bahasa
+- `app/src/main/assets/` — aset aplikasi
+- `app/src/main/AndroidManifest.xml` — manifest
+- `app/src/main/jni/` — native CryptoCore (`kx.c`)
+- `app/src/main/stubs/` — stub Protect/decoy
+- `app/src/test/java/` — tes host/guard
+- `app/libs/` — jar lokal (smali/dexlib2 dll.)
+- `app/proguard-rules.pro` — aturan R8
+- `settings.gradle`, `build.gradle`, `app/build.gradle` — layout
+  proyek Android standar untuk IDE
 
-- Butuh Android SDK build-tools + `android.jar`, R8, dan JDK 17 (jalur diatur di `build.sh`).
-- Pustaka di `libs/` (dexlib2/baksmali/smali dan kawan-kawan) diperlukan saat build.
-- Keystore tanda tangan tidak disertakan. `build.sh` membuat keystore baru bila belum ada; kata sandinya diambil dari variabel lingkungan `KEYSTORE_PASSWORD`.
-- `DexKey.java` dan `BuildInfo.java` dibuat otomatis oleh `build.sh` setiap build.
+Symlink di root (`src`, `res`, `assets`, `AndroidManifest.xml`,
+`jni-src`, `test`, dll.) adalah jembatan kompatibilitas untuk
+`build.sh`, tes lama, dan script enkripsi; sumber kanonik tetap
+di `app/src/main/...`.
 
-## Build di GitHub Actions
+## Build
 
-Workflow `.github/workflows/build.yml` membangun APK secara otomatis setiap
-push ke `main`, atau manual lewat tab **Actions → Build APK → Run workflow**.
-Hasilnya langsung diterbitkan ke **Releases** (tag mengikuti versi,
-mis. `v4.28`) sebagai aset APK — build ulang versi yang sama mengganti
-asetnya.
-
-Catatan tanda tangan:
-
-- Tanpa secret, workflow membuat keystore sementara dan menyesuaikan sidik
-  jari `SignatureCheck` — APK bisa dijalankan, tetapi harus diinstall bersih
-  (uninstall versi lama dulu) karena tanda tangannya berbeda setiap build.
-- Agar APK hasil Actions bisa menimpa install yang sudah ada, tambahkan
-  secret repo (Settings → Secrets and variables → Actions):
-  - `PATCHER_KEYSTORE_BASE64` — isi `patcher.keystore` dalam base64
-  - `KEYSTORE_PASSWORD` — kata sandi keystore tersebut
+Build resmi dan CI memakai `bash build.sh` (aapt2/javac/R8/
+zipalign/apksigner) supaya pipeline proteksi, penyamaran nama,
+integritas APK, dan native `libkx.so` persis sama. Source di repo
+GitHub tersimpan terenkripsi `.enc`; workflow mendekripsi dengan
+secret `SOURCE_KEY`, lalu menjalankan `build.sh` yang sama.

@@ -1,3 +1,296 @@
+# PATCH NOTES — Modding Tools v5.35 (SELESAI — penghalang edit posisi tombol dihilangkan + panel sembunyi/muncul)
+
+- File: `~/workspace/your_files/Modding_Tools_v5.35.apk` (4.295.122 byte,
+  MD5 `b6b9301166f7baa92c5a8adb0b4c59b6`,
+  SHA-256 `ad79c94565474a7401199206022cdfc1c4e06a1befd21afff2bb43796dae8319`,
+  versionCode 166 / 5.35, keystore SAMA menimpa v5.34;
+  v5.34 MD5 `bf477670f8dcd5149072c4ce1e2854b5` tidak tertimpa).
+- Fun 00:05 WIB foto: saat mau ubah posisi letak tombol seperti
+  ada yang menghalangi; hilangkan penghalang itu, dan bar Video
+  Player Settings bisa disembunyikan/dimunculkan supaya edit
+  leluasa tanpa halangan saat bar tidak ada.
+- Akar penghalang terbukti dari foto + kode: (1) tombol adalah
+  anak deretan di bar bawah, clip parent (bar/deretan/frame)
+  memotong tombol yang diseret keluar bar — di foto tombol
+  kunci terpilih hanya separuh terlihat terpotong tepi bar;
+  (2) sentuhan di luar batas bar bawah tidak pernah sampai ke
+  tombol, jadi tombol yang sudah dipindah ke tengah/atas tidak
+  bisa diambil/diseret lagi; (3) bingkai putus-putus area edit
+  + panel besar di atas menutupi area tombol.
+- Perbaikan: clipChildren/clipToPadding dimatikan di bar,
+  deretan tombol, dan frame video (tombol custom tampil utuh
+  di mana pun posisinya); bingkai putus-putus DIHAPUS; lapisan
+  sentuh transparan sepenuh frame selama edit (elevasi 18, di
+  bawah bar 22/panel 24) hit-test posisi nyata tombol
+  (termasuk translasi) lalu seret + jepit dalam frame + simpan
+  offset — tombol di posisi mana pun bisa diambil lagi;
+  subtitle overlay disembunyikan selama edit dan kembali
+  sesudahnya; fokus edit tetap (gestur video ditelan lapisan).
+- Bar panel sembunyi/muncul: tombol kecil pojok kanan atas
+  (elevasi 26, label Sembunyikan Panel/Tampilkan Panel 14
+  bahasa, tema aksen) menyembunyikan/memunculkan panel kapan
+  pun; panel juga AUTO-SEMBUNYI begitu tombol mulai diseret
+  (kedua jalur seret: tombol langsung + lapisan), jadi area
+  edit leluasa tanpa halangan; ketuk Tampilkan Panel untuk
+  atur ukuran/gambar/Selesai. Petunjuk edit diperbarui 14
+  bahasa. String 2089x14 (2 baru).
+- Tes host ALL OK: V535Test 24, V534Test 15, V533Test 55,
+  TranslationAuditTest 289, SectionSelectorTest 170,
+  PageResetTest 140, LanguageRefreshTest 64,
+  HardcodedTextAuditTest 5. Badging 166/5.35, apksigner v2/v3
+  true, zipalign OK, 35 entri, string Sembunyikan/Tampilkan
+  Panel terbukti di resources.arsc final, plaintext
+  virustotal.com 0 di dex/arsc. Belum diuji HP: install
+  menimpa v5.34, putar video > Player Menu > Video Player
+  Settings > Edit Posisi di Fullscreen, seret tombol jauh ke
+  tengah/atas (harus utuh, panel auto-sembunyi), ambil lagi
+  tombol di posisi barunya, ketuk Tampilkan Panel > Selesai.
+
+# PATCH NOTES — Modding Tools v5.34 (SELESAI — Video Player Settings ke Player Menu + tombol edit tidak hilang + panel kecil)
+
+- File: `~/workspace/your_files/Modding_Tools_v5.34.apk` (4.291.026 byte,
+  MD5 `bf477670f8dcd5149072c4ce1e2854b5`,
+  SHA-256 `e481981ff72846e85887e7a7cb5501b1eca3f2e6b63f72cea17319ee8dbe9434`,
+  versionCode 165 / 5.34, keystore SAMA menimpa v5.33;
+  v5.33 MD5 `a621bfde7edd5ee21edafc7dd870071b` tidak tertimpa).
+- Fun 23:50 WIB: Video Player Settings DIPINDAH dari Menu Bar
+  (drawer) ke Player Menu Video — item drawer + listener +
+  penanda aktif drawer dihapus dari layout/kode (0 kemunculan
+  drawerItemVideoSettings di dex final). Di Player Menu grid
+  ubin terakhir "Video Player Settings" dengan GAMBAR khusus
+  tombol fitur ini (bingkai layar + tombol-tombol kecil + panah
+  pindah empat arah, digambar sendiri, warna tema); ketuk ubin
+  keluar fullscreen/edit dulu lalu membuka halaman pengaturan
+  yang sama (berbagian terpilih, reset, 14 bahasa, tema, auto
+  detect layar).
+- Tombol tiba-tiba menghilang/sembunyi saat mau diubah
+  posisinya (foto Fun: panel edit tampil, deretan tombol +
+  seek hilang) diperbaiki — akar terbukti: startVideoButtonEdit
+  masuk fullscreen SEBELUM mode edit aktif, setVideoFullscreen
+  menjadwalkan auto-hide overlay 3 detik saat video jalan, dan
+  cabang edit showPlayerOverlay hanya membatalkan animasi,
+  bukan callback terjadwal, jadi bar tombol hilang sendiri.
+  Perbaikan: mode edit aktif dulu sebelum fullscreen; cabang
+  edit membatalkan semua callback bar; runnable sembunyi
+  abort bila mode edit; bar tombol elevasi 22 di atas bingkai
+  pandu (20) di bawah panel (24) + dipastikan tampil penuh.
+- Tambahan Fun: bar/panel Video Player Settings foto
+  diperkecil — padding 10/6dp, judul 14sp, petunjuk 11sp,
+  tombol panel 11sp tinggi 36dp, lebar panel dijepit margin
+  samping 14% lebar layar (min 12dp, auto detect layar)
+  supaya tidak menutupi area tombol yang diubah.
+- String tetap 2087x14 bahasa, tema mengikuti.
+- Tes host ALL OK: V534Test 15, V533Test 55,
+  TranslationAuditTest 289, SectionSelectorTest 170,
+  PageResetTest 140, LanguageRefreshTest 64,
+  HardcodedTextAuditTest 5. Badging 165/5.34, apksigner
+  v2/v3 true, zipalign OK, 35 entri, vpsettings terbukti di
+  classes.dex final, plaintext virustotal.com 0. Belum
+  diuji HP: install menimpa v5.33, Menu Bar (Video Player
+  Settings harus TIDAK ada), putar video > Player Menu >
+  ubin Video Player Settings berikon, Edit Posisi di
+  Fullscreen (tombol harus tetap tampil >3 detik, seret
+  posisi, panel kecil di atas).
+
+# PATCH NOTES — Modding Tools v5.33 (SELESAI — Video Player Settings custom tombol + Player Menu grid + T-Rex CCTV izin)
+
+- File: `~/workspace/your_files/Modding_Tools_v5.33.apk` (4.291.026 byte,
+  MD5 `a621bfde7edd5ee21edafc7dd870071b`,
+  SHA-256 `6a3df3674291876af341478408a9e9d0dc69d2bed21e81d360709b3e5d0b751d`,
+  versionCode 164 / 5.33, keystore SAMA menimpa v5.32;
+  v5.32 MD5 `6bf4a8587c7a05df70648b1b192e725e` tidak tertimpa).
+- Fun 23:16 WIB menu Menu Bar baru **Video Player Settings**
+  (label fungsi, 14 bahasa, tema, auto detect layar, berbagian
+  terpilih, reset halaman): custom posisi TIAP tombol fullscreen
+  (lock/prev/play/next/PiP/CC/menu/fullscreen) manual seret di
+  pratinjau maupun langsung di fullscreen; ukuran gambar tombol
+  28-84dp per tombol; ganti/reset gambar tiap tombol sendiri
+  (PNG internal maks 512px); toggle custom (mati = deretan
+  bawaan, simpanan tidak dihapus); reset posisi. Posisi offset
+  pecahan frame menyesuaikan ukuran layar HP.
+- Edit di fullscreen: video DIJEDA sampai edit selesai (lanjut
+  lagi bila tadi jalan, Back/Selesai), fokus hanya tata letak —
+  seek dimatikan, gestur permukaan ditelan, klik tombol jadi
+  seret/pilih, overlay tidak auto-hide. Panel edit + bingkai
+  putus-putus area seret + tombol terpilih berbingkai aksen.
+- Fun 23:24 WIB tampilan tata letak seperti 2 foto (mirip,
+  implementasi sendiri): pratinjau seperti layar fullscreen —
+  bar atas judul, tanda play tengah, garis pandu, bar seek hijau
+  + durasi di atas deretan tombol, tombol terpilih disorot.
+- Fun 23:20 WIB Player Menu Video + Music tampilan grid ikon
+  tombol/fitur/fungsi seperti 4 foto contoh XPlayer
+  (implementasi + ikon gambar sendiri, fungsi/urutan sama,
+  item aktif berbingkai aksen, lebar dialog auto detect layar).
+- Fun 23:29-23:34 WIB T-Rex (dino = T-Rex, bukan lain) gerak
+  CCTV di halaman izin: kepala/mata memantau tiap pencet/klik/
+  tahan/geser + cincin lensa + REC berkedip (cepat saat ditahan),
+  diam menyapu pelan. Pertama buka dino berjalan menghampiri
+  izin pertama yang belum aktif, kepala + tangan + panah
+  menunjuk tombol izin itu (bagian halamannya dibuka); izin
+  selesai = bahagia (mata melengkung, senyum, pipi merona,
+  lompat kecil) dan dino kembali ke posisi awal slide bar;
+  semua akses lalu slide digeser = bahagia; memaksa lanjut
+  tanpa akses = marah/kesal (alis miring, cemberut, urat marah,
+  uap, badan bergetar) dan slide kembali ke kiri, gerbang tetap
+  tidak lanjut sebelum semua akses diberikan.
+- 26 string baru x14 bahasa: 2087 string. Layar 25.
+- Tes host ALL OK: V533Test 56, SectionSelectorTest 170,
+  PageResetTest 140, TranslationAuditTest 289,
+  LanguageRefreshTest 64, HardcodedTextAuditTest 5.
+  apksigner v2/v3 true, zipalign OK, 35 entri, badging 164/5.33,
+  marker Video Player Settings ada di resources.arsc final,
+  endpoint sensitif tidak plaintext di dex. Belum diuji HP.
+- Uji HP: install menimpa v5.32; Menu Bar > Video Player
+  Settings seret tombol pratinjau, ubah ukuran, ganti gambar;
+  putar video > Edit Posisi di Fullscreen (video jeda, seret
+  tiap tombol, Selesai video lanjut); Player Menu Video/Music
+  grid ikon; halaman izin pertama T-Rex menghampiri + menunjuk
+  izin, paksa slide tanpa akses marah, semua izin bahagia
+  kembali awal slide lalu geser bahagia.
+
+# PATCH NOTES — Modding Tools v4.97 (SELESAI — semua halaman smooth/lancar)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.97.apk` (3.975.634 byte,
+  MD5 `874f67698cc6f4305cb5a187d2a04f72`,
+  SHA-256 `1a9b54ebae8bc311d70b9cfc2767644cca08cbc93d7cec151bec770110148a4b`,
+  versionCode 128 / 4.97, keystore SAMA menimpa v4.96;
+  v4.96 MD5 `bc58b2f7348256ba4e3810e49d856949` tidak tertimpa).
+- Fun 09:00 WIB Video+Music lalu diperluas semua halaman smooth.
+  Tick progres 500ms hanya setText/setProgress saat berubah;
+  cue subtitle + lirik binary search; sampul musik decode
+  tersampel ~256px + recycle bitmap asal; thumbnail video
+  recycle frame asal; format tanggal sekali per render daftar;
+  hardwareAccelerated aplikasi; setter TigerLoadingView hanya
+  invalidate saat nilai berubah. Perilaku tidak diubah, tanpa
+  string baru (1876 x14), tema tetap.
+- Tes host ALL OK: TranslationAuditTest 238, SectionSelectorTest
+  162. apksigner v2/v3 true. Belum diuji HP.
+
+# PATCH NOTES — Modding Tools v4.95 (SELESAI — Kelola Daftar Pemindaian Player Menu)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.95.apk` (3.975.634 byte,
+  MD5 `cea41ae128e2175c91a8dc19e4c7b07c`,
+  SHA-256 `1406da3e79bed3d1463eff5dbaddb298bff789103c77e56e7bb95566e98126ef`,
+  versionCode 126 / 4.95, keystore SAMA menimpa v4.94;
+  v4.94 MD5 `b6a09d1679c5311e31abca74801c5e7e` tidak tertimpa).
+- Fun 08:35 WIB 2 foto Kelola Daftar Pemindaian tab VIDEO/MUSIK.
+  Music Player All Folder diganti nama fitur ini; Video Player
+  ditambahkan nama fitur sama di Player Menu. Dialog tab
+  VIDEO/MUSIK, tab Video berisi Kenali file tersembunyi +
+  Mengenali .nomedia (toggle, deskripsi sama foto), daftar
+  folder hasil pindai dengan Sembunyikan/Tampilkan (folder
+  tersembunyi dicoret, Tampilkan aksen tema). Implementasi
+  sendiri ScanList.Options dipakai scan Video/Music: folder
+  disembunyikan dikeluarkan, toggle mati melewati file/folder
+  titik dan folder .nomedia. Pilihan tersimpan prefs scan_list.
+- 8 string baru x14 bahasa: 1876 string. Tema dialog aktif.
+- Tes host ALL OK: TranslationAuditTest 236, SectionSelectorTest
+  162. apksigner v2/v3 true, 35 entri. Belum diuji HP.
+
+# PATCH NOTES — Modding Tools v4.94 (SELESAI — Equalizer sinkron + Music latar notifikasi media)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.94.apk` (3.967.442 byte,
+  MD5 `b6a09d1679c5311e31abca74801c5e7e`,
+  SHA-256 `384a59e26b88720f3cb2f9969c531f20b1b74047b979a530f80ce270f9a22bee`,
+  versionCode 125 / versionName 4.94, keystore SAMA — menimpa v4.93;
+  v4.93 MD5 `19c64d5b584cc475eef1290656722d20` tidak tertimpa).
+- Fun 2026-12-13 08:18 WIB foto Player Menu Music: label
+  Equalizer/Bass Loudness, tombol Equalizer/Bass Flat. Akar:
+  tombol btnEq variabel lokal, handler hanya memperbarui label;
+  buildMusicScreen membangun ulang halaman, bukan dialog Player
+  Menu yang sedang terbuka. Perbaikan: tombol jadi field
+  btnMusicEq + refreshMusicEqUi() menyinkronkan label+tombol
+  dari preset aktif (indeks preset dijepit aman).
+- Saudara pola sama disapu: Sleep Timer Music (btnMusicSleep +
+  refreshMusicSleepUi, termasuk saat timer habis), Kualitas
+  Video (btnVideoQuality + refreshVideoQualityUi), label Speed
+  Video ikut diperbarui saat tombol speed diklik.
+- Fun 08:20 WIB: Music Player bisa putar di latar belakang /
+  panel notifikasi seperti foto, contoh XPlayer implementasi
+  sendiri. Putar latar + notifikasi kini bawaan aktif untuk
+  pemasangan baru (checkbox tetap bisa dimatikan); notifikasi
+  memakai MediaSession + Notification.MediaStyle (judul,
+  sampul, durasi/posisi, prev/play-pause/next tampil ringkas),
+  ketuk notifikasi membuka aplikasi, geser hapus menghentikan.
+  Tanpa string baru: 1868 string x14 bahasa, tema tetap.
+- Tes host ALL OK: TranslationAuditTest 235 (guard sinkron
+  label+tombol + panel media + pin 125/4.94),
+  SectionSelectorTest 162. Badging 125/4.94, apksigner v2/v3
+  true, zipalign OK, unzip bersih, 35 entri.
+- Belum diuji HP: install menimpa v4.93; Player Menu Music
+  ganti preset Equalizer (label+tombol sama), Sleep Timer dan
+  Kualitas Video sama; putar lagu lalu ke Beranda/layar lain,
+  panel notifikasi media prev/play/next berfungsi.
+
+# PATCH NOTES — Modding Tools v4.93 (SELESAI — Access Permission gerbang awal rapi pemilih bagian)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.93.apk` (3.963.346 byte,
+  MD5 `19c64d5b584cc475eef1290656722d20`,
+  SHA-256 `246db9ee1c6696b76b04b82dae02fda92a2b7563e487e13fd5505b2251662c80`,
+  versionCode 124 / versionName 4.93, keystore SAMA — menimpa v4.92;
+  v4.92 MD5 `9cc33233b9c723137a4a25caaf5dd2a3` tidak tertimpa).
+- Fun 2026-12-13 08:08 WIB foto Access Permissions Part 1/2/3
+  menumpuk; penegasan: yang dimaksud bagian pertama buka aplikasi
+  (gerbang izin awal sebelum Splash), bukan pas sudah di Beranda.
+  Halaman gerbang dirapikan seperti halaman lain: pemilih bagian
+  mendatar Bagian 1 Wajib / Bagian 2 Opsional / Bagian 3 Normal,
+  hanya bagian terpilih tampil, bagian lain GONE, tidak menumpuk.
+  Navigasi gulir lama (scrollPermGateTo) diganti pemilih.
+- Gerbang ketat tetap aman: judul/deskripsi/catatan App info +
+  pemilih selalu tampil; status sisa izin (tvPermGateNote) dan
+  tombol Lanjut selalu terlihat di bawah bagian terpilih, Lanjut
+  tetap nonaktif sampai semua izin yang bisa diberikan diberikan.
+  Tiap gerbang dibuka mulai Bagian 1 (reset); kembali dari
+  pengaturan sistem tidak melompat bagian. Tombol terpilih aksen
+  tema aktif, ikut refresh bahasa/tema. Tanpa string baru:
+  1868 string x14 bahasa tetap.
+- Tes host ALL OK: SectionSelectorTest 162 (guard gerbang awal
+  pemilih + status/Lanjut di bawah + pin 124/4.93),
+  PermissionGateTest 1508, PageResetTest 119,
+  TranslationAuditTest 233. Badging 124/4.93, apksigner v2/v3
+  true, zipalign OK, unzip bersih, 35 entri, id bagian gerbang
+  terbukti di resources final.
+- Belum diuji HP: install menimpa v4.92; buka aplikasi/gerbang
+  izin awal, ganti Bagian 1/2/3 (hanya terpilih tampil), beri
+  izin wajib + opsional dari bagiannya, status sisa + Lanjut
+  selalu terlihat, Lanjut aktif sesudah semua diberikan.
+
+# PATCH NOTES — Modding Tools v4.92 (SELESAI — Hapus Versi Lama sesudah Install Now)
+
+- File: `~/workspace/your_files/Modding_Tools_v4.92.apk` (3.963.346 byte,
+  MD5 `9cc33233b9c723137a4a25caaf5dd2a3`,
+  SHA-256 `cbcd6e45dd79a494f64e6f435e753fb0ea17ae92eff4756e95484a039074c842`,
+  versionCode 123 / versionName 4.92, keystore SAMA — menimpa v4.91;
+  v4.91 MD5 `2426f30836bcb7c430db50450e7fb836` tidak tertimpa).
+- Fitur Hapus Versi Lama (Fun 2026-12-13 07:59-08:00 WIB, foto
+  Update v4.87 unduh v4.91 signer beda): BUKAN tombol di sebelah
+  tulisan Save/Install Now. Sesudah klik Install Now dan signer
+  berkas terdeteksi beda dari aplikasi terpasang
+  (updateSignerMismatch dari verifyDownloadedUpdate), muncul
+  dialog Hapus Versi Lama + tulisan tambahan versi lama harus
+  dihapus dahulu baru lanjut Install Now, pilihan Save/Batal.
+- Konfirmasi aman: dialog kedua memperingatkan data aplikasi
+  hilang. Salinan versi baru disimpan dahulu ke folder publik
+  Modding Tools (berkas di data aplikasi ikut terhapus saat
+  uninstall; bila simpan gagal, uninstall tidak dibuka), lalu
+  layar hapus sistem ACTION_DELETE untuk paket sendiri dibuka.
+  Sesudah versi lama terhapus, user membuka berkas tersimpan
+  untuk install versi baru — aplikasi yang sudah terhapus tidak
+  bisa melanjutkan install sendiri (batas jujur Android).
+- Dialog selesai unduh juga memuat tulisan tambahan yang sama
+  bila signer beda. Reset halaman Update membersihkan flag.
+- 4 string baru x14 bahasa (1868 string), tema dialog aktif,
+  aturan bagian/reset tidak berubah.
+- Tes host: TranslationAuditTest 232 ALL OK (guard baru Hapus
+  Versi Lama + bukan tombol layout + pin 123/4.92),
+  SectionSelectorTest 143 ALL OK, PageResetTest 119 ALL OK.
+  Badging 123/4.92, apksigner v2/v3 true, zipalign OK, unzip
+  bersih, 35 entri, string baru terbukti di resources final.
+- Belum diuji HP: install menimpa v4.91; uji alur signer beda
+  (unduh rilis CI signer generate) klik Install Now -> dialog
+  Hapus Versi Lama -> konfirmasi -> tersimpan + layar hapus
+  sistem -> hapus -> buka berkas tersimpan -> install baru.
+
 # PATCH NOTES — Modding Tools v4.91 (SELESAI — About/Other Credit rapi + Update Setting di App Update)
 
 - File: `~/workspace/your_files/Modding_Tools_v4.91.apk` (3.955.154 byte,
@@ -4718,3 +5011,1237 @@ Sumber uji: APK asli MBS 1.0.9 (`~/workspace/mbs-work/orig/base.apk` +
 
 - Tidak ada bypass lisensi / PairIP, bypass anti-cheat, bypass anti-tamper,
   atau bypass signature-check game. Ini hanya patch nilai IL2CPP offline.
+
+## v4.96 (127) — Manage Scan List lacak folder internal/eksternal
+- Akar: dialog hanya menampilkan folder dari item yang sudah terpindai dan akar scan hanya penyimpanan utama, jadi tab Video kosong dan SD tidak terlacak.
+- ScanList.collectFolders memindai isi file music/video di akar internal + SD/eksternal terpasang; folder berisi file itu tampil Sembunyikan/Tampilkan. Scan daftar Video/Music memakai akar yang sama, kedalaman 6, dedupe video.
+- Tanpa string baru (1876x14), tema tetap. Belum diuji HP.
+
+## v4.98 (129) — Manage Scan List di bawah Refresh + tombol tidak abu
+- Fun 09:12 WIB: Manage Scan List Video/Music dipindah dari Player Menu ke tombol di bawah baris Refresh pada kartu daftar (tab VIDEO/MUSIK tetap sama); entri Player Menu dihapus, indeks menu Music disesuaikan.
+- Fun 09:13 WIB: beberapa tombol Video/Music berubah abu-abu tidak biru — restylePlayerButtons mewarnai ulang semua tombol aktif pohon Video/Music + dialog Part 3/4 dari tema aktif sesudah bangun ulang.
+- Tanpa string baru (1876x14), tema tetap. Tes host TranslationAuditTest 240 + SectionSelectorTest 162 ALL OK. Belum diuji HP.
+- Fun 09:16 WIB: halaman pertama buka aplikasi selalu tampil, lanjut ke halaman selanjutnya melalui Continue (aktif sesudah semua izin diberikan), tidak langsung melewati walau izin sudah lengkap.
+
+## v4.99 (130) — Boost Scan Manage Scan List + Menu Bar
+- Fun 09:29 WIB: fitur baru Boost Scan di Manage Scan List di bawah Recognize .nomedia, seperti Recognize (judul+deskripsi+switch), mempercepat scan folder/berkas Video/Music; atur manual 1-8 jalur paralel (angka 1-8, tersimpan, bawaan aktif set 4).
+- Mesin ScanList.collectFiles memecah folder ke 1-8 jalur paralel; dipakai scan daftar Video, Music, dan daftar folder Manage Scan List (folder disembunyikan tetap terlacak untuk Tampilkan). Boost mati/set 1 = pemindaian tunggal.
+- Menu Boost Scan ditambah di Menu Bar (drawer, label fungsi di bawah nama) membuka halaman Boost Scan berbagian Pengaturan/Info, pemilih bagian hanya terpilih, reset halaman, tema/bahasa mengikuti; izin tetap terpusat Access Permission.
+- 14 string baru x14 bahasa (1890x14). Tes host TranslationAuditTest 242 + SectionSelectorTest 164 + PageResetTest 124 ALL OK; uji fungsional host BoostScan 1/4/8 jalur hasil sama. Belum diuji HP.
+
+## v5.00 (131) — Boost Scan digabung Refresh List Video/Music
+- Fun 09:41 WIB: Boost Scan juga digabungkan dengan fitur Refresh List Video/Music.
+- Tombol Refresh List Video/Music menampilkan set Boost Scan aktif (mis. x4) dan labelnya diperbarui saat switch/angka 1-8 diubah; Boost mati kembali label Refresh biasa.
+- Refresh memakai jalur paralel manual 1-8 yang sama untuk scan berkas dan metadata/thumbnail Video serta metadata/sampul Music (sebelumnya metadata berurutan); generasi Refresh mencegah hasil lama menimpa hasil baru.
+- Tanpa string baru (1890x14), tema tetap. Belum diuji HP.
+
+## v5.01 (132) — Daftar Video/Music tampil progresif, tidak delay/lelet
+- Fun 09:52 WIB: Video List delay/lelet muncul (0 videos) termasuk Music walau Refresh diklik.
+- Akar: (1) akar scan tumpang tindih (penyimpanan utama + Movies/DCIM/Download di dalamnya + akar sama mediaStorageRoots) dipindai 2-3x tanpa dedupe; (2) UI hanya diperbarui sesudah scan + metadata/thumbnail 200 video / metadata+sampul 300 lagu selesai; (3) 300/500 baris dibangun sekaligus di UI thread.
+- Perbaikan: ScanList dedupe folder terunjungi + berkas per jalur, tugas paralel threads*24, cek ekstensi sebelum stat; daftar tampil segera sesudah scan berkas (status Memuat saat Refresh diklik), metadata/thumbnail/sampul menyusul bertahap ter-throttle; cache metadata+thumbnail/sampul antar-Refresh; render baris bertahap 40 per potongan; sampul decode 128px.
+- Fun 09:54 WIB: folder yang di-hide tidak menghilang dari Manage Scan List; Hide/Show tetap muncul, folder hide cukup dicoret saja (baris + tombol Show tetap tampil). Akar eksplisit Movies/DCIM/Download yang di-hide kini benar-benar tidak dipindai (termasuk turunannya), folder tersembunyi tetap terlacak untuk Show.
+- Tanpa string baru (1890x14), tema tetap. Tes host TranslationAuditTest 244 + SectionSelectorTest 164 + PageResetTest 124 + ScanListV501Test fungsional ALL OK. Belum diuji HP.
+
+## v5.02 (133) — Boost App di Menu Bar, level 1-8 semua halaman
+- Fun 09:59 WIB: menu baru Boost App di Menu Bar, mempercepat Modding Tools supaya lancar/ringan, boost 1-8 manual, label fungsi drawer, halaman berbagian Pengaturan/Info (pemilih hanya terpilih), reset saat ditinggalkan, tema + 14 bahasa, izin tetap terpusat Access Permission.
+- Fungsi nyata aman (BoostApp.java): level mengatur pekerja latar aplikasi (scan folder/berkas + metadata/thumbnail/sampul Refresh, digabung dengan Boost Scan ambil lebih besar dibatasi 1-8) dan potongan render baris daftar Video/Music (level rendah potongan kecil UI ringan, level tinggi potongan besar); tombol Boost Sekarang merapikan cache gambar/metadata di memori + petunjuk GC. Kecepatan akhir mengikuti CPU/penyimpanan perangkat.
+- Penegasan Fun: berlaku semua halaman/fitur/fungsi lain + fitur baru masa mendatang (guard test: pekerja latar/render fitur baru wajib BoostApp.combinedWorkers/renderChunk).
+- Catatan Fun: pilih level disarankan sesuai perangkat supaya tidak kendala saat Boost App aktif (teks hint 14 bahasa).
+- Auto detect perangkat: rekomendasi level dari core CPU + RAM total + low-RAM (ActivityManager), tampil di halaman + tombol Pakai Rekomendasi; belum diatur manual = level rekomendasi perangkat.
+- 17 string baru x14 bahasa (1907x14). Tes host TranslationAuditTest 245 + SectionSelectorTest 165 + PageResetTest 129 ALL OK. Belum diuji HP.
+
+## v5.03 (134) — Peringatan khusus level Boost App di atas rekomendasi
+- Fun 10:12 WIB: buat peringatan khusus misal pakai level lebih dari rekomendasi, efeknya apa dan apa yang terjadi pada Modding Tools.
+- Dialog konfirmasi bertema sebelum menerapkan level di atas rekomendasi perangkat (confirmBoostAppLevel): menyebut level dipilih vs rekomendasi, efek jujur (pekerja latar + potongan render lebih banyak sekaligus; CPU/RAM/baterai/panas lebih terbebani; Modding Tools bisa lebih lambat/patah-patah/tidak responsif sesaat terutama scan/Refresh; bukan selalu lebih cepat). Pilihan: Tetap Pakai / Pakai Rekomendasi / Batal (batal = level tidak berubah). Level <= rekomendasi langsung tersimpan tanpa dialog.
+- 3 string baru x14 bahasa (1910x14). Tes host TranslationAuditTest 246 + SectionSelectorTest 165 + PageResetTest 129 ALL OK. Belum diuji HP.
+
+## v5.04 (135) — Tema terbaca semua halaman/menu/fitur
+- Fun 10:26 WIB foto Choose Theme Gelap: label radio/checkbox hitam di atas latar gelap tidak terbaca. Akar: tema aplikasi selalu Light, latar dialog diwarnai permukaan gelap manual, tetapi label RadioButton/CheckBox bawaan sistem hitam persis sama dengan accentText tema Gelap (0xFF000000) sehingga isThemeColor menganggapnya sudah bertema dan melewatkannya.
+- Perbaikan ThemeManager: warna teks dialog dinilai KONTRAS WCAG terhadap permukaan dialog / latar berwarna miliknya sendiri (dialogTextReadable/isReadableOn/readableOn), bukan keanggotaan daftar warna tema; yang tidak terbaca diwarnai teks utama tema, nonaktif teks redup, tint radio/checkbox/switch + SeekBar + EditText/Spinner aksen tema. Berlaku semua dialog/menu/halaman + fitur masa depan.
+- styleView halaman: CompoundButton (CheckBox/RadioButton/Switch) dicek sebelum Button (sebelumnya radio/switch halaman jadi tombol aksen), SeekBar tint aksen (sebelumnya warna Light sistem).
+- Saudara pola sama: 11 dialog langsung new AlertDialog.Builder tanpa helper bertema (Dex2c help/konfirmasi, SO Protect konfirmasi, DETEKSI CLASS, DETEKSI FILE.SO, So Editor menu/filter/go/search/edit/AI) diubah lewat showThemedDialog/showThemedListDialog/showThemedMultiChoiceDialog baru (baris checkbox dibangun bertema, tetap terbaca saat digulir); tidak ada lagi setItems/setMultiChoiceItems sistem.
+- Warna custom yang tidak terbaca di atas permukaan/aksennya diperbaiki otomatis hitam/putih paling kontras (getCurrent), supaya tidak terulang di masa mendatang.
+- Tanpa string baru (1910x14). Tes host ThemeAuditTest 54 + TranslationAuditTest 247 + SectionSelectorTest 165 + PageResetTest 129 ALL OK. Belum diuji HP.
+
+## v5.05 (136) — ChatHub AI Menu Bar
+- Fun 10:34 WIB: menu baru ChatHub AI di Menu Bar (label fungsi), chat + cari info + fungsi lain seperti Muse AI, diperluas edit/buat gambar/video; implementasi sendiri mirip Muse AI/Claude AI.
+- Tanpa API key berbayar: mesin lokal ChatHub (sapaan/bantuan/waktu/hitung/ringkasan ekstraktif) + cari info sumber web publik DuckDuckGo/Wikipedia, endpoint terenkripsi Kx terikat signer (plaintext terbukti tidak ada di classes.dex/classes2.dex/resources.arsc final), sumber ditampilkan. Batas jujur: bukan model AI besar, jawaban bisa keliru.
+- Berbagian Chat/Cari Info/Gambar/Video hanya terpilih tampil, reset halaman saat ditinggalkan, tema/bahasa mengikuti, izin internet terpusat PermissionGate + Boost Download (dua sumber paralel sesuai set) di halaman internet.
+- Gambar: buat prosedural lokal dari deskripsi (gradien/bentuk/teks), pilih gambar, filter, putar 90, balik mendatar, potong persegi, tambah teks, simpan PNG folder Modding Tools.
+- Video: buat animasi prosedural lokal MP4 640x360 3 detik, pilih video, simpan bingkai, potong detik, tanpa suara, ambil suara saja (salin trek MP4 tanpa render ulang).
+- 45 string baru x14 bahasa (1955x14). Tes host TranslationAuditTest 248 + SectionSelectorTest 168 + PageResetTest 134 + ThemeAuditTest 54 + ChatHubTest fungsional ALL OK. Belum diuji HP.
+
+
+## v5.06 — Status ChatHub AI + Log paling bawah (Fun 2026-12-13 10:47 WIB)
+- Akar status atas kosong: SCREEN_CHATHUB=23 tetapi ScreenStatus.SCREEN_COUNT masih 23, jadi status layar ChatHub di luar rentang. Diperbaiki ke 24; status siap ChatHub tampil dan berubah saat aktivitas.
+- Log ditambahkan paling bawah halaman ChatHub AI, selalu di bawah bagian terpilih, scroll internal seperti log layar lain, reset bersih saat halaman ditinggalkan.
+- Kartu Hasil menampilkan gambar/video hasil (bisa diputar) di atas Log; 1 string baru x14 bahasa, 1956 string, tema mengikuti.
+- Chat web diperbaiki: kata tanya dibersihkan (apa itu DuckStation -> DuckStation), fallback Wikipedia Indonesia + kueri asli, hasil dicatat di Log.
+
+## v5.07 (138) — ChatHub AI lancar/responsif (Fun 11:07 WIB)
+- Foto Fun: Processing lama, Log hasil 0. Akar: timeout 8 detik, sumber berurutan/fallback sampai 3x, baca respons tanpa batas, buat gambar 1024 di UI thread, video 640x360 15fps.
+- Optimasi: DuckDuckGo + Wikipedia EN + Wikipedia ID paralel sekaligus batas total ~4 detik, timeout connect 2,5 dtk/read 3,5 dtk, gzip, baca maks 256KB, cache hasil 10 menit maks 32 kueri, kata perintah dibersihkan (carikan aku/berikan web), sapaan good morning lokal.
+- Gambar dibuat di latar 768px, pilih gambar decode tersampel, video prosedural 480x270 12fps bitrate lebih ringan. Tanpa string baru (1956x14), tema tetap.
+- Sumber contoh Fun: deepseek-ai/deepseek-harness, lisensi MIT terverifikasi; implementasi ChatHub sendiri, kode tidak disalin.
+- Fitur contoh DeepSeek Harness: perintah lokal /tools, /plan <tujuan>, /session di ChatHub (konsep sesi/tools/rencana, implementasi sendiri).
+- Tampilan contoh harness: baris tombol /tools /session /plan di bagian Chat.
+
+## v5.08 (139) — Respon ChatHub AI responsif streaming (Fun 11:22 WIB)
+- Foto Fun v5.07: respon AI masih lelet/lambat. Akar: (1) jawaban menunggu SEMUA sumber web sampai batas 4 detik walau satu sumber sudah menjawab (join berurutan); (2) tiap kirim/jawab membangun ulang seluruh halaman ChatHub (4 kartu + Hasil + Log); (3) timeout connect/read masih 2,5/3,5 detik, baca respons 256KB.
+- Perbaikan: streaming progresif — hasil sumber pertama langsung tampil di Chat dan Cari Info, hasil gabungan menyusul menggantikannya; batas total 3 detik, timeout connect 1,5 dtk/read 2,5 dtk, baca maks 128KB, cache tetap.
+- Update UI cepat: riwayat chat, Log, dan hasil Cari Info diperbarui langsung pada TextView-nya (refreshChatHubChatUi), tanpa bangun ulang halaman; jawaban lokal instan (sapaan/apa kabar/ok/hitung/ringkas/tools/plan/session).
+- Tanpa string baru (1956x14), tema tetap.
+- Tambahan Fun: hasil gambar Naruto tidak muncul hanya abstrak. Subjek kini digambar besar di tengah dari kata kunci: Naruto (rambut pirang runcing, ikat kepala biru pelat logam lambang pusaran, mata biru, kumis pipi, jaket oranye kerah biru), kucing, anjing, orang/anime. Batas jujur: ilustrasi vektor lokal, bukan model AI gambar; teks deskripsi kecil di bawah.
+
+## v5.09 (140) — Crash putar Video/Music sesudah Refresh Boost level 8 (Fun 11:42 WIB)
+- Laporan Fun: Refresh Boost level 8, klik 1 Video/Music yang muncul, Modding Tools macet lalu crash/keluar sendiri; sebelumnya aman.
+- Akar terkuat dari kode: loadVideoMetadata memakai getFrameAtTime resolusi penuh (frame 4K ~33MB) di 8 jalur paralel Boost, cache thumbnail/sampul tak terbatas (200+300 bitmap), render level 8 90 baris/potongan, metadata Refresh tetap berjalan saat item diklik sehingga decoder playback bersaing dengan 8 retriever -> OOM/ANR. Music updateMusicMeta juga decode sampul penuh tanpa sampel; HashMap cache diakses lintas thread.
+- Perbaikan: frame diskalakan retriever getScaledFrameAtTime 128x72 (API 27+; API lama hanya <=1080p), gerbang maks 2 decode frame/sampul bersamaan, cache bitmap dibatasi 80 entri ConcurrentHashMap, sampul Music decode tersampel, klik putar membatalkan metadata Refresh sisa (generasi naik), renderChunk diturunkan.
+- Cek boost tiap level 1-8 (host): scan 1..8; metadata 1,2,2,3,3,4,4,4; render 16,20,24,28,32,36,40,44.
+- Tanpa string baru (1956x14), tema tetap. Tes host ALL OK: TranslationAuditTest 253, SectionSelectorTest 168, PageResetTest 134, BoostCheck level 1-8. Badging 140/5.09, apksigner v2/v3 true, zipalign OK, unzip bersih. Belum diuji HP.
+
+## v5.10 (141) — Crash Refresh Boost8 klik Video/Music masih terjadi (Fun 11:50 WIB)
+- Laporan Fun: sesudah v5.09 masih crash/keluar sendiri kasus sama (Refresh Boost level 8, klik 1 Video/Music, macet lalu crash).
+- Diagnosis lebih dalam: gerbang v5.09 hanya menutupi decode frame/sampul, sedangkan setDataSource/extractMetadata/getEmbeddedPicture 4 MediaMetadataRetriever tetap hidup bersamaan bersaing dengan decoder playback; scan 8 jalur tidak bisa dibatalkan dan tetap menghabiskan IO sesudah klik; render baris bertahap (44/16ms) tetap membangun baris sesudah klik karena generasi render tidak dinaikkan; callback MediaPlayer lama bisa menyentuh UI player baru; thread scan tanpa catch (uncaught = crash); cache metadata tak terbatas.
+- Perbaikan fail-safe: gerbang 1 retriever fair FIFO untuk SELURUH siklus retriever (metadata Video/Music, sampul lagu diputar, rotasi video) + generasi dicek sesudah antre sehingga tugas sisa melewati dirinya tanpa membuka decoder; klik putar membatalkan scan (ScanList.Options.cancelled dicek di collectFiles/collectInto), menghentikan render bertahap, dan playback menunggu retriever sisa selesai maks 2 detik sebelum prepareAsync (generasi playback: klik beruntun hanya terakhir jalan); metadata/rotasi/subtitle/lirik dipindah sesudah start; pekerja metadata maks 2, render maks 28/potongan; snapshot daftar aman lintas thread; cache metadata dibatasi 600; thread scan catch Throwable; callback player lama dijaga identitas mp; largeHeap di manifest.
+- Cek boost tiap level 1-8 (host): scan 1..8; metadata 1,2,2,2,2,2,2,2; render 14,16,18,20,22,24,26,28; scan terbatalkan hasil 0 seketika.
+- Tanpa string baru (1956x14), tema tetap. Tes host ALL OK: TranslationAuditTest 253, SectionSelectorTest 168, PageResetTest 134, BoostCheckV510. Badging 141/5.10, apksigner v2/v3 true, zipalign OK, unzip bersih, 35 entri. Belum diuji HP.
+
+## v5.11 (142) — ChatHub AI dihapus seluruhnya (Fun 12:01 WIB)
+- Permintaan Fun: hapus halaman, fitur, dan lainnya ChatBox/ChatHub AI.
+- Dihapus seluruhnya: item menu ChatHub AI di Menu Bar/drawer, halaman ChatHub AI (Chat/Cari Info/Gambar/Video + Hasil + Log), mesin lokal ChatHub.java, blok kode halaman di MainActivity (termasuk picker gambar/video khusus ChatHub), endpoint web terenkripsi Kx (CHAT_DDG/CHAT_WIKI + chatDuckPrefix/chatWikiPrefix), 46 string chathub_* x14 bahasa (1956 -> 1910x14), layout scrollChatHub/drawerItemChatHub.
+- Layar lain tidak rusak: jumlah layar kembali 23 (SCREEN 0..22), ScreenStatus/PageReset SCREEN_COUNT 23, PageSections tanpa ChatHubAI (22 halaman wajib pemilih bagian), status per layar + reset halaman + pemilih bagian tetap untuk semua layar tersisa. Guard tes baru memastikan ChatHub tidak ada lagi di kode/layout/string/endpoint.
+- Tes host ALL OK: TranslationAuditTest 249, SectionSelectorTest 166, PageResetTest 129. Badging 142/5.11, apksigner v2/v3 true, zipalign OK, 35 entri, 0 kemunculan chathub di classes.dex/classes2.dex/resources.arsc final. Belum diuji HP.
+
+## v5.12 (143) — Audit detail Video/Music Player, anti-crash + smooth (Fun 12:10 WIB)
+- Permintaan Fun: cek secara detail dan perbaiki halaman Video Player dan Music Player penyebab crash/keluar sendiri, optimalkan semua fitur/fungsi supaya lebih lancar dan smooth.
+- Temuan audit jalur tersisa sesudah v5.09/v5.10: (1) latar tema video+suara tetap jalan bersamaan dengan Video/Music Player (decoder+audio dobel bersaing dengan decoder pemutar dan retriever); (2) Video dan Music bisa jalan bersamaan; (3) rotasi video/meta lagu (MediaMetadataRetriever) dibuka tepat saat prepareAsync; (4) sort daftar stat berkas pada tiap perbandingan + kunci sort (durasi/artis) berubah dari thread metadata di tengah sort (jank + risiko crash kontrak TimSort), sort spinner menyortir daftar hidup yang diganti thread scan; (5) Refresh beruntun menjalankan dua scan+metadata bersamaan; (6) berkas subtitle/lirik/kamus dibaca tanpa batas (OOM bila raksasa/salah pilih biner), kamus translate dibaca ulang dari penyimpanan tiap tick 500ms saat realtime; (7) render daftar per ketikan pencarian; tick progress jalan selamanya walau jeda/selesai; (8) player error ditinggalkan di state error (toggle start invalid), hasil rotasi/meta basi bisa menimpa item baru, akses antrean/adjacent tanpa batas snapshot, prefs preset EQ/repeat/volume/kualitas rusak bisa crash array.
+- Perbaikan: latar tema jeda selama Video/Music jalan dan lanjut lagi sesudah jeda/selesai/error; hanya satu pemutar aktif (putar Video menjeda Music dan sebaliknya); rotasi/meta/subtitle/lirik ditunda 1,2 detik sesudah start + dicek generasi/item sama; stat ukuran/tanggal item di-cache sekali, kunci sort disalin + tie-breaker, sort spinner dari snapshot; Refresh baru membatalkan scan lama; baca teks player dibatasi 4MB (kamus 1MB, online 256KB), cue maks 20000 + ASS terurut untuk binary search, lirik maks 10000, kamus di-cache berdasar jalur+ukuran+mtime, translate online berhenti sesudah 3 gagal beruntun lalu offline; debounce pencarian 180ms; tick hanya saat jalan; player error/gagal prepare dilepas supaya toggle memutar ulang; batas antrean/adjacent snapshot; clamp prefs.
+- Tanpa string baru (1910x14), tema tetap. Tes host ALL OK: TranslationAuditTest 250, SectionSelectorTest 166, PageResetTest 129, PlayerV512Test fungsional (sort 300 item, cap+urut cue, cap lirik). Badging 143/5.12, apksigner v2/v3 true, zipalign OK, 35 entri. Belum diuji HP.
+
+## v5.13 (144) — Freeze/crash klik putar Video/Music masih terjadi (Fun 12:22 WIB)
+- Laporan Fun: sesudah v5.12 masih freeze lalu crash/keluar sendiri saat pilih 1 Video/Music mau diputar.
+- Diagnosis jalur klik->playback paling dalam: pekerjaan yang bisa memblokir masih di UI thread — setDataSource(jalur/Uri) membuka berkas sinkron, stop()+release() player lama dan pause() pemutar lain bisa menggantung mengikuti decoder, dan klik dari daftar membiarkan daftar ratusan baris tetap tampil sehingga tiap perubahan status/progres ikut layout daftar; metadata Refresh juga masih membuka retriever untuk 200 video/300 lagu.
+- Perbaikan fail-safe sederhana: sumber dibuka di latar (ParcelFileDescriptor, fallback jalur/Uri), player lama dilepas dan pemutar lain dijeda di latar sebelum player baru dibuat di UI, tunggu retriever sisa dipersingkat 2 detik -> 800ms, klik putar langsung pindah ke bagian Pemutar (daftar GONE, tidak ikut layout), metadata Refresh dibatasi 60 video/80 lagu.
+- Catatan crash: breadcrumb langkah playback terakhir (playback_last.txt) + handler MtApplication menulis crash_log.txt (internal + folder publik Modding Tools, stack trace terbatas) dan aplikasi memberi tahu sekali saat dibuka lagi (1 string baru x14 bahasa, 1911x14) supaya crash berikutnya bisa ditelusuri persis langkahnya.
+- Cek boost tiap level 1-8 (host): scan 1..8; metadata 1,2,2,2,2,2,2,2; render 14,16,18,20,22,24,26,28.
+- Tes host ALL OK: TranslationAuditTest 251, SectionSelectorTest 166, PageResetTest 129, BoostCheckV513. Badging 144/5.13, apksigner v2/v3 true, zipalign OK, 35 entri. Belum diuji HP.
+
+## v5.14 (145) — Tahan sisi mundur/maju + tahan Skip/Previous pilih durasi (Fun 12:38 WIB)
+- Permintaan Fun: saat putar Video, tekan/tahan sisi kiri untuk mundur dan kanan untuk maju; tahan fitur Skip/Previous memunculkan pilihan durasi skip 5-30 detik; Skip/Previous di Music sama.
+- Video: tahan sisi kiri/kanan permukaan video (mulai sesudah 350ms supaya ketuk/ketuk-dua-kali lama tetap jalan, parent scroll tidak merebut sentuhan) mengulang skip sebesar durasi terpilih tiap 600ms selama ditahan, indikator « Xs / Xs » tampil; lepas/batal berhenti dan tidak dihitung ketuk. Berlaku hanya saat video jalan dan tidak terkunci. Music sama di sisi sampul album.
+- Tahan tombol Skip/Previous (« Xs) maupun Skip maju (Xs ») di overlay Video dan Music membuka dialog daftar bertema pilihan durasi 5,6,...,30 detik dengan pilihan aktif ditandai; memilih langsung menerapkan ke label tombol, slider Pengaturan Putar, dan tersimpan di prefs masing-masing pemutar. Ketuk biasa tombol tetap skip seperti sebelumnya; slider lama tetap ada dan kini memakai jalur terapkan yang sama.
+- Instruksi halaman Video/Music diperbarui menyebut cara tahan; 1 string baru player_skip_option_seconds x14 bahasa (1912x14), tema dialog mengikuti tema aktif.
+- Tes host ALL OK: TranslationAuditTest 252 (guard v5.14 + pin 145/5.14), SectionSelectorTest 166, PageResetTest 129. Badging 145/5.14, apksigner v2/v3 true, zipalign OK, 35 entri. Belum diuji HP.
+
+## v5.15 (146) — Verifikasi tahan «10S/10S» + Video Player lebih lebar (Fun 12:51 WIB)
+- Klarifikasi Fun dari foto v5.13: yang dimaksud tombol « 10S dan 10S » yang dilingkari — kalau ditahan muncul pilihan menu durasi seperti yang sudah dibuat; tampilan Video Player dibuat lebih lebar karena di foto masih terlihat kecil.
+- Verifikasi v5.14: attachSkipLongClick memang terpasang persis di btnVideoSkipBack (« Xs) dan btnVideoSkipForward (Xs ») overlay Video, plus btnMusicSkipBack/Forward di Music; tahan membuka showSkipDurationDialog pilihan 5-30 detik bertema, ketuk biasa tetap skip, PressAnim tidak menelan event (return false) sehingga long-click tidak terhalang. Tidak ada perubahan jalur tahan di v5.15 selain guard tes yang menegaskan kedua tombol itu.
+- Lebih lebar: padding akar layar Video 12dp -> 6dp kiri/kanan (bawah tetap 192dp), kartu Bagian 1 Pemutar padding kiri/kanan 16dp -> 0 sehingga frame video selebar kartu (total hilang 28dp/sisi -> 6dp/sisi, frame ~44dp lebih lebar); judul kartu + now playing diberi indent 16dp, seekbar + baris Pick diberi margin 12dp supaya tidak menempel tepi; placeholder/fallback lebar frame widthPixels-64dp -> -12dp, applyVideoAspect tetap mengikuti lebar parent sebenarnya + rasio asli video, fullscreen tidak berubah.
+- Tanpa string baru (1912x14), tema tetap. Tes host ALL OK: TranslationAuditTest 253 (guard v5.15 + pin 146/5.15), SectionSelectorTest 166, PageResetTest 129. Badging 146/5.15, apksigner v2/v3 true, zipalign OK, 35 entri. Belum diuji HP.
+
+## v5.16 (147) — Video Player auto detect ukuran layar HP (Fun 13:01 WIB)
+- Permintaan Fun: lebarkan lagi, buatkan auto detect tampilan layar Video Player supaya otomatis mengikuti ukuran HP Android yang sedang digunakan.
+- Kartu Bagian 1 Pemutar full-bleed selebar jendela (margin negatif -6dp meniadakan padding akar 6dp v5.15), frame video kini benar-benar selebar layar HP, bukan selebar kartu dikurangi pengurang dp tetap.
+- Auto detect: lebar tampilan = lebar jendela sebenarnya (decorView, fallback DisplayMetrics) lewat VideoPlayer.autoDisplayWidth; tinggi maksimum mengikuti orientasi jendela lewat autoMaxHeight (portrait 72% tinggi, landscape 88%); rasio asli video (sesudah rotasi metadata) tetap, tidak gepeng. Placeholder sebelum ada video juga selebar jendela. Rotasi/split-screen: onConfigurationChanged menghitung ulang dari ukuran jendela baru. Fullscreen tetap selebar/setinggi jendela.
+- Cek host hitungan: layar 1080x2400 -> lebar 1080, tinggi maks 1728, video 16:9 tampil 1080x608; landscape 2400x1080 -> tinggi maks 950, 16:9 tampil 1689x950.
+- Tanpa string baru (1912x14), tema tetap. Tes host ALL OK: TranslationAuditTest 254 (guard v5.16 + pin 147/5.16), SectionSelectorTest 166, PageResetTest 129, cek hitungan auto-detect host. Badging 147/5.16, apksigner v2/v3 true, zipalign OK, 35 entri. Belum diuji HP.
+
+## v5.17 (148) — Slide fullscreen cahaya/volume + Volume Boost 0-200% (Fun 13:12-13:15 WIB)
+- Permintaan Fun: saat fullscreen Video Player, bar slide sebelah kiri untuk atur cahaya (bawah ke atas dan sebaliknya), sebelah kanan untuk atur volume; berlaku saat fullscreen saja. Tambahan: volume 0-200% / menu manual 0-200, keduanya dibuat, nama Volume Boost di menu.
+- Slide vertikal hanya fullscreen dan tidak terkunci: sisi kiri (sepertiga kiri) cahaya jendela 1-100%, sisi kanan Volume Boost 0-200%; bawah->atas menaikkan, atas->bawah menurunkan; indikator bertema tampil di tengah selama slide. Gerakan vertikal melewati ambang 24dp membatalkan tahan-skip v5.14 supaya tidak bentrok; tahan diam tetap mundur/maju, ketuk/ketuk-dua-kali tetap. Di luar fullscreen slide tidak aktif.
+- Cahaya slide hanya selama fullscreen: keluar fullscreen cahaya kembali ke nilai sebelum fullscreen.
+- Volume Boost 0-200% tiga jalur nilai sama: slide kanan fullscreen, menu manual Volume Boost di menu pemutar (pilihan 0-200% langkah 10%), dan slider Volume Boost 0-200 di Pengaturan Putar; tersimpan di prefs. Di atas 100% memakai LoudnessEnhancer pada sesi audio player (gain dB dari rasio persen). Batas jujur: gain besar bisa distorsi/pecah dan sebagian perangkat membatasi efek; volume perangkat tetap batas akhir.
+- Instruksi halaman Video diperbarui 14 bahasa; 1 string baru volume_boost x14 (1913x14), tema indikator mengikuti tema aktif.
+- Tes host ALL OK: TranslationAuditTest 256 (guard v5.17 + pin 148/5.17), SectionSelectorTest 166, PageResetTest 129. Badging 148/5.17, apksigner v2/v3 true, zipalign OK, 35 entri. Belum diuji HP.
+
+## v5.18 (149) — Quality enhancement memaksa kualitas tampilan (Fun 13:18 WIB)
+- Permintaan Fun: fitur Quality bisa memaksa mengubah kualitas video yang sedang diputar; file aslinya kualitas buruk dipaksa lewat Quality supaya terlihat lebih jernih, bagus, enak dilihat. Penjelasan Fun: seperti YouTube memaksa kualitas lebih baik dari asli.
+- Batas jujur (juga di catatan Quality 14 bahasa): berkas lokal hanya SATU sumber, tidak ada aliran resolusi lebih tinggi seperti YouTube; detail asli yang tidak ada di berkas tidak bisa diciptakan. Yang dilakukan enhancement tampilan nyata: upscale paksa + shader.
+- Implementasi: Auto tetap SurfaceView standar terbukti (resolusi sumber). Pilihan Quality eksplisit (144p-2160p/4K) mengaktifkan jalur GL baru VideoEnhanceView: MediaPlayer -> SurfaceTexture dengan buffer upscale paksa ke tinggi terpilih (forcedQualitySize, total piksel dibatasi ~1080p supaya GPU/decoder lancar) -> fragment shader OpenGL ES 2.0 samplerExternalOES: penajaman unsharp-mask 8 tetangga, denoise ringan, kontras, saturasi, kecerahan; kekuatan parameter mengikuti rasio upscale (enhanceParams, dijepit anti halo/pecah). Label Quality menandai enhancement + rasio (mis. 1080p • Peningkatan x3.0 dari sumber 360p).
+- Quality juga ditambahkan ke menu pemutar (seperti YouTube), selain Pengaturan Putar; perubahan diterapkan langsung saat diputar tanpa membangun ulang layar (dulu buildVideoScreen membuang surface), frame jeda digambar ulang seek posisi sama.
+- Keamanan regresi: gestur ketuk/tahan/slide fullscreen sama (diteruskan ke listener permukaan biasa), ukuran/aspect/fullscreen/PiP sama, GL onPause/onResume mengikuti lifecycle (PiP tidak dijeda), surface lahir ulang (fullscreen/rebuild) menempel ulang otomatis, watchdog 3 detik tanpa frame GL / shader gagal -> fallback otomatis ke SurfaceView biasa + toast 14 bahasa (tidak hitam blank), pilihan Quality baru mencoba enhancement lagi.
+- 2 string baru x14 bahasa (1915x14), catatan Quality diperbarui 14 bahasa, tema dialog mengikuti tema aktif.
+- Tes host: TranslationAuditTest 257 ALL OK (guard v5.18 + pin 149/5.18), SectionSelectorTest 166 ALL OK, PageResetTest 129 ALL OK; cek enhancement VideoPlayerTest (upscale 360p->1080p, batas buffer, rasio, parameter) semua OK, sesudah itu suite lama berhenti di Kx.requireGate saat OfflineSource.catalog (gerbang v4.79, bukan jalur v5.18). Badging 149/5.18, apksigner v2/v3 true, zipalign OK, 35 entri, shader samplerExternalOES/uSharpen terbukti di classes.dex final, string enhancement di resources.arsc final. Belum diuji HP.
+
+## v5.19 (150/5.19) — Remove Ads bundle + audit + Player Menu lengkap
+- Other Tools Remove Ads: deteksi diperluas (banyak SDK iklan + pola generik .ads./.admob./.advertising./.adnetwork., endpoint, nama method), pick .APK/.APKS/.APKM/.XAPK, bundle diproses semua split lalu dikemas ulang ekstensi sama dan tiap APK dalam ditandatangani kunci sama; tool APK-tunggal lain dijaga pada bundle dengan pesan penjelasan. Batas jujur: best-effort, iklan server-side tidak bisa dihapus, SDK sangat terobfuscate bisa lolos, aplikasi yang mengecek iklan bisa berperilaku aneh. Tanpa bypass lisensi/PairIP.
+- Audit statis semua halaman/fitur sejauh host: R.id/R.string, 23 layar, drawer handler, HTTP polos hanya namespace XML, requestPermissions hanya gerbang terpusat. Suite lama banyak pin versi/string basi; bukan bukti semua fitur jalan di HP.
+- Player Menu Peningkatan Visual: Mati/HDR warna kaya cerah/Peningkatan Kejernihan resolusi jelas (shader GL, bukan HDR/resolusi sumber asli).
+- Kecepatan seperti foto: slider 0.25-8.0, tombol 0.25/0.5/1/1.25/1.5/2/3/4/6/8.
+- Player Menu Equalizer seperti foto (Music+Video): 5 band 60Hz/230Hz/910Hz/3.6kHz/14kHz, preset, Bass, Virtualiser, Gema (PresetReverb).
+- Rotasi seperti XPlayer (sendiri): Cocokkan/Bentangkan/Pangkas/16:9/4:3 + Putar Layar, tersimpan, langsung diterapkan.
+- Decoder seperti XPlayer (sendiri): DecoderHW (MediaPlayer perangkat) / DecoderSW (MediaExtractor+MediaCodec codec perangkat lunak ke Surface sama, audio/posisi tetap MediaPlayer, jeda/seek/kecepatan disinkronkan). Batas jujur: MediaPlayer tidak bisa dipaksa memilih decoder; codec SW tidak ada untuk semua format/perangkat -> fallback DecoderHW + toast; SW lebih berat CPU/baterai.
+- String 1934x14 bahasa, tema dialog mengikuti tema aktif.
+- Tes host: V519Test ALL OK, TranslationAuditTest 258 ALL OK, SectionSelectorTest 166 ALL OK, PageResetTest 129 ALL OK. Badging 150/5.19, apksigner v2/v3 true, zipalign OK, 35 entri. Belum diuji HP.
+- Tambahan sesudah catatan awal v5.19: perizinan hanya pertama kali (sesudah Continue/sudah semua izin, buka kembali langsung Splash; menu Izin Akses manual tetap ada), Sign In wajib username (tombol tidak aktif bila kosong), slide bar izin kiri->kanan sampai kanan baru lanjut dengan T-Rex bergerak mengikuti slide (pelan jalan santai, cepat lari) + efek terbakar dan pilihan manual Tema api/es/bintang/sakura/emoji/gambar latar, tulisan Loading Splash bawah bar bergerak huruf memantul bergelombang seperti Crash Team Racing (sendiri), Storage 1 halaman 2 panel seperti MT/MP Manager (sendiri) dengan toolbar Menu/Refresh/Cari/Saring/Sortir/Terminal/File Tersembunyi/Bookmark/Homepage/Tukar Jendela/Preferensi/Keluar, Menu Bar dirapikan (panel 304dp, judul 21sp, padding item lebih lega, deskripsi lebih terbaca). String akhir 1959x14.
+
+## v5.20 (151/5.20) — Crash pertama dibuka v5.19 + log.txt (Fun 14:26-14:30 WIB)
+- Laporan Fun: crash/force close saat pertama kali dibuka sesudah install v5.19. Cek detail mendalam dulu baru perbaiki.
+- Akar terbukti dari artefak final v5.19: SlideEffectView (slide izin T-Rex) + LoadingTextView (tulisan Loading Splash) custom view BARU di res/layout/activity_main.xml v5.19 TANPA keep rule R8. Mapping v5.19: SlideEffectView -> f5; LoadingTextView hilang dari dex final (0 kemunculan strings classes.dex/classes2.dex, sedangkan SplashLoadingView/TigerLoadingView/OfflineAnimalView yang di-keep ada). setContentView meng-inflate seluruh layout -> ClassNotFoundException sebelum gate izin/Splash/SignIn tampil. Pola sama crash v4.28-v4.31 (SplashLoadingView, diperbaiki v4.32).
+- Perbaikan terkecil otoritatif: keep rule kedua class di proguard-rules.pro. Sapuan saudara: semua custom view layout (5) + komponen manifest (7) + Kx JNI sudah di-keep; EffectOverlayView/VideoEnhanceView dibuat dari kode (rename aman); Class.forName hanya android.R$attr + cek killer SignatureCheck.
+- Guard masa depan: TranslationAuditTest mengenumerasi SEMUA custom view com.moddingtools.patcher.* di layout dan gagal bila ada yang tanpa keep rule.
+- log.txt penyebab crash/error/masalah masa depan (tambahan Fun): handler MtApplication menulis log.txt internal + folder publik Modding Tools (crash_log.txt sama untuk kompatibilitas), append dibatasi ~256KB, isi mengikuti BAHASA yang sedang digunakan (pref app_language, auto = sistem; 6 string baru x14 bahasa, total 1965x14): judul, waktu+tanggal (yyyy-MM-dd HH:mm:ss z + epoch), versi aplikasi, perangkat + Android/API, penyebab (kelas+pesan exception), thread, playback_last, detail stack trace terbatas. Buka lagi sesudah crash: toast menyebut log.txt.
+- Tes host ALL OK: TranslationAuditTest 260, SectionSelectorTest 166, PageResetTest 129. Badging 151/5.20, apksigner v2/v3 true, zipalign OK, 35 entri, SlideEffectView+LoadingTextView terbukti nama utuh di dex final + mapping identitas. Belum diuji HP.
+
+## v5.21 (152/5.21) — Security / Keamanan + slide wajib halaman pertama (Fun 14:37-14:43 WIB)
+- Menu baru di Menu Bar: Security / Keamanan (label fungsi di bawah nama, berbagian Bagian 1 Pindai / Bagian 2 Info hanya terpilih tampil, reset bersih saat ditinggalkan, tema + 14 bahasa, status per layar).
+- Pindai MURNI Modding Tools yang terpasang ini saja (sourceDir sendiri), bukan berkas lain: SHA-256 streaming persen nyata, tanda tangan terpasang vs sidik jari resmi + gerbang integritas, isi APK/dex transparan (dex.enc/nested APK = packer), izin aplikasi, heuristik penanda killer di nama entri + isi classes.dex, lalu cek koneksi VirusTotal. Tampilan khusus proses realtime: langkah + persen 0-100% hingga selesai (tambahan Fun 14:43 WIB), progress bar, log scroll realtime per langkah, hasil AMAN/PERHATIAN/BERISIKO jelas + SHA-256 + durasi, tombol Batal.
+- Sumber VirusTotal upload: endpoint upload + hasil hash terenkripsi Kx terikat signer (plaintext virustotal.com 0 di dex/arsc final), tombol Buka VirusTotal Upload / Lihat Hasil Hash / Salin SHA-256. Izin internet terpusat PermissionGate + hewan offline + Boost Download di halaman ini.
+- Batas jujur (tertulis di Bagian 2, 14 bahasa): tanpa API key aplikasi tidak bisa mengambil putusan puluhan mesin VirusTotal atau mengunggah otomatis; putusan itu hanya tampil di situs VirusTotal sesudah hash diperiksa/APK diunggah di sana. Hasil di aplikasi adalah pemeriksaan lokal nyata, bukan putusan VirusTotal.
+- Tambahan Fun 14:40 WIB: halaman pertama lanjut WAJIB slide bar, bukan langsung pindah sesudah izin. Startup hanya melewati gerbang bila perm_gate_done (sudah pernah slide); walau semua izin sudah diberikan pertama kali tetap tampil gerbang dan harus geser slide sampai kanan. Tombol Continue disembunyikan/tidak memindahkan halaman; slide direset 0 tiap gerbang dibuka.
+- String 1998x14 bahasa (33 baru). Tes host ALL OK: TranslationAuditTest 262, SectionSelectorTest 168, PageResetTest 135. Badging 152/5.21, apksigner v2/v3 true, zipalign OK, 35 entri. Belum diuji HP.
+
+## v5.22 (153/5.22) — Security saja + hash Item not found + log detail (Fun 14:53-14:57 WIB)
+- Laporan Fun: View Hash Result di Security membuka VirusTotal "Item not found", hasil tidak muncul; nama menu dibuat Security saja. Tambahan: tampilan log di atas Result bisa scroll atas-bawah sebaliknya; log Security detail lengkap mendalam, jelaskan RISK heuristic penanda apa.
+- Diagnosis: hash APK versi yang belum pernah diunggah ke VirusTotal memang tidak punya halaman hasil — "Item not found" bukan putusan virus dan bukan berarti aman/berbahaya. Hasil hash baru muncul sesudah APK diunggah dulu di VirusTotal Upload.
+- Nama menu/halaman/top title: Security saja di semua 14 bahasa (security_title/drawer_item_security/security_top_title).
+- Alur hash diperbaiki jujur: Lihat Hasil Hash membuka dialog penjelasan Item not found dulu (Upload / Bagikan APK / tetap Lihat Hasil Hash), catatan langkah VirusTotal di bawah tombol, tombol Bagikan APK menyalin APK terpasang ke folder kerja ModFileProvider + folder publik Modding Tools lalu chooser ACTION_SEND supaya mudah dipilih/diunggah. Tanpa API key tetap tidak bisa unggah/putusan otomatis.
+- Log di atas Result: nested scrolling + parent tidak merebut sentuhan, bisa scroll atas-bawah dan sebaliknya, scrollbar tidak memudar.
+- Log detail lengkap mendalam: detail APK (paket/versi/ukuran), SHA-256, tanda tangan cocok/tidak + sidik jari penanda terpotong, daftar dex+ukuran, daftar library native, daftar izin lengkap, penanda heuristik persis yang ditemukan + lokasinya (nama entri/classes.dex) + artinya (pola signature-killer/packer menyembunyikan APK asli -> BERISIKO/RISK), atau daftar penanda yang diperiksa bila tidak ditemukan (SignatureKiller, bin.mt.signature, origin.apk, KillerApplication, dex.enc, APK bersarang), dan alasan hasil akhir per kriteria. SecurityScan.findKillerMarkers baru.
+- String 2014x14 bahasa (16 baru), tema dialog mengikuti tema aktif.
+- Tes host ALL OK: TranslationAuditTest 263, SectionSelectorTest 168, PageResetTest 135. Badging 153/5.22, apksigner v2/v3 true, zipalign OK, 35 entri, plaintext virustotal.com 0 di dex/arsc final, string Item not found + penanda heuristik terbukti di resources.arsc final. Belum diuji HP.
+
+## v5.23 (154) — 2026-12-13
+- Security bahasa diperbaiki: step/log/result disimpan sebagai resource ID + argumen dan dirender ulang bahasa aktif; string detail bbc/min/su diterjemahkan; label SHA-256 + detail error resource 14 bahasa; guard semua security_* berbeda dari Indonesia (kecuali nama Security/judul/SHA-256).
+- Upload VirusTotal langsung di dalam Modding Tools (WebView tertanam, APK otomatis terpilih, persen persiapan+muat realtime; batas jujur tanpa API key: ketuk upload/konfirmasi + captcha bila diminta tetap di halaman VirusTotal, progres upload ditampilkan VirusTotal). Tombol View hanya aktif sesudah upload selesai (terdeteksi halaman file hash, disimpan persisten).
+- Persen keamanan 1-100% (besar=aman, kecil=parah): estimasi lokal jujur bila belum ada putusan VirusTotal; sesudah upload, rasio deteksi halaman VirusTotal diparse realtime dan persen diperbarui + muncul sesudah upload kelar (bukan via View). Band: 90-100 aman, 75-89 hati-hati ringan, 50-74 berisiko, 25-49 bahaya parah, 1-24 bahaya ultra parah.
+- CCTV gerak dekat versi pojok kanan atas memantau arah klik/pencet/tahan, REC berkedip, kadang zoom sendiri kamera depan; Tema: gambar gerak custom (termasuk GIF) pengganti CCTV bergerak seperti CCTV, ukuran auto detect layar HP (36-56dp), opsi sembunyikan gambar gerak dekat versi.
+- Teks menu Menu Bar + Beranda + judul atas lebih UHD nyata hidup (anti-alias/subpixel, jarak huruf/baris, bayangan halus tema, judul lebih besar).
+- Storage: Android/data lewat jalur resmi SAF izin pengguna (pemilih sistem, izin persisten, jelajah DocumentsContract, tanpa bypass paksa; Android 11+ dapat menolak folder induk sehingga pilih subfolder yang diizinkan); thumbnail foto tiap baris berkas gambar, scroll atas-bawah; di atas tombol Back pilihan internal/external/akar/Android-data bisa diklik, tahan Back membuka opsi penyimpanan, panel kanan punya tombol Back sendiri.
+- String 2035 x14. Tes: TranslationAuditTest 272, SectionSelectorTest 168, PageResetTest 135 ALL OK. Belum diuji HP.
+
+## v5.24 (155/5.24) — Remove Ads smali assemble + crash Security + log terganti (Fun 15:44-15:55 WIB)
+- Laporan Fun foto: Remove Ads bundle 2 split, base.apk manifest 2 komponen/2 meta-data/4 izin dihapus, classes.dex 346 pemanggilan iklan dinetralkan + 145 string endpoint diganti, lalu "Smali assemble gagal (return false)".
+- Akar terbukti host: register hasil invoke diisi const/4 (format 11n, hanya v0-v15); invoke iklan hasil sering di v16+ sehingga assembler menolak ("maximum allowed register v15", direproduksi persis pesan foto dengan const/4 v39). Perbaikan AdRemover.zeroFillInstruction: v<=15 const/4, v<=255 const/16, >255 const; p selalu const/16; wide const-wide/16 /32. Saudara Hapus Toast (ToolLain) pola sama diperbaiki sekalian. Pencarian move-result hanya melewati direktif debug (.line/.local/.prologue), bukan .catch/label.
+- Fallback dex aman (SafeDexEdit di dexRoundTripTool): rakitan penuh gagal -> disassemble ulang byte asli + subset aman (hanya string endpoint dummy, invoke utuh) -> bila itu pun gagal dex asli dipertahankan, log peringatan, proses lanjut dex/split berikutnya (bukan gagal total); hitungan per-dex dikoreksi. 2 string log baru x14 bahasa (2037x14).
+- Prioritas tambahan Fun: crash proses scan Security v5.23, log Resources.NotFoundException String ID #0x23 di renderSecLogEntry/renderSecurityLog. Akar: argumen Integer angka biasa (35 entri=0x23, kode HTTP, detik) selalu dianggap string resource. resolveSecLogArg hanya me-resolve Integer ID resource aplikasi valid (paket 0x7f + terbukti ada), angka lain tetap angka.
+- Tambahan Fun: tiap crash log.txt lama langsung terganti berkas baru otomatis nama sama (overwrite, bukan append), crash_log.txt juga sama terganti (writeLogFile sama, internal + folder publik).
+- Tes host: V524Test fungsional ALL OK (register v39/v38 const/16, rakit dex valid, mode aman string saja; const/4 v39 lama terbukti gagal persis pesan foto), TranslationAuditTest 275, SectionSelectorTest 168, PageResetTest 135 ALL OK. Badging 155/5.24, apksigner v2/v3 true, zipalign OK, 35 entri. Belum diuji HP.
+
+## v5.25 (156/5.25) — Klik spam Sign In + Security akurat VT/lokal + bahasa/layar auto detect (Fun 15:58-16:11 WIB)
+- Sign In klik spam (Fun 15:58 WIB): tombol Sign In nonaktif saat username kosong tidak menerima klik, jadi lapisan transparan btnLoginSpamGuard di atasnya menangkap klik hanya saat username kosong (hilang/GONE begitu username diisi, tombol asli bisa diklik; wajib username v5.19 tetap). Klik 1-2 toast pengingat + fokus/goyang kolom username; 3 klik dalam 2 detik = dialog peringatan bertema "isi username terlebih dahulu supaya bisa masuk ke halaman selanjutnya" + tombol Isi Username. Hitungan reset saat mengetik/dialog ditutup. Tidak pernah pindah halaman selama username kosong. 3 string baru x14 bahasa.
+- Security akurat keduanya (prioritas foto Fun: VirusTotal 0/67 aman tapi lokal RISK 45% bahaya parah): akar false positive penanda deteksi sendiri — daftar KILLER_MARKERS adalah literal di classes.dex sendiri sehingga pemindaian isi dex menemukan dirinya (100-35-20=45%). Perbaikan otoritatif: killer hanya bila class killer benar-benar terdefinisi/superclass di class_defs dex (DexInfo + SecurityScan.findKillerDefinedClasses), bukan sebutan string pool (R8 melipat fragmen penanda jadi utuh lagi di dex final, terbukti strings). Nama entri killer/packer/nested APK tetap bukti. Host pada dex final: 1957 class terdefinisi, killerDefined=[]; descriptor killer palsu terbukti terdeteksi. Lokal bersih = 100%.
+- Parse putusan VirusTotal realtime diperbaiki: halaman SPA + shadow DOM dikumpulkan menembus shadowRoot, polling tiap 2 detik maks ~2 menit sampai rasio tampil (sebelumnya sekali onPageFinished, innerText body saja), SecurityScan.parseVtRatio menyaring total 20-100 mesin (0/67 -> 100%), hash otoritatif dari URL /gui/file/<hash> disimpan, persen + teks hasil ikut putusan VT hash itu (0 terdeteksi = AMAN) bukan RISK lokal bertentangan.
+- Aturan tetap bahasa (Fun 16:06-16:07 WIB, masa mendatang versi baru apapun): audit hardcoded/log — LanguageRefreshTest menemukan 23 teks statis Dex2c/Dex2c Pro + APK SO Strengthening + Update Setting tidak ikut refresh ganti bahasa, kini di-refresh realtime di refreshLanguage; log SoProtect hardcoded Indonesia jadi resource so_protect_log_line x14; HardcodedTextAuditTest allowlist hanya nilai teknis/simbol. Guard masa depan di TranslationAuditTest/LanguageRefreshTest/HardcodedTextAuditTest.
+- Aturan tetap layar (Fun 16:09-16:11 WIB, masa mendatang): auto detect ukuran layar HP pengguna semua fitur/halaman/menu/dialog — applyScreenFit lebar Menu Bar 84% jendela dijepit 260-340dp (onCreate + rotasi/split onConfigurationChanged), tampilan upload/hasil VirusTotal dialog 96% lebar jendela + tinggi WebView 62% layar dijepit 320-720dp + wide viewport/overview/zoom + text zoom font sistem; Video Player full-bleed auto detect v5.16 tetap. Guard tes.
+- String 2041x14 bahasa, tema dialog mengikuti tema aktif.
+- Tes host ALL OK: TranslationAuditTest 278, SectionSelectorTest 168, PageResetTest 135, LanguageRefreshTest 64, HardcodedTextAuditTest 5; fungsional parseVtRatio 0/67=100%, lokal bersih 100%, sebutan penanda sendiri 0, class killer terdefinisi terdeteksi. Badging 156/5.25, apksigner v2/v3 true, zipalign OK, 35 entri, string peringatan spam terbukti di resources.arsc final, killerDefined=[] di dex final. Belum diuji HP.
+
+## v5.26 (157/5.26) — Fullscreen bar tampilan VirusTotal (Fun 16:24 WIB)
+- Foto Fun: VirusTotal 0/66 aman. Bar tampilan di bawah tulisan Memuat (WebView VirusTotal di dalam aplikasi) kini bisa fullscreen: tombol "Layar Penuh" DI DALAM bar tampilan itu sendiri (overlay pojok kanan atas WebView, bukan di luar bar), tema aktif + 14 bahasa (string video_fullscreen/video_exit_fullscreen yang sudah ada, total tetap 2041x14).
+- Ketuk tombol: dialog + bar memenuhi layar HP pengguna (auto detect ukuran jendela MATCH_PARENT, catatan/status Memuat/progres disembunyikan, padding nol, tombol berubah "Perkecil Layar"); ketuk lagi kembali ukuran semula (dialog 96% lebar + tinggi WebView 62% layar dijepit 320-720dp v5.25, catatan/status/progres tampil lagi).
+- Saudara pola sama: berlaku bar upload langsung VirusTotal DAN bar hasil hash (wrapSecurityVtBar bersama), guard TranslationAuditTest menghitung 3 kemunculan (definisi + 2 pemanggilan).
+- Tes host ALL OK: TranslationAuditTest 279, SectionSelectorTest 168, PageResetTest 135, LanguageRefreshTest 64, HardcodedTextAuditTest 5. Badging 157/5.26, apksigner v2/v3 true, zipalign OK, 35 entri, plaintext virustotal.com 0 di dex final. Belum diuji HP.
+
+## v5.27 (158/5.27) — Fullscreen VirusTotal seperti Video Player (Fun 16:35 WIB)
+- Permintaan Fun: fullscreen bar tampilan VirusTotal dibuat seperti di Video Player. v5.26 baru dialog MATCH_PARENT (judul dialog, tombol Pindai Dibatalkan, status/navigation bar masih tampil).
+- Kini pola yang sama dengan setVideoFullscreen Video Player: ketuk tombol overlay ⛶ di dalam bar (tombol overlay yang sama seperti Video, pojok kanan bawah bar, contentDescription Layar Penuh/Perkecil Layar 14 bahasa dari string yang sudah ada) -> bar dipindah ke wadah hitam layar penuh di decor view, FLAG_FULLSCREEN + immersive sticky (status/navigation bar sembunyi, geser tepi untuk memunculkan sementara), orientasi sensor landscape, dialog disembunyikan selama fullscreen (jendela dialog di atas decor view). Back atau ketuk ⛶ lagi keluar fullscreen seperti Video Player: bar kembali ke dialog ukuran semula (96% lebar + tinggi WebView 62% layar dijepit 320-720dp, diukur ulang sesudah rotasi portrait), status/navigation bar kembali, orientasi portrait.
+- Saudara pola sama: berlaku bar upload langsung VirusTotal DAN bar hasil hash (wrapSecurityVtBar bersama); guard TranslationAuditTest v5.27 (immersive sticky Video+VT=2, securityVtExitFullscreen, dlg.hide(), sensor landscape).
+- String tetap 2041x14 bahasa, tema mengikuti (overlay Video putih di atas hitam transparan).
+- Tes host ALL OK: TranslationAuditTest 279, SectionSelectorTest 168, PageResetTest 135, LanguageRefreshTest 64, HardcodedTextAuditTest 5. Badging 158/5.27, apksigner v2/v3 true, zipalign OK, 35 entri, plaintext virustotal.com 0 di dex final. Belum diuji HP.
+
+## v5.28 (159/5.28) — Batalkan/Sembunyikan/Keluar VT + Boost 100 + z-order + Storage nyata + Bahasa Auto (Fun 16:40-17:02 WIB)
+- Foto Fun VT 0/67: di bawah bar tampilan VirusTotal kini bertumpuk Batalkan (nama baru pengganti "Pindai Dibatalkan") / Sembunyikan / Keluar paling bawah, berlaku upload DAN hasil hash. Batalkan menghentikan muatan + status dibatalkan; Sembunyikan menyembunyikan dialog saja (WebView/proses tetap hidup, ketuk tombol unggah/Lihat Hasil Hash lagi langsung kembali ke tampilan yang sama seperti foto, bukan muat ulang); Keluar menutup dialog + menghancurkan WebView. Tinggi bar VT 46% layar supaya tiga tombol muat; fullscreen tetap penuh. 4 string baru x14 bahasa.
+- Tambahan Fun: Boost Download sampai 100 koneksi paralel (slider 1-100 + preset 1/2/4/8/16/32/64/100). Di atas rekomendasi aman 8 wajib dialog peringatan server/perangkat (server bisa membatasi/menolak/memblokir sementara, perangkat panas/baterai/RAM, unduhan bisa lebih lambat/gagal), batal kembali set sebelumnya. Batas aman nyata: koneksi efektif dibatasi ukuran berkas (tiap potongan minimal ~1 MB, maks 100) supaya berkas kecil tidak membanjiri server/thread. 3 string peringatan baru x14 (total 2048x14).
+- Tambahan Fun: fullscreen VT tertutup/tidak muncul diperbaiki z-order — dialog disembunyikan dulu, root fullscreen elevasi tertinggi + bringToFront + diangkat lagi sesudah rotasi (applyScreenFit), tombol overlay di atas WebView. CCTV Sign In tidak kelihatan tertutup bar diperbaiki: CCTV kini overlay paling atas di root dekat versi pojok kanan atas (bukan di dalam topBar yang tertutup overlay Sign In/Splash/izin full-screen), elevasi tinggi, diangkat tiap overlay tampil, tidak menangkap sentuh.
+- Tambahan Fun: Storage foto masih tidak berfungsi diperbaiki nyata — akar: kedua panel hanya di dalam satu ScrollView luar (tidak ada scroll tiap bar) dan chip opsi/Back panel kanan suntikan runtime. Kini permanen di layout: tiap bar ScrollView sendiri (nested + sentuhan tidak direbut halaman luar) scroll atas-bawah sendiri-sendiri, chip Internal/SD/Akar/Android-data di atas Back, path di atas Back diklik/ditahan membuka opsi, Back bar kanan permanen, opsi membuka di bar yang dipilih. Ukuran bar auto detect layar pengguna: tinggi 52% portrait/62% landscape dijepit 300-720dp, lebar berbagi rata, disetel ulang saat rotasi/split.
+- Tambahan Fun: Bahasa Auto lebih akurat + realtime nyata — deteksi menerima tag sistem lengkap (id-ID/pt_BR/zh-Hant-TW) + kode lama in/jw, tag dibaca dari Resources sistem (bukan locale aplikasi), configChanges locale|layoutDirection, dan refreshAutoLanguageIfChanged di onConfigurationChanged+onResume menerjemahkan ulang seketika di tempat bila bahasa sistem berubah saat pilihan Auto (tanpa recreate).
+- Tes host ALL OK: TranslationAuditTest 284, SectionSelectorTest 168, PageResetTest 135, LanguageRefreshTest 64, HardcodedTextAuditTest 5. Badging 159/5.28, apksigner v2/v3 true, zipalign OK, 35 entri, plaintext virustotal.com 0 di dex/arsc final. Belum diuji HP.
+
+## v5.29 (160/5.29) — Subtitle & Translate realtime langsung saat diputar + sumber diperluas (Fun 17:19-17:22 WIB)
+- Permintaan Fun: Subtitle & Translate tersedia dan translate realtime langsung saat video sedang diputar; tambahan: perluas sumber subtitle, translate AI teks/suara realtime tepat sasaran, jujur batas offline/online.
+- Akar masalah lama: realtime hanya kamus kata offline EN-ID (mengabaikan bahasa tujuan, tanpa online); subtitle tertanam TimedText ditimpa kosong oleh tick progress 500ms; teks subtitle hanya di kartu bawah video sehingga hilang saat fullscreen; subtitle video lama tidak dibersihkan saat ganti video; sidecar hanya nama persis; online dikecualikan untuk tujuan id/en dan parse regex putus pada escape.
+- Perbaikan: overlay subtitle di dalam frame video (tampil saat diputar + fullscreen, di atas permukaan/overlay); realtime online di latar per cue aktif (izin internet terpusat PermissionGate, endpoint terenkripsi yang sama) dengan cache bahasa sumber>tujuan+teks, kamus offline seketika sebagai jembatan khusus tujuan ID, hasil online menggantikan langsung saat tiba, prefetch cue 15 detik ke depan maks 5, gagal tidak spam server (dicoba lagi sesudah ganti bahasa/video/subtitle), ganti bahasa sumber/tujuan atau toggle realtime langsung berlaku tanpa restart; parse JSON sungguhan; status ketersediaan subtitle di Bagian 3.
+- Sumber diperluas: sidecar sefolder nama persis + varian bahasa (film.en.srt/film.id.srt/dll) + beda huruf besar-kecil; format SRT/VTT/ASS/SSA + SBV/TTML/DFXP/MicroDVD .sub (asumsi 25fps)/LRC; trek subtitle tertanam dipilih otomatis saat prepared dan TimedText ikut diterjemahkan realtime; berkas pilihan manual tetap. Bahasa sumber bisa dipilih (tepat sasaran langpair sumber|tujuan, bukan selalu en).
+- AI teks/suara + batas jujur (tertulis di Bagian 3, 14 bahasa): AI teks online butuh internet + izin internet terpusat; offline hanya kamus kata EN-ID; suara bacakan terjemahan memakai TTS Android dan mengikuti teks tampil termasuk hasil online; tanpa subtitle/suara asli teks tidak bisa dibuat dari audio video secara offline (tidak ada pengenalan suara internal offline).
+- String 2054x14 bahasa (6 baru), tema mengikuti (overlay putih di atas hitam transparan seperti kontrol Video).
+- Tes host ALL OK: TranslationAuditTest 285, SectionSelectorTest 168, PageResetTest 135, LanguageRefreshTest 64, HardcodedTextAuditTest 5, SubTest fungsional parser SRT/SBV/TTML/SUB/LRC. Badging 160/5.29, apksigner v2/v3 true, zipalign OK, 35 entri, v5.28 tidak tertimpa. Belum diuji HP.
+
+## v5.30 (161/5.30) — Teks tambahan CC hasil translate + bar seek fullscreen (Fun 17:37-17:38 WIB)
+- Permintaan Fun: teks tambahan (hasil translate) dari teks asli video; penjelasan: teks tambahan CC seperti YouTube diaktifkan muncul, termasuk mode fullscreen. Bar fullscreen saat video diputar dimunculkan/ditambahkan supaya bisa dipercepat/drag/slide beserta durasi berjalan sesuai durasi file video.
+- CC seperti YouTube: tombol CC di bar overlay Video (termasuk fullscreen, karena overlay di dalam frame yang dipindah fullscreen). CC aktif (aksen tema + tebal, bawaan aktif, disimpan prefs cc_additional): subtitle tampil dua baris berlabel 14 bahasa — "Teks asli: ..." di atas dan teks tambahan "Hasil translate: ..." di bawahnya, realtime online/cache/kamus offline v5.29, cue terjemahan penuh (videoCuesTranslated) dipasangkan cue asli posisi sama, subtitle tertanam TimedText sama. CC mati: hanya teks asli. Suara bacakan TTS hanya hasil translate (tanpa label/teks asli). Margin bawah overlay subtitle dinaikkan di atas bar fullscreen+seek.
+- Bar seek fullscreen: baris baru di dalam bar overlay di atas tombol, hanya tampil mode fullscreen — waktu berjalan | SeekBar drag/slide (maks 1000, aksen tema) | durasi total file. Drag memperbarui waktu berjalan pratinjau, lepas = seekTo posisi durasi*progress/1000 (+ softwareDecoder), overlay tidak auto-sembunyi selama drag. Tick 500ms menyinkronkan waktu berjalan/total + posisi bar sesuai posisi/durasi file asli; masuk fullscreen langsung updateVideoProgress.
+- String 2057x14 bahasa (3 baru: label teks asli, label hasil translate, deskripsi bar durasi), tema mengikuti (aksen CC/seekbar, overlay putih di atas hitam transparan).
+- Tes host ALL OK: TranslationAuditTest 286, SectionSelectorTest 168, PageResetTest 135, LanguageRefreshTest 64, HardcodedTextAuditTest 5. Badging 161/5.30, apksigner v2/v3 true, zipalign OK, 35 entri, label Hasil translate terbukti di resources.arsc final, cc_additional di dex final, v5.29 tidak tertimpa. Belum diuji HP.
+
+## v5.31 (162/5.31) — Menu CC seperti foto + posisi subtitle + fullscreen kecil ikon rectangle seek hijau (Fun 22:42-22:50 WIB)
+- Permintaan Fun foto: tekan/tahan CC muncul menu seperti foto; teks asli di bawah sesuai aslinya, teks tambahan hasil translate di atas bar durasi fullscreen. Tambahan: tombol fullscreen video diperkecil; gambar khusus sesuai tugas fungsi tombol fullscreen; gambar tombol fullscreen seperti foto (lock/prev/play/next/rectangle) + seek hijau.
+- Menu CC: tekan ATAU tahan tombol CC membuka dialog daftar bertema judul Subtitel dengan centang mode aktif: Nonaktifkan subtitel / <bahasa tujuan> (dibuat otomatis, bawaan Indonesia) / Terjemahkan otomatis. Terjemahkan otomatis membuka daftar 14 bahasa tujuan; memilih bahasa menyimpan lang, membuang hasil lama, mengaktifkan translate realtime, dan cue aktif diterjemahkan ulang. Mode dibuat otomatis juga mengaktifkan realtime. Nonaktifkan menyembunyikan teks asli+hasil translate dan menghentikan bacaan subtitle. Mode disimpan prefs cc_mode (migrasi toggle cc_additional v5.30: aktif->dibuat otomatis, mati->nonaktif), tombol CC aksen+tebal bila mode aktif.
+- Posisi subtitle: wadah overlay bersama di dalam frame — hasil translate di ATAS, teks asli polos di BAWAHnya; fullscreen kontrol tampil wadah di atas bar durasi seek+tombol (margin bawah 112dp), kontrol sembunyi turun 24dp; bukan fullscreen di atas bar tombol (68dp/16dp). Ukuran teks auto detect layar (15sp landscape pendek, 17sp lainnya), disetel ulang rotasi/split + masuk/keluar fullscreen. Kartu bawah video urutan sama berlabel hasil translate di atas teks asli.
+- Tombol fullscreen Video Player diperkecil 44dp tetap (bukan berbagi lebar sama) dengan gambar khusus sudut rectangle melebar (masuk) / mengecil ke tengah (keluar) seperti foto, deskripsi Layar Penuh/Perkecil Layar bahasa aktif; tombol fullscreen VirusTotal saudara pola sama ikut kecil+ikon rectangle. Seek fullscreen + seek utama hijau 0xFF00C853 (progres+thumb) seperti foto.
+- String 2061x14 bahasa (4 baru menu CC), tema dialog mengikuti tema aktif, layar auto detect.
+- Tes host ALL OK: TranslationAuditTest 287, SectionSelectorTest 168, PageResetTest 135, LanguageRefreshTest 64, HardcodedTextAuditTest 5. Badging 162/5.31, apksigner v2/v3 true, zipalign OK, 35 entri, string menu CC terbukti di resources.arsc final, cc_mode di dex final, v5.30 tidak tertimpa (MD5 tetap 08d831fdaeb27a8e20b14518bb8719e0). Belum diuji HP.
+
+## v5.32 (163/5.32) — Tombol overlay ikon seperti foto, bukan biru teks bawaan (Fun 22:59 WIB)
+- Foto Fun: bar overlay fullscreen masih tombol biru lebar berteks (« 10S / PLAY / 10S » / PiP / CC / menu) bawaan Modding Tools. Akar terbukti: overlayButton memang gelap transparan, tetapi walk tema ThemeManager.styleView + restylePlayerButtons menimpa semua tombol jadi aksen biru tema dan overlayAdd berbagi lebar sama (weight 1).
+- Perbaikan: semua tombol overlay Video diganti ikon putih kecil transparan digambar sendiri seperti foto — deretan lock/unlock, prev (bar+segitiga), play/pause dalam lingkaran (52dp), next, PiP (rectangle+kotak kecil), CC (kotak CC, aksen tema bila aktif), menu (tiga garis), fullscreen rectangle sudut (44dp). Lebar tetap 44dp, teks kosong, deskripsi aksesibilitas bahasa aktif (skip/play/pause/lock/menu/fullscreen dari string 14 bahasa yang ada). Tag overlay-icon: ThemeManager.styleView dan restylePlayerButtons melewatinya (putih transparan, tidak ditimpa biru); seek fullscreen tag overlay-seek-green supaya hijau foto tidak ditimpa tint aksen tema. Tombol lock baru di overlay (fungsi videoLocked yang sama dengan menu pemutar, ikon ikut berubah dari kedua tempat). Saudara pola sama: overlay Music prev/play/pause/next/menu ikon yang sama; tombol fullscreen VirusTotal ikut tag overlay-icon transparan.
+- String tetap 2061x14 bahasa, tema dialog mengikuti, layar auto detect (ukuran dp tetap kecil di semua layar).
+- Tes host ALL OK: TranslationAuditTest 288, SectionSelectorTest 168, PageResetTest 135, LanguageRefreshTest 64, HardcodedTextAuditTest 5. Badging 163/5.32, apksigner v2/v3 true, zipalign OK, 35 entri, overlay-icon terbukti di classes.dex final, v5.31 tidak tertimpa (MD5 tetap 88f3ef0c321f33f96866f290820b9145). Belum diuji HP.
+
+## v5.36 (167) — 2026-12-14
+Fun 00:21 WIB: edit tata letak posisi tombol tidak akurat — klik
+tombol Play langsung menjauh dari posisi awal, posisi akhir sesudah
+ditempatkan tidak akurat; minta lebih akurat dan realtime.
+Tambahan: kotak biru pilihan pas di posisi play beserta tombol lain.
+- Akar terbukti: bringToFront() pada anak LinearLayout deretan
+  tombol memindahkan tombol ke ujung baris saat diklik; posisi
+  akhir tidak menerapkan koordinat lepas jari; hit-test lapisan
+  edit memilih urutan kunci terbalik (bisa tombol tetangga);
+  applyVideoButtonLayout bisa menimpa translasi saat edit (snap).
+- Perbaikan ketiga jalur seret (tombol langsung, lapisan edit,
+  pratinjau): tanpa bringToFront (elevasi), jangkar posisi bawaan
+  + ukuran frame sekali saat sentuh awal, translasi 1:1 mengikuti
+  jari termasuk titik historis, ketukan <=4dp tidak menggeser,
+  koordinat lepas jari diterapkan sebelum simpan, hit-test tombol
+  terdekat dari titik sentuh, layout tersimpan tidak snap saat edit.
+- Kotak biru: background tombol sendiri sebatas tombol + tanpa
+  stateListAnimator, pas di posisi play/tombol lain dan ikut seret.
+- String tetap 2089x14. Tes: V536Test 16, V533 55, V534 15,
+  V535 24, TranslationAudit 289, SectionSelector 170, PageReset
+  140, LanguageRefresh 64, HardcodedText 5 — ALL OK.
+- APK 4.295.122 byte, MD5 19fe1a9c65dbc10172d4dfd8282aa1eb,
+  SHA-256 1ee6b695dd250a017496a57fda6d65866589afdd37ffae0ca562e164e7e4f3c9,
+  167/5.36 keystore sama menimpa v5.35. Belum diuji HP.
+
+## v5.37 (168) — 2026-12-14
+Fun 00:37 WIB: kotak biru tombol Play belum pas ukuran, buat pas
+tepat akurat semua tombol. Tambahan: Show Panel bisa dipindah
+posisi mana pun; posisi tombol tersimpan jangan berubah mengacak
+pindah sendiri; halaman Music Player fitur tombol lainnya
+mengikuti Video Player.
+- Akar kotak terukur foto: kotak 156px = batas tombol penuh,
+  lingkaran Play hanya 104px dan bergeser 22px kiri dari pusat
+  kotak — ikon compound drawable 72% tombol, terpaku tepi kiri
+  (tidak ikut gravity tengah), plus margin bitmap ikon.
+- Perbaikan: ikon dipusatkan persis (padding kiri selisih/2,
+  overlayAddSmall tidak menolkan padding), kotak biru
+  InsetDrawable rapat batas visual tiap ikon (model
+  VideoButtonLayout.iconExtent/selectionInsetsPx, gambar custom
+  penuh bitmap, radius mengikuti kotak). Play: kotak 104px
+  tepat tengah. Saudara: ikon Music + fullscreen VirusTotal
+  ikut dipusatkan.
+- Show Panel: seret 1:1 ke mana pun di frame, ketukan tetap
+  buka/tutup panel, posisi pecahan pusat tersimpan + dipulihkan
+  terjepit, reset posisi mengembalikan ke pojok.
+- Posisi tersimpan stabil: disimpan pecahan PUSAT tombol
+  terhadap frame (bukan offset dari posisi bawaan bar yang
+  berubah saat ukuran tombol/frame/fullscreen/bar seek
+  berubah). Migrasi sekali dari offset lama mempertahankan
+  posisi visual persis; tombol belum dikustom tetap deretan
+  bawaan (tidak dibekukan). Pratinjau memakai pecahan sama.
+- Music mengikuti Video: prev/play/next/menu kunci sama —
+  posisi/ukuran/gambar custom Video berlaku di Music (terjepit
+  frame Music, clip dimatikan), ubin Video Player Settings di
+  Player Menu Music.
+- String tetap 2089x14. Tes: V537 1196, V536 16, V535 24,
+  V534 15, V533 55, TranslationAudit 289, SectionSelector 170,
+  PageReset 140, LanguageRefresh 64, HardcodedText 5 — ALL OK.
+- APK 4.299.218 byte, MD5 9d61cd847784fe67445ddb6ac0ffffb2,
+  SHA-256 5034eabadf20b8fc16abcf85c848c9c674aac217c3b9831fcccf5afa92b09326,
+  168/5.37 keystore sama menimpa v5.36. Belum diuji HP.
+
+## v5.38 (169) — 2026-12-14
+Fun 00:53 WIB: Show Panel tidak berfungsi dan tidak bisa
+dipindahkan posisinya. Tambahan 01:00 WIB: reaksi dino semua
+izin malah marah bukan bahagia; pertama buka belum izin =
+marah; dino jalan sendiri ke posisi izin (semua file, install
+APK), izin diberikan dino pulang ke awal slide bar, halaman
+selanjutnya wajib slide bar.
+- Show Panel: handler ketuk/seret bersama
+  vpsToggleHit/TouchDown/Move/Up dipakai listener tombolnya
+  sendiri DAN lapisan sentuh edit sepenuh frame (lapisan
+  terbukti menerima sentuhan: seret tombol jalan lewat
+  hit-test lapisan sejak v5.35) dengan prioritas di atas
+  tombol lain — Show Panel tetap berfungsi + bisa dipindah
+  walau sentuhannya ditangkap lapisan. Keputusan ketukan
+  dari jarak total saat jari dilepas (slop longgar 14dp,
+  model VideoButtonLayout.isTapDistance; slop lama 4dp
+  mudah terlewati jitter ketukan sehingga ketukan berubah
+  seretan kecil dan panel tidak terbuka), seret visual
+  mulai sesudah 6dp, translasi 1:1 realtime + titik
+  historis, koordinat lepas diterapkan sebelum simpan
+  pecahan pusat, umpan balik tekan (redup + haptic),
+  target 40dp teks 12sp, elevasi tertinggi 48dp.
+- Dino izin: pertama buka (gerbang startup) belum semua
+  izin = MOOD_ANGRY, semua izin selesai = MOOD_HAPPY.
+  Akar "semua izin malah marah": timer marah sesaat
+  showAngry 2,6 dtk menimpa mood dasar di effectiveMood();
+  setMood(HAPPY) sekarang membersihkan angryUntilMs
+  seketika. Dino jalan sendiri menghampiri izin pertama
+  yang belum aktif (semua file lalu install APK, kepala +
+  tangan menunjuk), semua diberikan guide mati dan dino
+  berjalan pulang ke posisi awal slide bar bahagia,
+  halaman selanjutnya tetap wajib slide bar >=95
+  (tombol Continue sembunyi).
+- String tetap 2089x14. Tes: V538 22, V537 1196, V536 16,
+  V535 24, V534 15, V533 55, TranslationAudit 289,
+  SectionSelector 170, PageReset 140, LanguageRefresh 64,
+  HardcodedText 5 — ALL OK.
+- APK 4.299.218 byte, MD5 1b180a8793962ee3df5cd0384820b830,
+  SHA-256 eae3c7ca422478c88f8a1d3bcde463d6aef33cb1f99fbe0c2dad966a67b3dfa7,
+  169/5.38 keystore sama menimpa v5.37; v5.37 MD5
+  9d61cd847784fe67445ddb6ac0ffffb2 tidak tertimpa.
+  Badging 169/5.38, apksigner v2/v3 true, zipalign OK,
+  35 entri, handler vpsToggle* terbukti di classes.dex
+  final, plaintext virustotal.com 0. Belum diuji HP:
+  install menimpa v5.37, edit posisi fullscreen ketuk
+  Show/Hide Panel (panel buka/tutup + haptic), seret Show
+  Panel ke mana pun lalu keluar-masuk edit (posisi tetap);
+  halaman izin pertama buka belum izin dino marah + jalan
+  ke izin semua file/install, berikan semua izin dino
+  bahagia pulang awal slide, geser slide sampai kanan
+  untuk halaman selanjutnya.
+
+## v5.39 (170) — 2026-12-14
+Fun 01:08 WIB: buat dinonya bisa jalan bebas, bukan hanya
+fokus jalan/gerak di slide bar.
+- Akar: SlideEffectView terkurung strip 72dp di atas slide
+  bar, gerak hanya horizontal displayX menuju targetX.
+- SlideEffectView dipindah jadi overlay match_parent sepenuh
+  halaman izin (sesudah ScrollView, clickable=false, tidak
+  menangkap sentuhan: tombol/scroll/slide tetap berfungsi).
+  Model murni baru DinoRoam: langkah 2D diagonal, clamp
+  halaman, thumb slide, titik patroli, skala perspektif
+  (atas lebih kecil, bawah lebih besar). Posisi pecahan
+  halaman, aman rotasi/split/ukuran layar.
+- Perilaku: tanpa panduan berkeliling bebas titik acak di
+  mana pun di halaman + berhenti memantau CCTV; panduan
+  izin berjalan bebas melintasi halaman ke titik 2D nyata
+  di bawah tombol izin (di atasnya bila dekat bawah),
+  menunjuk 2,8 dtk lalu patroli di sekitar izin dan kembali
+  menunjuk; semua izin selesai pulang bahagia ke awal slide
+  bar (jangkar posisi nyata SeekBar) lalu berkeliling lagi;
+  slide digeser berlari ke thumb mengikuti slide. Reaksi
+  marah pertama buka belum izin / bahagia semua izin dan
+  wajib slide bar tetap. Posisi panduan+jangkar dihitung
+  ulang saat halaman digulir (jeda 120ms).
+- String tetap 2089x14. Tes: V539 20, TranslationAudit 289,
+  SectionSelector 170, PageReset 140, LanguageRefresh 64,
+  HardcodedText 5 — ALL OK (asersi versi tes diperbarui
+  170/5.39).
+- APK 4.299.218 byte, MD5 c8bfa6c7c4a0a63305ff160763cb3a77,
+  SHA-256 416403c85e4b14b01697557beefd72c468d0d0d3910ce85d8fe88f9b24807260,
+  170/5.39 keystore sama menimpa v5.38; v5.38 MD5
+  1b180a8793962ee3df5cd0384820b830 tidak tertimpa.
+  Badging 170/5.39, apksigner v2/v3 true, zipalign OK,
+  35 entri, roamTarget/patrolActive/setSlideAnchor terbukti
+  di classes.dex final, plaintext virustotal.com 0.
+  Belum diuji HP: install menimpa v5.38, halaman izin
+  pertama buka dino marah jalan bebas melintasi halaman ke
+  izin semua file/install lalu menunjuk+patroli, tombol/
+  scroll tetap bisa diklik, berikan semua izin dino bahagia
+  pulang awal slide lalu berkeliling bebas, geser slide
+  dino berlari mengikuti thumb sampai kanan.
+
+## v5.40 (171) — 2026-12-14
+Fun 01:18 WIB: gerak dino cuma sampai Beri Izin Install APK,
+buat bergerak sampai ke Beri Izin Semua File. Tambahan:
+dino hanya keliling area tampilan halaman izin akses, jangan
+seluruh halaman pertama dibuka.
+- Akar: panduan hanya menarget izin belum diberikan pertama
+  (semua file sudah diberikan = dino hanya ke install), dan
+  kaki dino berdiri 58dp di bawah tombol sehingga tampak
+  berhenti di area tombol install.
+- Tur panduan DinoRoam.guideTour selalu mulai dari tombol
+  Beri Izin Semua File lalu izin tersisa berurutan walau
+  semua file sudah diberikan; tiap pemberhentian 5,2 dtk
+  jalan + menunjuk, tur Bagian 1 (semua file + install)
+  berputar kembali ke semua file, tur izin opsional berhenti
+  di pemberhentian terakhir (bagian tidak dibolak-balik).
+  Sisa izin berubah tur mulai lagi dari semua file;
+  gulir/status ulang sisa sama tidak mengulang tur;
+  penjadwal dijaga generasi + sisa izin + halaman tampil.
+  Berdiri rapat kaki 28dp di bawah tombol (kepala sampai ke
+  tombolnya), patroli rapat 55-105dp di sekitar izin.
+- Hanya area halaman izin: batas keliling dari kartu izin
+  yang terlihat (cardPermissionGate, dihitung ulang tiap
+  status/gulir) dipasang ke SlideEffectView.setRoamBounds;
+  berkeliling bebas, patroli, panduan, pulang/ikut slide,
+  dan partikel dijepit DinoRoam.roamBounds/clampPoint di
+  dalam area itu, bukan seluruh halaman pertama dibuka.
+  Batas awal kira-kira kartu izin sejak frame pertama.
+  Reaksi marah belum izin / bahagia semua izin, pulang awal
+  slide, wajib slide bar tetap. String tetap 2089x14.
+- Tes: V540 21, V539 20, TranslationAudit 289,
+  SectionSelector 170, PageReset 140, LanguageRefresh 64,
+  HardcodedText 5 — ALL OK.
+- APK 4.299.218 byte, MD5 6a36fbd43ebf18453c48009ef402a6b8,
+  SHA-256 e07e02fa29e667e0b62283a4139f7f72ed417916e12c67483020dc88b0983602,
+  171/5.40 keystore sama menimpa v5.39; v5.39 MD5
+  c8bfa6c7c4a0a63305ff160763cb3a77 tidak tertimpa.
+  Badging 171/5.40, apksigner v2/v3 true, zipalign OK,
+  35 entri, plaintext virustotal.com 0 di dex final.
+  Belum diuji HP: install menimpa v5.39, halaman izin
+  pertama buka dino bergerak sampai tombol Beri Izin Semua
+  File lalu ke Beri Izin Install APK dan berputar kembali,
+  keliling hanya di area kartu halaman izin akses (tidak
+  keluar ke seluruh halaman), berikan semua izin dino
+  bahagia pulang awal slide lalu keliling di area izin,
+  geser slide sampai kanan halaman selanjutnya.
+
+## v5.41 (172) — 2026-12-14
+Fun 01:28 WIB: fitur baru di Tema — list hewan pengganti
+untuk tiap halaman yang ada hewannya, daftar tersendiri:
+halaman pertama hewan purba (T-Rex, Kingkong, Triceratops,
+Stegosaurus, Brontosaurus, Pterodactyl, Velociraptor,
+Mammoth), Splash hewan peliharaan (kucing, anjing, ayam,
+kelinci, tupai, burung, hamster, bebek), halaman harimau
+hewan liar lainnya (harimau, macan, ular, badak, singa,
+gajah, buaya, beruang). Ralat Fun: bukan sebutan reptil —
+labelnya "Halaman Harimau (Hewan Liar Lainnya)".
+Tambahan Fun: gerak dino sampai bagian yang ditandai
+Bagian 1 dan Bagian 2.
+- Model murni AnimalChoice (3 daftar, bawaan T-Rex/kucing/
+  harimau, normalize per halaman, kunci prefs tersendiri
+  animal_first/animal_splash/animal_wild). Dialog Tema:
+  bagian List Hewan Pengganti + penjelasan fungsi, tiga
+  sub-bagian berheader (bagian terpilih saja tampil),
+  radio tiap hewan, Simpan menyimpan + menerapkan, Reset
+  Tema mengembalikan bawaan. applyAnimalChoices menyapu
+  semua view terpasang (SlideEffectView, SplashLoadingView,
+  TigerLoadingView, OfflineAnimalView) tiap refreshTheme,
+  jadi halaman dinamis ikut.
+- Gambar varian sendiri: purba ciri khas (Kingkong lengan
+  panjang cokelat, Triceratops perisai+tanduk, Stegosaurus
+  lempeng, Brontosaurus leher panjang, Pterodactyl sayap+
+  paruh, Velociraptor garis+cakar, Mammoth belalai+gading)
+  gerak/mood/menunjuk/CCTV tetap; peliharaan Splash ciri
+  khas tiap hewan; liar warna spesies + ciri (macan hitam,
+  ular melata+lidah, badak tanduk, singa surai, gajah
+  belalai+gading, buaya moncong+gigi, beruang) di bar
+  loading dan hewan offline menangis.
+- Dino Bagian 1+2: tur panduan selalu menyentuh Bagian 1
+  (semua file + install) lalu Bagian 2 (notifikasi) walau
+  sudah diberikan, berputar kembali; ganti bagian tunggu
+  layout 140ms supaya posisi tombol tujuan terukur nyata.
+- String 2118x14 (29 baru), tema/layar mengikuti.
+- Tes: V541 48, V540 21, V539 20, TranslationAudit 289,
+  SectionSelector 170, PageReset 140, LanguageRefresh 64,
+  HardcodedText 5 — ALL OK.
+- APK 4.327.890 byte, MD5 1d4ef0ef9ee590abf87fa0fb01fa52a8,
+  SHA-256 4d18a77e2ba62c99d183acd4be738f316cd747490a02b220b163b52782bf620d,
+  172/5.41 keystore sama menimpa v5.40; v5.40 MD5
+  6a36fbd43ebf18453c48009ef402a6b8 tidak tertimpa.
+  Badging 172/5.41, apksigner v2/v3 true, zipalign OK,
+  35 entri, kunci animal_* terbukti di classes.dex final,
+  label List Hewan/Kingkong di resources.arsc, plaintext
+  virustotal.com 0. Belum diuji HP: install menimpa v5.40,
+  Tema > List Hewan Pengganti pilih hewan tiap bagian lalu
+  Simpan (halaman izin/Splash/bar harimau berubah), Reset
+  Tema kembali bawaan, halaman izin dino bergerak sampai
+  Bagian 1 lalu Bagian 2 dan berputar.
+
+## v5.42 (2026-12-14) — samarkan nama/teks .dex + minify/shrink + dino akurat
+- Fun 01:37 WIB: nama/teks di dalam .dex disamarkan seperti
+  lainnya supaya sulit dibaca saat edit isi .dex. Akar terbaca:
+  keep { *; } MainActivity (semua nama method/field terbaca,
+  mis. securityCheckVirusTotal) + keep utuh library org.jf.**
+  (nama class/method smali/dexlib2 terbaca) + daftar penanda
+  iklan/killer plaintext (R8 melipat fragmen string jadi utuh).
+- Keep disempitkan: komponen manifest + custom view hanya nama
+  class (+konstruktor inflater), anggota diobfuscate; library
+  org.jf/guava/antlr/stringtemplate/jcommander ikut shrink+
+  obfuscate+optimize; -repackageclasses '' + overloadaggressively
+  + allowaccessmodification; SourceFile dibuang, LineNumber
+  dipertahankan untuk log.txt. Roundtrip smali assemble +
+  baksmali disassemble hasil obfuscation terbukti host JVM.
+- Daftar penanda iklan (72 package + 29 meta-data + 4 permission
+  + 83 endpoint) dan penanda killer terenkripsi XOR-hex ObfText;
+  endpoint tetap AES-256-CTR terikat signer (Kx). Dex tetap
+  classes.dex biasa terbaca pemindai, tanpa whole-dex packer/
+  injeksi runtime (tanpa pola pemicu VirusTotal). Batas jujur:
+  penyamaran pembacaan kasual, analis serius tetap bisa
+  mendekripsi/menelusuri; teks log/UI di resources tetap terbaca
+  sistem (wajib untuk 14 bahasa + getIdentifier dinamis).
+- Hasil terukur dex final: 2.445.112 -> 1.779.928 byte, string
+  terbaca panjang 6.580 -> 2.488, Lorg/jf/ 0, securityCancel 0,
+  applovin.com/SignatureKiller/KillerApplication/virustotal.com
+  plaintext 0; nama wajib MainActivity/MtApplication/
+  SlideEffectView/Kx tetap ada.
+- Padanan manual isMinifyEnabled=true (R8 penuh di atas) +
+  isShrinkResources=true (deduping + removal resource bawaan
+  aapt2 link; nama resource tidak diobfuscate karena
+  getIdentifier tool_<id> dinamis; sparse/compact encoding
+  tidak dipakai, butuh API > minSdk 24).
+- Encrypt repo: proguard-rules.pro (.pro) ikut encrypt-sources.sh
+  + dekripsi build.yml (.pro.enc), pola SOURCE_KEY sama, tanpa
+  secret baru. Salinan script di root project + .github/workflows.
+- Dino akurat pas tujuan (tambahan Fun): ambang koreksi tujuan
+  0,02 -> 0,002 pecahan; jepit panduan ke kartu mentah bukan
+  inset badan yang menarik dino menjauh tiap frame; mendarat
+  snap persis titik tujuan; kecepatan panduan 175 -> 260dp/dtk;
+  tur hanya maju sesudah tiba + menunjuk >=2,8 dtk (batas aman
+  14 dtk), posisi tombol diukur ulang tiap 700ms. Akar lama:
+  tur maju tiap 5,2 dtk tanpa peduli sudah tiba.
+- String tetap 2118x14. Tes: V542 14, TranslationAudit 289,
+  SectionSelector 170, PageReset 140, LanguageRefresh 64,
+  HardcodedText 5 — ALL OK.
+- APK 4.131.282 byte, MD5 613cae2d7bb3c911141f489856bdd83e,
+  SHA-256 7b9f23ba9eb46826425e6c4bd4f290998c2ce8ef9a47a655c09b2a36d996609b,
+  173/5.42 keystore sama menimpa v5.41; v5.41 MD5
+  1d4ef0ef9ee590abf87fa0fb01fa52a8 tidak tertimpa.
+  Badging 173/5.42, apksigner v2/v3 true, zipalign OK, 35 entri.
+  Belum diuji HP: install menimpa v5.41, buka aplikasi (Splash/
+  izin/Sign In), Dex Patches assemble+disassemble, Remove Ads,
+  Security scan, halaman izin dino sampai persis tombol semua
+  file/install/Bagian 2 lalu menunjuk sebelum pindah.
+
+## v5.43 (2026-12-14) — nama wajib-keep + res/arsc disamarkan, Tema rapi, dino realistis
+- Fun 01:51 WIB foto Editor Dex plus: nama class manifest/custom
+  masih polos (InstallReceiver/Kx/LoadingTextView/MainActivity/
+  ModFileProvider/MtApplication/OfflineAnimalView/
+  PowerAccessibilityService/SlideEffectView/SplashLoadingView/
+  TigerLoadingView/TransferService/UpdateScheduleReceiver).
+  Akar: 13 nama itu wajib di-keep R8 (manifest/layout/JNI).
+- Staging build build/obf: 13 nama diganti pendek tak bermakna
+  q0..qc konsisten di kode, manifest, layout, proguard, simbol
+  JNI Java_..._qc_* (4 ABI). Source repo tetap nama terbaca.
+  Package com.moddingtools.patcher tetap (identitas aplikasi,
+  wajib sama supaya bisa menimpa versi lama; authorities +
+  intent action internal ikut package).
+- ATURAN TETAP samarkan dex (Fun 01:52 WIB): versi baru masa
+  depan langsung disamarkan tanpa diminta lagi. Guard build:
+  build GAGAL bila nama polos lama muncul lagi di dex/manifest/
+  layout/arsc final atau q0..qc hilang.
+- Tambahan Fun: nama file/folder res + entri resources.arsc
+  diacak sejauh sistem resource: 2.727 entri string/id/layout/
+  mipmap/xml jadi r<base36> acak deterministik, berkas layout/
+  mipmap/xml/values diganti nama (res/layout/r1w2.xml dst),
+  referensi R.*/layout/manifest + getIdentifier tool_* dipetakan
+  eksplisit. Folder qualifier sistem (layout/values-en/
+  mipmap-hdpi/xml) wajib tetap. Teks resource tetap terbaca
+  sistem (14 bahasa wajib); string ic_launcher di dex adalah
+  deteksi ikon APK target, bukan nama resource sendiri.
+- Keamanan super ketat + aman digunakan: dex luar/dalam nama
+  acak pendek, anggota obfuscate, penanda/endpoint terenkripsi,
+  SignatureCheck + hash dex/APK menyeluruh fail-closed tetap,
+  tanpa whole-dex packer pemicu VirusTotal. Batas jujur: analis
+  serius tetap bisa menelusuri/mengedit lalu sign ulang, tetapi
+  hasil edit ditolak SignatureCheck/hash; tidak ada proteksi
+  klien yang mutlak tidak bisa dibongkar.
+- Tambahan Fun: halaman Tema dirapihkan seperti Video Player
+  (Player Menu): grid ubin berikon Mode/Efek/Hewan/Latar/Warna
+  Custom di atas, bagian terpilih saja tampil dalam kartu
+  berjarak lega, tata letak enak/nyaman, fungsi sama persis.
+- Tambahan Fun: dino berhenti pas tepat posisi tombol fitur
+  tujuan + gerak lebih realistis: DinoRoam.easedSpeedDp
+  melambat smoothstep mendekati tujuan, mendarat snap persis,
+  badan condong arah jalan, napas saat menunjuk, ekor lawan
+  fase langkah, ramp jalan lebih halus.
+- String tetap 2118x14. Tes: V543 38, V542 14, TranslationAudit
+  289, SectionSelector 170, PageReset 140, LanguageRefresh 64,
+  HardcodedText 5 — ALL OK.
+- APK 4.094.280 byte, MD5 84e9c652e4edaa9ac453ccfb698ae4c7,
+  SHA-256 2c7f72ec7c18e5cca3c4b6826c726fb9ed52557d1eaa7b5f82b3a7857076b1f8,
+  174/5.43 keystore sama menimpa v5.42; v5.42 MD5
+  613cae2d7bb3c911141f489856bdd83e tidak tertimpa.
+  Badging 174/5.43, apksigner v2/v3 true, zipalign OK, 35 entri,
+  13 nama polos absen dex/manifest/layout/arsc, q0..qc ada,
+  simbol JNI qc 4 ABI, nama berkas/entri res lama absen.
+  Belum diuji HP: install menimpa v5.42, buka aplikasi
+  (Splash/izin/Sign In tidak crash), Tema grid ubin tiap
+  bagian + Simpan, halaman izin dino melambat dan berhenti
+  pas tombol semua file/install/Bagian 2, Security scan,
+  Dex Patches, install APK hasil mod (receiver/provider q2/q4).
+
+## v5.44 (2026-12-14) — pengelola driver Turnip + ikon semua tombol
+- Fun setuju coba fitur pengelola driver Turnip untuk emulator
+  LAIN, bukan tanam driver ke Modding Tools, mudah dihapus
+  bersih bila tidak cocok. Menu Bar baru Driver Turnip
+  (SCREEN_TURNIP 25, label fungsi, berbagian terpilih, reset
+  halaman, tema, auto detect layar, 14 bahasa).
+- Bagian 1 Perangkat & Batas: model + SoC/board, deteksi
+  Snapdragon/Adreno, batas jujur emulator wajib mendukung
+  custom driver AdrenoTools, driver hanya dimuat di proses
+  emulator (bukan sistem), build eksperimental bisa
+  crash/glitch, terbaru tidak selalu terbaik.
+- Bagian 2 Sumber Driver: daftar semua sumber nyata
+  terverifikasi (19 entri, tiap entri nama pembuat):
+  StevenMXZ, K11MCH1 (KIMCHI), MrPurple666, Vauzi-17,
+  whitebelyash, Weab-chan, ilhan-athn7, The412Banner,
+  faux123, WinNative-Emu, Droid-Deck, bmdhacks, sherft2607,
+  PojavLauncherTeam, v3kt0r-87 (peringatan module root),
+  nihui (bukan paket meta.json) bisa diunduh rilis terbaru;
+  Mesa/Freedreno, bylaws libadrenotools, sashkinbro EmuCoreV
+  info saja. Nama katalog campuran lain dicatat bukan Turnip
+  murni. URL repo terenkripsi Kx terikat penanda, tidak polos
+  di dex/UI. Unduh: metadata rilis GitHub resmi, pilih aset
+  .zip (varian Wayland/Linux ditolak), jalur terpusat Boost
+  Download 1-100 + resume Range + jeda/batal, izin internet
+  terpusat PermissionGate, hewan offline.
+- Bagian 3 Driver Terunduh: folder sendiri Turnip Drivers
+  (publik Modding Tools, fallback internal), validasi
+  meta.json + libraryName .so sebelum diterima (paket tidak
+  valid dibuang), info meta pembuat/versi, Bagikan zip via
+  provider, Hapus per berkas, Hapus Bersih Semua Driver,
+  Impor Zip Driver Sendiri tervalidasi, cara pakai jangan
+  ekstrak zip — impor lewat menu GPU Driver emulator.
+- Tambahan Fun: semua halaman tombol yang belum bergambar
+  dibuatkan ikon sesuai tugasnya seperti Tema (ButtonIcons
+  digambar sendiri, dipasang terpusat ThemeManager.styleView
+  + dialog + PressAnim tombol dinamis); tombol yang sudah
+  bergambar (overlay, ubin Tema/Video, hamburger, simbol)
+  tidak diubah. Ikon ikut warna teks/tema/bahasa.
+- String 2165x14 (+47). Tes host ALL OK: V544 114,
+  SectionSelector 172, PageReset 146, TranslationAudit 289,
+  HardcodedText 5, LanguageRefresh 64.
+- APK 4.163.912 byte, MD5 dcfff049257918673344b35b97c26c0a,
+  SHA-256 5f261dc2a00d654d1ef8bf2d72ceba5e6a87c54c988876e652937036f2d41e83,
+  175/5.44 keystore sama menimpa v5.43; v5.43 MD5
+  84e9c652e4edaa9ac453ccfb698ae4c7 tidak tertimpa.
+  Badging 175/5.44, apksigner v2/v3 true, zipalign OK,
+  35 entri, URL repo/github.com/virustotal.com plaintext 0
+  di dex final, nama polos MainActivity/MtApplication 0.
+  Belum diuji HP: install menimpa v5.43, buka aplikasi,
+  Menu Bar > Driver Turnip (Bagian 1 deteksi Adreno 616,
+  Bagian 2 unduh rilis StevenMXZ/K11MCH1 + jeda/batal,
+  Bagian 3 bagikan/hapus bersih/impor), impor zip ke
+  emulator custom driver, keliling halaman lain tombol
+  bergambar dan tombol lama tidak berubah.
+
+## v5.45 (2026-12-14) — Tes Efek Tema + Jeda/Batal unduhan
+- Fun 02:23 WIB foto: Tes Efek di dialog Tema belum berfungsi,
+  hanya toast "Pratinjau: Mati (belum disimpan...)". Akar:
+  tombol Tes Efek berada sesudah daftar hewan sehingga
+  pengelompokan Tema v5.43 menaruhnya di bagian Hewan; ia
+  mempratinjau pilihan efek tersimpan "Mati" yang memang tidak
+  terlihat. Perbaikan: tombol dipindah ke bagian Efek (sesudah
+  efek slide, sebelum Hewan); bila pilihan masih Mati, Tes
+  Efek mempratinjau Salju dan menandai pilihannya di dialog
+  (tetap belum disimpan sampai Simpan); overlay pratinjau
+  elevasi 40dp di atas CCTV supaya partikel terlihat sesudah
+  dialog tutup.
+- Tambahan Fun: Jeda/Batalkan Unduhan tampil padahal belum
+  ada aktivitas (foto Turnip: biru saat dibuka, abu-abu
+  sesudah minimize-kembali karena refreshTheme mewarnai
+  tombol nonaktif). GitHub + Turnip: Jeda/Lanjutkan/Batal
+  sembunyi (GONE) sebelum ada aktivitas, tampil hanya saat
+  mengunduh/jeda/ada unduhan tertunda. Update + Offline
+  sudah gone di layout, tidak diubah.
+- Tambahan Fun: sumber bawah Turnip (Mesa/Freedreno, bylaws,
+  sashkinbro EmuCoreV) hanya Buka Halaman. Kini semua sumber
+  tampil Unduh Rilis Terbaru + Buka Rilis; bila rilis sumber
+  info tidak punya paket zip, status jujur ditampilkan.
+- String tetap 2165x14. Tes host ALL OK: V545 16,
+  TranslationAudit 289, SectionSelector 172, PageReset 146,
+  HardcodedText 5, LanguageRefresh 64.
+- APK 4.163.912 byte, MD5 898c34f68cc07b290c4558ed8e0e9e90,
+  SHA-256 da6800e1d8e704f5f65cbb156ec9743e2cef4b860bb6e617ec1ad2415bd11892,
+  176/5.45 keystore sama menimpa v5.44; v5.44 MD5
+  dcfff049257918673344b35b97c26c0a tidak tertimpa.
+  Badging 176/5.45, apksigner v2/v3 true, zipalign OK,
+  35 entri, virustotal.com/github.com/nama polos plaintext
+  0 di dex final.
+  Belum diuji HP: install menimpa v5.44, Tema > bagian Efek
+  > Tes Efek (Salju tampil walau pilihan Mati; pilih efek
+  lain lalu Tes), Driver Turnip Bagian 2 (Jeda/Batal tidak
+  tampil sebelum unduh, sumber bawah Mesa/bylaws/EmuCoreV
+  ada Unduh+Buka Rilis), minimize-keluar-balik (tidak ada
+  tombol abu), Build Source GitHub (Jeda/Batal sembunyi
+  sebelum unduh).
+
+## v5.46 (2026-12-14) — Angka jalur Boost Scan tampil lagi
+- Fun 02:39 WIB foto Kelola Daftar Pemindaian: angka jalur/
+  level Boost Scan 1-8 tidak muncul, hanya ikon generik;
+  berlaku Music & Video. Akar: ButtonIcons.apply v5.44
+  memberi ikon generik 20dp + padding 8dp ke tombol digit
+  tunggal; tombol sempit berbobot mendorong angkanya
+  keluar/clip.
+- Perbaikan terpusat ButtonIcons.isNumericLabel: label
+  angka murni (1-8, preset Boost Download 100, preset
+  kecepatan 0.25-8, xN, persen) tidak diberi ikon dan ikon
+  buatan sendiri dicabut bila sempat terpasang. Saudara pola
+  sama ikut sembuh: Boost App 1-8, preset kecepatan Video/
+  Music. Teks biasa tetap berikon seperti Tema. Baris angka
+  Boost Scan + Boost App gravity tengah, satu baris.
+- String tetap 2165x14. Tes host ALL OK: V546 19,
+  TranslationAudit 289, SectionSelector 172, PageReset 146,
+  HardcodedText 5, LanguageRefresh 64.
+- APK 4.163.912 byte, MD5 458c65cb2e481d91c4ba73fc6c14b811,
+  SHA-256 299ac52abff90d8b3cacac4f4a4e67b36f17b1c9ee93638cdc5f608e0e1b6287,
+  177/5.46 keystore sama menimpa v5.45; v5.45 MD5
+  898c34f68cc07b290c4558ed8e0e9e90 tidak tertimpa.
+  Badging 177/5.46, apksigner v2/v3 true, zipalign OK,
+  35 entri, virustotal.com/github.com/nama polos plaintext
+  0 di dex final.
+  Belum diuji HP: install menimpa v5.45, Video/Music >
+  Kelola Daftar Pemindaian (angka 1-8 tampil utuh di tengah
+  tombol, ketuk ganti jalur), Boost App 1-8, preset
+  kecepatan, tombol teks lain tetap bergambar.
+
+## v5.47 (2026-12-14) — Menu Bar bergambar sesuai nama menu
+- Fun 02:45 WIB: bagian Menu Bar dibuatkan menunya jadi
+  bergambar sesuai nama menunya. Akar: item drawer adalah
+  TextView, jadi ButtonIcons.apply(Button) v5.44 tidak pernah
+  menyentuhnya; semua 31 menu tampil teks saja.
+- ButtonIcons.menuKindForId memetakan ID item (sumber
+  otoritatif nama menu, sama di 14 bahasa) ke ikon khas:
+  Beranda rumah, Libil2cpp chip, Dex kode </>, Protector/
+  Security perisai, Pesan Kosong gelembung pesan, Pengekstrak
+  APK kotak ekstrak, Tool Lain alat, Editor pensil, Power
+  simbol power, Transfer Cepat panah dua arah, Penyimpanan
+  database, ASCII A/angka, Anti-Pisah dua panel, Bahasa
+  globe, Tema gambar, Splash tetes, Izin Akses kunci,
+  Pembaruan refresh, Offline kotak offline, Video/Music
+  ikon player, Rebuild kotak bangun ulang, Boost petir,
+  Boost Scan bingkai pindai, Boost App grid aplikasi,
+  Driver Turnip chip GPU/kipas, GitHub branch, So Editor
+  kubus library, Tentang info, Tutup Menu silang.
+- Ikon 24dp digambar sendiri dipasang relatif sisi awal
+  (RTL Arab aman) dari ThemeManager.styleDrawerItem sesudah
+  warna teks ditetapkan, jadi warna ikon mengikuti tema
+  aktif, penanda layar aktif aksen, dan Tutup Menu redup.
+  Label nama + deskripsi fungsi tetap. Izin Akses yang
+  tertinggal dari jalur styleDrawerItem ikut dimasukkan;
+  daftar DRAWER_ITEM_IDS/DRAWER_SCREEN_ITEM_IDS dilengkapi
+  menu baru (Update s.d. Turnip/GitHub) sebagai guard.
+- String tetap 2165x14 (tanpa teks baru). Tes host ALL OK:
+  V547 118, V546 19, TranslationAudit 289, SectionSelector
+  172, PageReset 146, LanguageRefresh 64, HardcodedText 5.
+- APK 4.168.008 byte, MD5 3adc445fc72ef2cead9a9dd0e6edb1b3,
+  SHA-256 763faba8012cbf26d817b8124cb1647c26d65ee8ea9b44dda9793f1815c8b4f4,
+  178/5.47 keystore sama menimpa v5.46; v5.46 MD5
+  458c65cb2e481d91c4ba73fc6c14b811 tidak tertimpa.
+  Badging 178/5.47, apksigner v2/v3 true, zipalign OK,
+  35 entri, virustotal.com/github.com/nama polos plaintext
+  0 di dex final, q0/q1/qc ada.
+  Belum diuji HP: install menimpa v5.46, buka Menu Bar
+  (31 menu bergambar sesuai nama + label fungsi), pindah
+  layar (ikon menu aktif ikut aksen), ganti tema Terang/
+  Gelap + bahasa termasuk Arab RTL (ikon tetap sisi awal),
+  scroll sampai Tutup Menu.
+
+## v5.48 — Log khusus pengaman tersamar + .so Storage + repo standar (2026-12-14)
+
+Permintaan Fun 02:57 WIB: file log khusus penyebab crash/keluar
+akibat pengaman yang ditanam di Modding Tools, berbeda dari
+crash_log.txt yang fokus crash. Tambahan: isi log khusus dan
+crash_log disamarkan/disembunyikan rahasia sensitifnya supaya
+orang lain tidak bisa mencari di dalam Modding Tools, tetapi Fun
+tetap bisa mengakses; klik file .so di Storage menampilkan
+"Buka dengan" ELF Editor/Hex Inspector/Inspector Teks seperti
+contoh MP Manager (implementasi sendiri), hanya Storage;
+rapihkan repo source seperti sumber build Android lain tanpa
+merusak CI/encrypt.
+
+- `security_log.txt` baru, terpisah dari `log.txt`/`crash_log.txt`:
+  append riwayat maks ~256 KB, internal + folder publik
+  `Modding Tools/`, bahasa aktif, waktu/tanggal, versi, perangkat.
+  Mencatat lapis pertama yang menolak persis urutan enforce lama
+  (hook trace → raw APK native → tanda tangan → integritas dex →
+  integritas APK menyeluruh) + kode alasan rinci, SECURITY_OK,
+  SECURITY_DEGRADED, native gagal dimuat, gerbang endpoint
+  terkunci, dekripsi/seed gagal, superclass berubah, dan crash
+  yang terhubung pengaman. Keputusan keamanan/urutan lapis tidak
+  berubah; log biasa/crash umum tetap hanya di crash_log.
+- Penyamaran kedua log (`LogCodec`): redaksi URL, kredensial/
+  token, email, path pribadi, hex/base64 panjang, lalu enkripsi
+  AES-256-GCM IV acak + Base64 (header MTLOG1). Nama berkas tetap,
+  isi tidak bisa dicari kata kunci rahasianya. Fun membuka lewat
+  Security Bagian 2: **Lihat Log Pengaman / Lihat Crash Log**
+  (dialog tema, scroll, teks bisa dipilih, Salin/Tutup, ukuran
+  mengikuti layar). Log lama polos tetap bisa dibuka dan ditulis
+  ulang tersamar. Batas jujur: penyamaran kuat untuk pencarian/
+  pembacaan kasual; analis serius yang membongkar APK tetap bisa
+  menelusuri kunci client-side.
+- Klik `.so` hanya di Storage (panel kiri+kanan) -> Buka dengan:
+  ELF Editor (So Editor lama), Hex Inspector (offset desimal/0x,
+  halaman 512 byte hex+ASCII, Sebelumnya/Tampilkan/Berikutnya),
+  Inspector Teks (string ASCII + cari realtime), Informasi, Buka
+  dengan aplikasi lain. Halaman lain tidak berubah.
+- Repo dirapihkan ke layout Android standar: kanonik
+  `app/src/main/java|res|assets|jni|stubs`,
+  `app/src/main/AndroidManifest.xml`, `app/src/test/java`,
+  `app/libs`, `app/proguard-rules.pro`, `settings.gradle`,
+  `build.gradle`, `app/build.gradle`, `gradle.properties`,
+  `README.md`, `.gitignore`; APK lama root dipindah
+  `releases-archive/` (diabaikan git). Symlink root lama
+  (`src`, `res`, `AndroidManifest.xml`, dll.) menjaga build.sh,
+  tes, encrypt-sources.sh, dan CI tetap jalan; workflow membaca
+  manifest kanonik, encrypt memeriksa manifest kanonik, build.sh
+  menyalin staging dengan dereference symlink. Build resmi/CI
+  tetap build.sh agar pipeline proteksi persis sama.
+- 17 string baru x14 bahasa (total 2182), tema/layar/samarkan
+  dex q0-qc mengikuti aturan tetap, tanpa whole-dex packer.
+- Tes host: V548Test 301, TranslationAudit 289, SectionSelector
+  172, PageReset 146, LanguageRefresh 64, HardcodedTextAudit 5,
+  V547Test 118 — ALL OK.
+- APK `Modding_Tools_v5.48.apk` 4.192.584 byte, MD5
+  2a27f63d79073a12c1f219fd70bc0b75, SHA-256
+  f1b71c1265e981531b723f08cf9f1d3b76e492ae118b24c8c8ff6070ff4c90d7,
+  com.moddingtools.patcher 179/5.48, keystore sama menimpa v5.47
+  (v5.47 MD5 3adc445fc72ef2cead9a9dd0e6edb1b3 utuh), apksigner
+  v2+v3, zipalign OK, 35 entri. Audit final: security_log.txt +
+  MTLOG1 ada, virustotal.com/github.com/nama class polos 0.
+  Terverifikasi host/statis; belum diuji HP sungguhan.
+- Uji HP: install menimpa v5.47, buka aplikasi, cek
+  `Modding Tools/security_log.txt` isinya tersamar (MTLOG1),
+  Security Bagian 2 Lihat Log Pengaman menampilkan SECURITY_OK
+  semua lapis, Lihat Crash Log membuka crash terakhir; di
+  Storage klik .so -> Buka dengan ELF/Hex/Teks.
+
+## v5.49 — security_log.txt tetap tertulis pada edit paksa + string dex super ketat (2026-12-14)
+
+Permintaan Fun 03:21 WIB: uji ubah tanda tangan Modding Tools,
+dibuka crash + muncul notif, tetapi security_log.txt tidak ada
+di folder Modding Tools. Tambahan: berlaku semua aktivitas edit
+paksa yang menembus proteksi; string dex disamarkan super ketat
+tidak terlihat polos sejauh sistem tanpa packer VirusTotal,
+berlaku semua versi masa depan dengan guard.
+
+- Akar terbukti dari jalur kode: APK signer beda tidak bisa
+  menimpa yang asli, jadi ia instalasi baru yang izin semua
+  filenya belum diberikan (gerbang izin tidak pernah tercapai
+  karena proses dibunuh di MtApplication.onCreate sesudah
+  enforce menolak). Tulis security_log.txt ke akar folder
+  publik Modding Tools ditolak scoped storage (targetSdk 34)
+  dan kegagalannya ditelan, sehingga hanya salinan internal
+  yang tertulis — ikut terhapus saat aplikasi hasil edit
+  di-uninstall. Pencatatan penolakannya sendiri sudah jalan
+  (notif Toast muncul sesudah record).
+- Perbaikan semua jalur edit paksa (superclass, hook trace, raw
+  native, tanda tangan, integritas dex/APK, gerbang/dekripsi
+  Kx, crash pengaman): tiap kejadian ditulis berdiri sendiri
+  ke internal, folder publik Modding Tools (bila izin ada),
+  folder eksternal khusus aplikasi (tanpa izin), dan
+  Download/Modding Tools lewat MediaStore (tanpa izin, API
+  29+, bertahan sesudah uninstall), di-fsync sebelum
+  killProcess. Label log cadangan ASCII bila resource hasil
+  edit rusak. log.txt/crash_log.txt memakai tujuan yang sama.
+  Penampil Security membaca semua tujuan termasuk MediaStore.
+  Isi tetap tersamar MTLOG1; info log 14 bahasa menyebut
+  salinan Download/Modding Tools.
+- String dex super ketat: 82+ literal proteksi/log (SECURITY_*,
+  security_log.txt, crash_log.txt, MTLOG1/0, lapis + alasan
+  penolakan, kejadian Kx, Download/Modding Tools) dienkripsi
+  XOR-hex ObfText, tidak polos di dex final. Guard build.sh
+  baru: build GAGAL bila 18 penanda proteksi/log/endpoint
+  polos muncul lagi di dex final versi masa depan mana pun,
+  tanpa whole-dex packer pemicu VirusTotal. Batas jujur:
+  string wajib sistem (deskriptor class/method, API Android,
+  format/regex, isi berkas hasil generate untuk pengguna)
+  tetap terbaca; teks resource 14 bahasa tetap terbaca sistem.
+- String tetap 2182x14 bahasa, tema/samarkan q0-qc mengikuti
+  aturan tetap.
+- Tes host: V549Test 54, V548Test 301, V547Test 118,
+  TranslationAudit 289, SectionSelector 172, PageReset 146,
+  LanguageRefresh 64, HardcodedTextAudit 5 — ALL OK.
+- APK Modding_Tools_v5.49.apk 4.196.680 byte, MD5
+  47dabe428e43f92f797856cfb449ca29, SHA-256
+  d8d1cad529ac01f59559e2598e0d6427d65dab2f3b990b475639677ae8420679,
+  com.moddingtools.patcher 180/5.49, keystore sama menimpa
+  v5.48 (v5.48 MD5 2a27f63d79073a12c1f219fd70bc0b75 utuh),
+  apksigner v2+v3, zipalign OK, 35 entri. Audit dex final:
+  18 penanda polos absen, q0/q1/qc ada. Terverifikasi
+  host/statis; belum diuji HP sungguhan.
+- Uji HP: install menimpa v5.48, buka normal (Security Lihat
+  Log Pengaman SECURITY_OK), lalu ulangi uji edit paksa tanda
+  tangan: sesudah crash + notif, cek
+  Download/Modding Tools/security_log.txt (isi MTLOG1) dan
+  folder publik Modding Tools bila izin semua file ada.
+
+## v5.50 — klik .so dalam APK di Storage seperti MP Manager + jalur log folder Modding Tools (2026-12-14)
+
+Permintaan Fun 03:32 WIB: tampilan sesudah klik/pencet file
+.so yang ada di dalam file .apk di penyimpanan/storage masih
+ngaco/tidak sesuai — seharusnya seperti MP Manager, bukan
+tampilan So Editor yang sudah tersedia di Modding Tools.
+Tambahan: jalur log folder Modding Tools, jangan
+Download/Modding Tools, jujur batas izin.
+
+- Akar terbukti dari jalur kode: klik .so langsung di Storage
+  sudah dialog Buka dengan (v5.48), tetapi .so di dalam
+  APK/arsip lewat storageOpenArchiveEntry langsung memanggil
+  openSoEditorFile (halaman/dialog So Editor penuh) —
+  melewati dialog MP. Itu sebabnya foto Fun menampilkan So
+  Editor INDEX/Fungsi.
+- Perbaikan: .so dalam arsip/APK -> showStorageSoOpenWith,
+  dialog bertema judul "ELF: nama.so" dengan pilihan persis
+  contoh MP Manager (implementasi sendiri): Editor hex,
+  ELF Inspector, Editor teks, Buka dengan, tombol Batal.
+  Semua tetap dialog di Storage, tidak membuka halaman So
+  Editor. Tekan lama .so di Storage juga ke dialog yang
+  sama; arsip/APK tekan lama tetap pilihan So Editor
+  eksplisit, halaman So Editor sendiri tidak berubah.
+- ELF Inspector baru di Storage: ringkasan ELF64/32,
+  endian, machine, ukuran, daftar section, dan simbol
+  (maks 500) dalam dialog scroll bertema. Editor hex =
+  halaman hex+ASCII per offset yang sudah ada; Editor teks
+  = daftar string + cari realtime yang sudah ada; Buka
+  dengan = aplikasi lain. Label 14 bahasa diselaraskan
+  (Editor hex/ELF Inspector/Editor teks).
+- Jalur log: salinan MediaStore Download/Modding Tools
+  DIHAPUS. Log (security_log.txt/log.txt/crash_log.txt)
+  kini hanya folder Modding Tools: folder publik Modding
+  Tools di akar penyimpanan, internal, dan folder eksternal
+  khusus aplikasi (subfolder Modding Tools). Batas jujur
+  izin tertulis di info log 14 bahasa: folder publik hanya
+  bisa ditulis bila izin semua file sudah diberikan
+  (scoped storage targetSdk 34); tanpa izin itu salinan
+  pasti ada di internal + folder khusus aplikasi dan ikut
+  terhapus saat aplikasi di-uninstall — jadi pada instalasi
+  hasil edit paksa tanpa izin, log tidak lagi bertahan
+  sesudah uninstall seperti salinan Download v5.49.
+- String tetap 2182x14 bahasa, tema/samarkan q0-qc dan
+  guard string dex super ketat mengikuti aturan tetap.
+- Tes host: V550Test 42, V549Test 50, V548Test 301,
+  TranslationAudit 289, SectionSelector 172, PageReset 146,
+  LanguageRefresh 64, HardcodedTextAudit 5 — ALL OK.
+- APK Modding_Tools_v5.50.apk 4.196.680 byte, MD5
+  a455472dec88b6fb66f2ffcd75831425, SHA-256
+  a5bd76699d539c808af62f8e1ea579f7da367b69897a85e08f16bae9faff5424,
+  com.moddingtools.patcher 181/5.50, keystore sama menimpa
+  v5.49 (v5.49 MD5 47dabe428e43f92f797856cfb449ca29 utuh),
+  apksigner v2+v3, zipalign OK, 35 entri. Audit final:
+  "ELF: " ada di dex, label ELF Inspector/Editor hex/Editor
+  teks ada di resources.arsc, Download/Modding Tools absen
+  di dex+arsc, penanda polos absen, q0/q1/qc ada.
+  Terverifikasi host/statis; belum diuji HP sungguhan.
+- Uji HP: install menimpa v5.49, Storage buka APK berisi
+  .so lalu klik .so-nya (harus dialog ELF: nama.so —
+  Editor hex/ELF Inspector/Editor teks/Buka dengan/Batal,
+  bukan So Editor), coba tiap pilihan tetap di Storage,
+  klik .so langsung dan tekan lama .so, lalu cek log ada
+  di folder Modding Tools (bukan Download/Modding Tools).
+
+## v5.51 — Security daftar scan VirusTotal/Kaspersky OpenTIP
+
+Fun 2026-12-14 03:58 WIB: tambah scan antivirus lain di
+Security, sumber Kaspersky OpenTIP, fitur dan lainnya seperti
+VirusTotal tetapi hanya fokus sumber ini; daftar list scan —
+via VirusTotal akses/tampilan hanya VirusTotal, Kaspersky
+akses/tampilan hanya Kaspersky.
+
+- Bagian 1 Security: Daftar Sumber Scan Antivirus dengan
+  pilihan VirusTotal / Kaspersky OpenTIP (tanda centang sumber
+  aktif, tersimpan). Tombol buka/unggah/hash, langkah, catatan,
+  info Bagian 2, cek koneksi online, dan persen keamanan
+  mengikuti sumber terpilih saja; sumber lain tidak tampil.
+- Kaspersky seperti VirusTotal: unggah langsung di dalam
+  aplikasi (WebView OpenTIP, APK Modding Tools otomatis
+  terpilih saat file chooser, persen menyiapkan+memuat),
+  Lihat Hasil Hash aktif sesudah analisis terdeteksi
+  (URL laporan hash), Bagikan/Salin APK, bar fullscreen di
+  dalam seperti Video Player, Batalkan/Sembunyikan/Keluar
+  di bawah bar, dialog sembunyi tetap hidup per sumber.
+- Putusan Kaspersky dibaca realtime dari halaman laporan
+  (zona Good/Dangerous/Not categorized/Suspicious, parser
+  konservatif SecurityScan) -> persen keamanan 100/1/50/25
+  + band, tersimpan per hash; tanpa API key ketukan
+  unggah/konfirmasi akhir (captcha bila diminta) tetap di
+  halaman Kaspersky, jujur di catatan 14 bahasa.
+- Endpoint Kaspersky terenkripsi AES-256-CTR terikat signer
+  di Kx (kasperskyUrl), plaintext tidak ada di dex/arsc;
+  guard build string dex ditambah opentip.kaspersky.com.
+- 24 string baru x14 bahasa, total 2206x14; tema, layar
+  auto-detect, bagian terpilih, reset halaman, samarkan
+  dex q0-qc mengikuti aturan tetap.
+- Tes host: V551Test 124, TranslationAudit 289,
+  SectionSelector 172, PageReset 146, LanguageRefresh 64,
+  HardcodedTextAudit 5, V550Test 42 — ALL OK.
+- Uji HP: install menimpa v5.50, Security pilih Kaspersky
+  (tombol/langkah/info hanya Kaspersky), Pindai Sekarang,
+  Unggah Langsung ke Kaspersky, sesudah analisis Lihat
+  Hasil Hash + persen; pilih VirusTotal lagi (hanya VT).
+- APK Modding_Tools_v5.51.apk 4.233.545 byte, MD5
+  07aae75be64c0222ba202020dbd305e7, SHA-256
+  538ef6459800d6cdaeebd10bf8dff50f6fa4e06662ce4d010f578ce2acf9168a,
+  com.moddingtools.patcher 182/5.51, keystore sama menimpa
+  v5.50 (v5.50 MD5 a455472dec88b6fb66f2ffcd75831425 utuh),
+  apksigner v2+v3, zipalign OK, 35 entri. Audit final:
+  opentip.kaspersky.com/virustotal.com/github.com/nama polos
+  absen dex+arsc, q0/q1/qc ada. Host/statis; belum uji HP.
+
+## v5.52 — Kaspersky unggah APK langsung otomatis + nama sesuai sumber + audit typo 14 bahasa
+
+Fun 2026-12-14 04:09 WIB: unggah APK ke Kaspersky langsung
+dari Modding Tools seperti VirusTotal, tidak keluar aplikasi,
+tidak buka web dan tidak Select file manual. Koreksi 04:14
+WIB: mode Kaspersky masih ada nama VirusTotal termasuk log —
+bukan dibersihkan, tetapi diubah sesuai tugas sumber
+Kaspersky. Tambahan 04:17 WIB: cek keseluruhan typo segera
+perbaiki 14 bahasa.
+
+- Diagnosis: v5.51 membuka OpenTIP di WebView dalam aplikasi
+  dan APK hanya diberikan lewat onShowFileChooser sesudah
+  Fun menekan Select file manual (bukti foto HP 04:08 WIB),
+  jadi belum unggah langsung otomatis.
+- Perbaikan: otomasi di dalam Modding Tools menekan Select
+  file sendiri (sentuhan MotionEvent ke WebView pada koordinat
+  kontrol yang ditemukan JS, fallback klik input file),
+  file chooser otomatis menerima APK Modding Tools terpasang,
+  lalu Analyze/Scan/Upload ditekan otomatis. Selama memilih
+  (75%), mengunggah (85%), menganalisis (95%) halaman web
+  ditutup overlay native bertema Modding Tools; tampilan
+  Kaspersky hanya dibuka di dalam aplikasi untuk hasil atau
+  bila Kaspersky meminta captcha/login/verifikasi tambahan.
+  Batalkan/Keluar membatalkan otomasi (generation guard),
+  Sembunyikan membiarkan proses tetap hidup.
+- Batas jujur: API resmi OpenTIP butuh token sesudah
+  registrasi/ketentuan; tidak ada token yang dibuat/ditanam.
+  Ini otomasi unggah web anonim di dalam aplikasi, bukan API
+  token resmi — Kaspersky tetap bisa meminta captcha/login/
+  verifikasi, dan perilaku sentuhan/JS WebView wajib dibuktikan
+  uji HP Fun.
+- Nama sesuai sumber: securitySourceRes memetakan hasil,
+  risiko, persen lokal, langkah online, status, dan entri log
+  ke varian Kaspersky bila Kaspersky dipilih dan kembali ke
+  varian VirusTotal bila VirusTotal dipilih — diubah sesuai
+  tugas sumbernya, bukan dihapus/dibersihkan. String hasil/
+  risiko/persen Kaspersky baru x14 bahasa; langkah, catatan,
+  info, salinan APK, hash belum ada, dan tombol buka Kaspersky
+  diperbarui menjadi unggah langsung otomatis.
+- Audit typo keseluruhan 14 bahasa (2213 string per bahasa):
+  349 penggantian. Tab ARSC JELAJAH/RIWAYAT/CARI/KUERI yang
+  masih Indonesia di semua bahasa lain diterjemahkan mengikuti
+  tab DexPlus; apostrof Prancis Kaspersky/Turnip diperbaiki
+  (l'APK, l'application, s'ouvre, d'autres); Spanyol resultado
+  del hash; Portugis Achatamento dan sisa kata Indonesia;
+  Indonesia disimpen/didownload/Mengexport/Dekrip/MEMBANTU;
+  Inggris color/favorites/analyzed/Fast Transfer; Melayu
+  ketuk/Offset/ditandatangani; Minangkabau Takann dan bentuk
+  regional; Jawa/Sunda/Batak ejaan regional, kata berulang
+  muse muse dan dung dung dihapus, rahasia yang salah konteks
+  diperbaiki; Arab hash diseragamkan menjadi tajziah dan
+  tanwin diperbaiki; Kolam string menjadi Kumpulan string;
+  mode Protect/Bahan Compile/Boost App regional yang belum
+  diterjemahkan diperbaiki. Guard V552Test menjaga typo dan
+  tab ARSC tidak kembali.
+- 7 string baru x14 bahasa, total 2213x14; tema, layar
+  auto-detect, bagian terpilih, reset halaman, endpoint
+  Kaspersky terenkripsi, samarkan dex q0-qc aturan tetap.
+- Tes host: V552Test 262, V551Test 124, TranslationAudit 289,
+  SectionSelector 172, PageReset 146, LanguageRefresh 64,
+  HardcodedTextAudit 5, V550Test 42 — ALL OK.
+- APK Modding_Tools_v5.52.apk 4.249.929 byte, MD5
+  da17b94d056a6aef428daa7ca9aa7a07, SHA-256
+  89096243608bf4fa9e12fb56dfd57d40126ed43467102c16136ac7cf07a1cd8f,
+  com.moddingtools.patcher 183/5.52, keystore sama menimpa
+  v5.51 (v5.51 MD5 07aae75be64c0222ba202020dbd305e7 utuh),
+  apksigner v2+v3, zipalign OK, 35 entri. Audit final:
+  opentip.kaspersky.com/virustotal.com/github.com/nama polos
+  absen dex+arsc, q0/q1/qc ada, typo Takann/muse muse/
+  dung dung/resultado hash absen arsc. Host/statis terverifikasi;
+  belum diuji HP sungguhan.
+- Uji HP: install menimpa v5.51, Security pilih Kaspersky,
+  Pindai Sekarang, Unggah Langsung ke Kaspersky — tidak boleh
+  perlu Select file manual atau keluar aplikasi; status native
+  memilih/mengunggah/menganalisis tampil, hasil/hash/persen
+  aktif, log/hasil/info hanya Kaspersky; ganti VirusTotal dan
+  pastikan label/log kembali VirusTotal; coba Batalkan/
+  Sembunyikan/Keluar; cek typo tab ARSC dan teks Security.
+
+## v5.53 — Lihat Hasil Hash Kaspersky + uploading error + scroll + stabil + fullscreen
+
+Fun 2026-12-14 04:30 WIB: tombol Lihat Hasil Hash Kaspersky
+tidak berfungsi. Tambahan 04:35 WIB: Kaspersky Uploading
+error Modding_Tools_v5.52.apk could not loaded. Tambahan
+04:37 WIB: halaman unggah scroll atas-bawah sebaliknya
+Kaspersky/VirusTotal; proses unggah tidak stabil dibuat
+stabil keduanya. Tambahan 04:40 WIB: unggah Kaspersky
+tampilan tidak fullscreen seperti VirusTotal.
+
+- Akar tombol hash: hash URL laporan tidak disimpan bila
+  unggah sebelum Pindai Sekarang (securityHash kosong -> pref
+  unggahan tidak tertulis -> tombol nonaktif permanen, apalagi
+  bila putusan gagal terbaca); reset halaman mengosongkan
+  hash/flag dan pref tersimpan tidak pernah dipulihkan; tombol
+  aktif pun hanya membuka dialog "hasil belum ada".
+  Perbaikan: markSecurityUploaded menerima hash URL laporan
+  (Kaspersky + saudara VirusTotal), tersimpan dicap
+  versionCode; restoreSecurityUploadedState memulihkan
+  hash/flag versi ini sesudah reset/restart (tidak saat
+  pindai berjalan, hash versi lama tidak dipulihkan); tombol
+  aktif begitu hash diketahui, sudah dianalisis langsung
+  membuka hasil hash di dalam aplikasi, belum diunggah dialog
+  jujur unggah/bagikan tetap; banding hash equalsIgnoreCase.
+- Akar uploading could not loaded: ModFileProvider.query()
+  selalu null sehingga WebView/Chromium tidak mendapat
+  DISPLAY_NAME+SIZE berkas file chooser. Sekarang kursor
+  OpenableColumns nyata. Analyze menunggu input file benar
+  berisi berkas (waitfile), error muat halaman menghentikan
+  otomasi + menampilkan halaman/status jujur, bukan loop.
+- Scroll: isi dialog unggah + hasil hash kedua sumber
+  dibungkus ScrollView maks 86% layar, scrollbar tampil,
+  sentuhan area WebView tidak dicuri scroll luar; tombol
+  Keluar tidak lagi terpotong.
+- Stabil: muatan gagal dicoba ulang maks 2x (unggah + hash,
+  kedua sumber), onRenderProcessGone ditangani, callback
+  file chooser ditahan sampai salinan APK siap (bukan gagal
+  permanen), Analyze hanya diklik sekali per elemen, batas
+  percobaan otomasi 45->90 + backoff, DomStorage/database/
+  cache WebView dinyalakan.
+- Fullscreen Kaspersky: overlay status dulu menutup seluruh
+  bar termasuk tombol fullscreen (elevasi 24 > 16). Overlay
+  berhenti 64dp di atas area tombol, tidak clickable, tombol
+  fullscreen elevasi 32 paling depan — sama seperti VirusTotal.
+- String tetap 2213x14 bahasa; tema/layar/samarkan dex
+  q0-qc + endpoint terenkripsi aturan tetap.
+- Tes host: V553Test 44, V552Test 262, V551Test 124,
+  TranslationAudit 289, SectionSelector 172, PageReset 146,
+  LanguageRefresh 64, HardcodedTextAudit 5 — ALL OK.
+- APK Modding_Tools_v5.53.apk 4.254.025 byte, MD5
+  257d07de3609a394fef7be750b47c444, SHA-256
+  f3e97676179a8a2f8bfc8865699f5f90853826b60514fc8c3c69569b5fc3601b,
+  com.moddingtools.patcher 184/5.53, keystore sama menimpa
+  v5.52 (v5.52 MD5 da17b94d056a6aef428daa7ca9aa7a07 utuh),
+  apksigner v2+v3, zipalign OK, 35 entri. Audit final:
+  opentip.kaspersky.com/virustotal.com/github.com/nama polos
+  absen dex+arsc, q0/q1/qc ada. Host/statis terverifikasi;
+  belum diuji HP sungguhan.
+- Uji HP: install menimpa v5.52, Security Kaspersky Pindai
+  Sekarang -> Unggah Langsung (tidak boleh uploading could
+  not loaded) -> sesudah analisis Lihat Hasil Hash langsung
+  membuka hasil; pindah halaman/kembali + restart tombol
+  tetap aktif; scroll dialog unggah atas-bawah sampai Keluar;
+  fullscreen pojok bar Kaspersky seperti VirusTotal; ulangi
+  VirusTotal.
+
+## v5.54 — Unggah realtime, bar ringkas, tombol unik (2026-12-14)
+- Fun 04:51 WIB foto 85%: proses unggah terasa lambat dan
+  tidak realtime, berlaku VirusTotal + Kaspersky. Akar:
+  persen tahap dipatok 75/85/95 lalu diam, polling otomasi
+  Kaspersky 900-1600 ms, JS membaca body tanpa batas tiap
+  poll, muat halaman diklaim sampai 100% sebelum unggah,
+  persiapan APK spam UI thread tiap 64 KB.
+- Model baru SecurityUploadProgress: ticker status 250 ms
+  (detik berjalan selalu hidup), persen DOM asli halaman
+  (progress/aria-valuenow/teks uploading N%) dipetakan ke
+  rentang tahap bila sumber menampilkannya, selain itu
+  estimasi tahap halus bertanda ≈ yang tidak melewati cap
+  tahap dan tidak mundur. WebView tidak memberi byte unggah
+  keluar, jadi persen byte asli tidak dikarang.
+- Polling otomasi Kaspersky 250-600 ms (batas percobaan
+  diskala 360/750), body JS dibatasi 20.000 karakter,
+  muat halaman asli 50-74%, persiapan APK update UI hanya
+  saat persen berubah. VirusTotal: persen DOM dibaca ticker,
+  tahap unggah mulai sesudah file chooser.
+- Tambahan Fun: bar overlay status diperkecil jadi strip
+  56dp di atas (margin 12dp, teks 14sp maks 2 baris), tidak
+  lagi menutupi tampilan unggah; catatan unggah kedua
+  sumber maks 3 baris.
+- Tambahan Fun: tombol fungsi duplikat dihapus. Dulu dua
+  tombol unggah berlabel sama Kaspersky (fungsi persis
+  sama); kini susunan unik [Unggah | Lihat Hasil Hash]
+  lalu [Salin SHA-256 | Bagikan APK], kedua sumber.
+- String tetap 2213x14 bahasa; tema/layar/samarkan dex
+  q0-qc + endpoint terenkripsi aturan tetap.
+- Tes host: V554Test 35, V553Test 44, TranslationAudit 289,
+  SectionSelector 172, PageReset 146, LanguageRefresh 64,
+  HardcodedTextAudit 5 — ALL OK. Model: 85->87 (5 dtk)
+  ->93 cap estimasi, DOM 50% -> 89.
+- APK Modding_Tools_v5.54.apk 4.254.025 byte, MD5
+  7fc62f33b114a88586869ae5ec33165f, SHA-256
+  735429170c32abdc4b85e12ad05cd529d4330953f0ac32a4836ddcd58f97653f,
+  com.moddingtools.patcher 185/5.54, keystore sama menimpa
+  v5.53 (v5.53 MD5 257d07de3609a394fef7be750b47c444 utuh),
+  apksigner v2+v3, zipalign OK, 35 entri. Audit final:
+  opentip.kaspersky.com/virustotal.com/github.com/nama polos
+  absen dex+arsc, q0/q1/qc ada. Host/statis terverifikasi;
+  belum diuji HP sungguhan.
+- Uji HP: install menimpa v5.53, Security Kaspersky unggah
+  langsung (status/detik bergerak tiap saat, bar strip kecil
+  di atas tidak menutupi tampilan, tombol unggah hanya satu),
+  ulangi VirusTotal; Batalkan/Sembunyikan/Keluar, fullscreen,
+  Lihat Hasil Hash tetap bekerja.
