@@ -21,14 +21,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Sources are stored encrypted (.java/.xml/.sh/.jar/.c -> .enc) in this repo;
+      # Sources are stored encrypted (.java/.xml/.sh/.jar/.c/.pro -> .enc) in this repo;
       # decrypt them with the SOURCE_KEY secret before building.
       # No-op while sources are still plaintext.
       - name: Decrypt sources
         env:
           SOURCE_KEY: ${{ secrets.SOURCE_KEY }}
         run: |
-          COUNT=$(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' -o -name '*.c.enc' \) -not -path './build/*' | wc -l)
+          COUNT=$(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' -o -name '*.c.enc' -o -name '*.pro.enc' \) -not -path './build/*' | wc -l)
           if [ "$COUNT" -eq 0 ]; then
             echo "No encrypted sources, skipping."
             exit 0
@@ -40,7 +40,7 @@ jobs:
           while IFS= read -r -d '' f; do
             openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SOURCE_KEY -in "$f" -out "${f%.enc}"
             rm "$f"
-          done < <(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' -o -name '*.c.enc' \) -not -path './build/*' -print0)
+          done < <(find . \( -name '*.java.enc' -o -name '*.xml.enc' -o -name '*.sh.enc' -o -name '*.jar.enc' -o -name '*.c.enc' -o -name '*.pro.enc' \) -not -path './build/*' -print0)
           echo "Decrypted $COUNT source files."
 
       - name: Setup JDK 17
@@ -117,7 +117,7 @@ jobs:
       # step via GITHUB_ENV; build.sh re-binds SignatureCheck to it.
       - name: Build APK
         run: |
-          VN=$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | head -1 | cut -d'"' -f2)
+          VN=$(grep -o 'android:versionName="[^"]*"' app/src/main/AndroidManifest.xml | head -1 | cut -d'"' -f2)
           OUT_APK="Modding_Tools_v${VN}.apk" bash build.sh
           ls -lh Modding_Tools_v*.apk
           echo "VERSION_NAME=$VN" >> "$GITHUB_ENV"
